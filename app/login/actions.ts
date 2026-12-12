@@ -23,7 +23,11 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
 
   // Same answer whether or not the address is on the team list, so the form reveals nothing.
   if (error && error.status === 429) {
-    return { status: "error", message: "Too many attempts. Wait a minute and try again." };
+    // Supabase's built-in sender allows only a few emails an hour; custom SMTP lifts this.
+    return {
+      status: "error",
+      message: "Sign-in email limit reached. Use the last link we sent, or try again within the hour.",
+    };
   }
   return { status: "sent", message: "If that address is on the team list, a sign-in link is on its way." };
 }

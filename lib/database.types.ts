@@ -1,0 +1,1545 @@
+// Generated from the Supabase schema. Do not edit by hand: run `npm run db:types`.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      activity: {
+        Row: {
+          actor: string | null
+          at: string
+          client_id: string | null
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor?: string | null
+          at?: string
+          client_id?: string | null
+          id?: string
+          kind: string
+          payload?: NonNullable<Json>
+        }
+        Update: {
+          actor?: string | null
+          at?: string
+          client_id?: string | null
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_actor_fkey"
+            columns: ["actor"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alerts: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          dedupe_key: string
+          entity_ref: string | null
+          id: string
+          link: string | null
+          message: string
+          resolved_at: string | null
+          resolved_by: string | null
+          rule: string
+          severity: Database["public"]["Enums"]["alert_severity"]
+          snoozed_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          dedupe_key: string
+          entity_ref?: string | null
+          id?: string
+          link?: string | null
+          message: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          rule: string
+          severity: Database["public"]["Enums"]["alert_severity"]
+          snoozed_until?: string | null
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          dedupe_key?: string
+          entity_ref?: string | null
+          id?: string
+          link?: string | null
+          message?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          rule?: string
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          snoozed_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      allowed_emails: {
+        Row: {
+          created_at: string
+          email: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          digest_enabled: boolean
+          digest_time: string
+          hero_mode: string
+          id: boolean
+          spline_scene_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          digest_enabled?: boolean
+          digest_time?: string
+          hero_mode?: string
+          id?: boolean
+          spline_scene_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          digest_enabled?: boolean
+          digest_time?: string
+          hero_mode?: string
+          id?: boolean
+          spline_scene_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      approval_log: {
+        Row: {
+          action_type: string
+          approved: Json | null
+          approved_at: string
+          approved_by: string
+          client_id: string | null
+          diff: string | null
+          id: string
+          parent_id: string | null
+          proposed: Json | null
+          proposed_by: Database["public"]["Enums"]["proposer"]
+          result: string | null
+          result_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action_type: string
+          approved?: Json | null
+          approved_at?: string
+          approved_by: string
+          client_id?: string | null
+          diff?: string | null
+          id?: string
+          parent_id?: string | null
+          proposed?: Json | null
+          proposed_by?: Database["public"]["Enums"]["proposer"]
+          result?: string | null
+          result_ref?: string | null
+        }
+        Update: {
+          action_type?: string
+          approved?: Json | null
+          approved_at?: string
+          approved_by?: string
+          client_id?: string | null
+          diff?: string | null
+          id?: string
+          parent_id?: string | null
+          proposed?: Json | null
+          proposed_by?: Database["public"]["Enums"]["proposer"]
+          result?: string | null
+          result_ref?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_log_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_log_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_log_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "approval_log"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          client_id: string
+          id: string
+          is_real_and_approved: boolean
+          kind: Database["public"]["Enums"]["asset_kind"]
+          meta: NonNullable<Json>
+          path: string
+          tags: string[]
+          uploaded_at: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          id?: string
+          is_real_and_approved?: boolean
+          kind: Database["public"]["Enums"]["asset_kind"]
+          meta?: NonNullable<Json>
+          path: string
+          tags?: string[]
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          client_id?: string
+          id?: string
+          is_real_and_approved?: boolean
+          kind?: Database["public"]["Enums"]["asset_kind"]
+          meta?: NonNullable<Json>
+          path?: string
+          tags?: string[]
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assets_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assets_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_items: {
+        Row: {
+          assignee: string | null
+          done: boolean
+          done_at: string | null
+          done_by: string | null
+          evidence_document_id: string | null
+          evidence_url: string | null
+          id: string
+          key: string
+          label: string
+          recurring: boolean
+          requires_evidence: boolean
+          site_id: string
+          sort: number
+          stage_no: number
+          template_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          assignee?: string | null
+          done?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          evidence_document_id?: string | null
+          evidence_url?: string | null
+          id?: string
+          key: string
+          label: string
+          recurring?: boolean
+          requires_evidence?: boolean
+          site_id: string
+          sort?: number
+          stage_no: number
+          template_version: number
+        }
+        Update: {
+          assignee?: string | null
+          done?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          evidence_document_id?: string | null
+          evidence_url?: string | null
+          id?: string
+          key?: string
+          label?: string
+          recurring?: boolean
+          requires_evidence?: boolean
+          site_id?: string
+          sort?: number
+          stage_no?: number
+          template_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_assignee_fkey"
+            columns: ["assignee"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_items_done_by_fkey"
+            columns: ["done_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_items_evidence_document_id_fkey"
+            columns: ["evidence_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_items_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          items: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: []
+      }
+      clients: {
+        Row: {
+          business_name: string
+          created_at: string
+          created_by: string | null
+          deposit_status: Database["public"]["Enums"]["deposit_status"]
+          email: string | null
+          fiscal_name: string | null
+          how_we_met: string | null
+          id: string
+          lost_reason: string | null
+          mandate_status: Database["public"]["Enums"]["mandate_status"]
+          next_action: string | null
+          next_action_due: string | null
+          nif: string | null
+          package_id: string | null
+          parked_until: string | null
+          phone: string | null
+          referral_source: string | null
+          registered_address: string | null
+          relationship_holder: string | null
+          slug: string
+          stage: Database["public"]["Enums"]["pipeline_stage"]
+          stage_changed_at: string
+          stripe_customer_id: string | null
+          town: string | null
+          track: Database["public"]["Enums"]["sales_track"]
+          updated_at: string
+          value_per_customer_note: string | null
+          vertical: string
+          website: string | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_name: string
+          created_at?: string
+          created_by?: string | null
+          deposit_status?: Database["public"]["Enums"]["deposit_status"]
+          email?: string | null
+          fiscal_name?: string | null
+          how_we_met?: string | null
+          id?: string
+          lost_reason?: string | null
+          mandate_status?: Database["public"]["Enums"]["mandate_status"]
+          next_action?: string | null
+          next_action_due?: string | null
+          nif?: string | null
+          package_id?: string | null
+          parked_until?: string | null
+          phone?: string | null
+          referral_source?: string | null
+          registered_address?: string | null
+          relationship_holder?: string | null
+          slug: string
+          stage?: Database["public"]["Enums"]["pipeline_stage"]
+          stage_changed_at?: string
+          stripe_customer_id?: string | null
+          town?: string | null
+          track?: Database["public"]["Enums"]["sales_track"]
+          updated_at?: string
+          value_per_customer_note?: string | null
+          vertical?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          created_by?: string | null
+          deposit_status?: Database["public"]["Enums"]["deposit_status"]
+          email?: string | null
+          fiscal_name?: string | null
+          how_we_met?: string | null
+          id?: string
+          lost_reason?: string | null
+          mandate_status?: Database["public"]["Enums"]["mandate_status"]
+          next_action?: string | null
+          next_action_due?: string | null
+          nif?: string | null
+          package_id?: string | null
+          parked_until?: string | null
+          phone?: string | null
+          referral_source?: string | null
+          registered_address?: string | null
+          relationship_holder?: string | null
+          slug?: string
+          stage?: Database["public"]["Enums"]["pipeline_stage"]
+          stage_changed_at?: string
+          stripe_customer_id?: string | null
+          town?: string | null
+          track?: Database["public"]["Enums"]["sales_track"]
+          updated_at?: string
+          value_per_customer_note?: string | null
+          vertical?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_relationship_holder_fkey"
+            columns: ["relationship_holder"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contacts: {
+        Row: {
+          client_id: string
+          created_at: string
+          email: string | null
+          id: string
+          is_primary: boolean
+          language: string
+          name: string
+          phone: string | null
+          preferred_channel: Database["public"]["Enums"]["channel_kind"] | null
+          role: string | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          language?: string
+          name: string
+          phone?: string | null
+          preferred_channel?: Database["public"]["Enums"]["channel_kind"] | null
+          role?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          language?: string
+          name?: string
+          phone?: string | null
+          preferred_channel?: Database["public"]["Enums"]["channel_kind"] | null
+          role?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          category: string
+          client_id: string
+          id: string
+          mime_type: string | null
+          path: string
+          size_bytes: number | null
+          title: string
+          uploaded_at: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          client_id: string
+          id?: string
+          mime_type?: string | null
+          path: string
+          size_bytes?: number | null
+          title: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          category?: string
+          client_id?: string
+          id?: string
+          mime_type?: string | null
+          path?: string
+          size_bytes?: number | null
+          title?: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      edit_requests: {
+        Row: {
+          channel: Database["public"]["Enums"]["channel_kind"]
+          client_id: string
+          created_by: string | null
+          done_at: string | null
+          due_at: string
+          id: string
+          notes: string | null
+          received_at: string
+          request: string
+          site_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: Database["public"]["Enums"]["channel_kind"]
+          client_id: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at?: string
+          id?: string
+          notes?: string | null
+          received_at?: string
+          request: string
+          site_id?: string | null
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["channel_kind"]
+          client_id?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at?: string
+          id?: string
+          notes?: string | null
+          received_at?: string
+          request?: string
+          site_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edit_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edit_requests_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edit_requests_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals_daily: {
+        Row: {
+          date: string
+          done: boolean
+          id: string
+          sort: number
+          text: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          done?: boolean
+          id?: string
+          sort?: number
+          text: string
+          user_id: string
+        }
+        Update: {
+          date?: string
+          done?: boolean
+          id?: string
+          sort?: number
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_daily_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals_weekly: {
+        Row: {
+          actual: number
+          id: string
+          metric: string
+          target: number
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual?: number
+          id?: string
+          metric: string
+          target?: number
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          actual?: number
+          id?: string
+          metric?: string
+          target?: number
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_weekly_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intake_responses: {
+        Row: {
+          client_id: string
+          completed_pct: number
+          created_at: string
+          data: NonNullable<Json>
+          expires_at: string
+          id: string
+          submitted_at: string | null
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          completed_pct?: number
+          created_at?: string
+          data?: NonNullable<Json>
+          expires_at: string
+          id?: string
+          submitted_at?: string | null
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          completed_pct?: number
+          created_at?: string
+          data?: NonNullable<Json>
+          expires_at?: string
+          id?: string
+          submitted_at?: string | null
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intake_responses_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integrations: {
+        Row: {
+          config: NonNullable<Json>
+          kind: string
+          last_error: string | null
+          last_sync_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          config?: NonNullable<Json>
+          kind: string
+          last_error?: string | null
+          last_sync_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          kind?: string
+          last_error?: string | null
+          last_sync_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      monthly_reports: {
+        Row: {
+          client_id: string
+          created_at: string
+          data: NonNullable<Json>
+          due_on: string | null
+          id: string
+          month: string
+          owner_reported_enquiries: number | null
+          sent_at: string | null
+          suggestion: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          data?: NonNullable<Json>
+          due_on?: string | null
+          id?: string
+          month: string
+          owner_reported_enquiries?: number | null
+          sent_at?: string | null
+          suggestion?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          data?: NonNullable<Json>
+          due_on?: string | null
+          id?: string
+          month?: string
+          owner_reported_enquiries?: number | null
+          sent_at?: string | null
+          suggestion?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_reports_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean
+          build_cents: number
+          id: string
+          key: string
+          min_term_months: number
+          monthly_cents: number
+          name: string
+          notes: string | null
+          sort: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          build_cents: number
+          id?: string
+          key: string
+          min_term_months?: number
+          monthly_cents: number
+          name: string
+          notes?: string | null
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          build_cents?: number
+          id?: string
+          key?: string
+          min_term_months?: number
+          monthly_cents?: number
+          name?: string
+          notes?: string | null
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          client_id: string | null
+          created_at: string
+          factura_number: string | null
+          id: string
+          iva_cents: number
+          kind: Database["public"]["Enums"]["payment_kind"]
+          notes: string | null
+          paid_at: string
+          recorded_by: string | null
+          source: Database["public"]["Enums"]["payment_source"]
+          stripe_object_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          client_id?: string | null
+          created_at?: string
+          factura_number?: string | null
+          id?: string
+          iva_cents?: number
+          kind: Database["public"]["Enums"]["payment_kind"]
+          notes?: string | null
+          paid_at: string
+          recorded_by?: string | null
+          source: Database["public"]["Enums"]["payment_source"]
+          stripe_object_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          client_id?: string | null
+          created_at?: string
+          factura_number?: string | null
+          id?: string
+          iva_cents?: number
+          kind?: Database["public"]["Enums"]["payment_kind"]
+          notes?: string | null
+          paid_at?: string
+          recorded_by?: string | null
+          source?: Database["public"]["Enums"]["payment_source"]
+          stripe_object_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan: {
+        Row: {
+          id: boolean
+          phases: NonNullable<Json>
+          start_date: string | null
+          targets: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          phases?: NonNullable<Json>
+          start_date?: string | null
+          targets?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          phases?: NonNullable<Json>
+          start_date?: string | null
+          targets?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      proposals: {
+        Row: {
+          accepted_at: string | null
+          client_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          line_items: NonNullable<Json>
+          package_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["proposal_status"]
+          token: string
+          viewed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          line_items?: NonNullable<Json>
+          package_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["proposal_status"]
+          token: string
+          viewed_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          line_items?: NonNullable<Json>
+          package_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["proposal_status"]
+          token?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reserve_transfers: {
+        Row: {
+          amount_cents: number
+          by: string | null
+          id: string
+          moved_at: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          by?: string | null
+          id?: string
+          moved_at?: string
+          note?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          by?: string | null
+          id?: string
+          moved_at?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reserve_transfers_by_fkey"
+            columns: ["by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites: {
+        Row: {
+          analytics_excludes_eu: boolean | null
+          client_id: string
+          created_at: string
+          domain: string | null
+          domain_auto_renew: boolean | null
+          domain_expires_at: string | null
+          id: string
+          kind: Database["public"]["Enums"]["site_kind"]
+          last_deploy_at: string | null
+          last_deploy_commit: string | null
+          last_deploy_status: string | null
+          pagespeed_at: string | null
+          pagespeed_mobile: number | null
+          preview_url: string | null
+          prod_url: string | null
+          production_branch: string | null
+          provider: string
+          provider_project_id: string | null
+          repo_url: string | null
+          ssl_expires_at: string | null
+          ssl_status: string | null
+          status: string
+          updated_at: string
+          uptime_monitor_id: string | null
+          uptime_pct_30d: number | null
+          uptime_status: string | null
+          visits_30d: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          analytics_excludes_eu?: boolean | null
+          client_id: string
+          created_at?: string
+          domain?: string | null
+          domain_auto_renew?: boolean | null
+          domain_expires_at?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["site_kind"]
+          last_deploy_at?: string | null
+          last_deploy_commit?: string | null
+          last_deploy_status?: string | null
+          pagespeed_at?: string | null
+          pagespeed_mobile?: number | null
+          preview_url?: string | null
+          prod_url?: string | null
+          production_branch?: string | null
+          provider?: string
+          provider_project_id?: string | null
+          repo_url?: string | null
+          ssl_expires_at?: string | null
+          ssl_status?: string | null
+          status?: string
+          updated_at?: string
+          uptime_monitor_id?: string | null
+          uptime_pct_30d?: number | null
+          uptime_status?: string | null
+          visits_30d?: number | null
+        }
+        Update: {
+          analytics_excludes_eu?: boolean | null
+          client_id?: string
+          created_at?: string
+          domain?: string | null
+          domain_auto_renew?: boolean | null
+          domain_expires_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["site_kind"]
+          last_deploy_at?: string | null
+          last_deploy_commit?: string | null
+          last_deploy_status?: string | null
+          pagespeed_at?: string | null
+          pagespeed_mobile?: number | null
+          preview_url?: string | null
+          prod_url?: string | null
+          production_branch?: string | null
+          provider?: string
+          provider_project_id?: string | null
+          repo_url?: string | null
+          ssl_expires_at?: string | null
+          ssl_status?: string | null
+          status?: string
+          updated_at?: string
+          uptime_monitor_id?: string | null
+          uptime_pct_30d?: number | null
+          uptime_status?: string | null
+          visits_30d?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stripe_events: {
+        Row: {
+          error: string | null
+          id: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          received_at: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          id: string
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          received_at?: string
+          type: string
+        }
+        Update: {
+          error?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          received_at?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          canceled_at: string | null
+          client_id: string | null
+          id: string
+          min_term_end: string | null
+          monthly_cents: number
+          started_at: string | null
+          status: string
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          canceled_at?: string | null
+          client_id?: string | null
+          id?: string
+          min_term_end?: string | null
+          monthly_cents: number
+          started_at?: string | null
+          status: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          canceled_at?: string | null
+          client_id?: string | null
+          id?: string
+          min_term_end?: string | null
+          monthly_cents?: number
+          started_at?: string | null
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      touches: {
+        Row: {
+          at: string
+          by: string | null
+          channel: Database["public"]["Enums"]["channel_kind"]
+          client_id: string
+          id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          by?: string | null
+          channel: Database["public"]["Enums"]["channel_kind"]
+          client_id: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          at?: string
+          by?: string | null
+          channel?: Database["public"]["Enums"]["channel_kind"]
+          client_id?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "touches_by_fkey"
+            columns: ["by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "touches_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      alert_severity: "info" | "warn" | "critical"
+      asset_kind: "logo" | "photo" | "font" | "other"
+      channel_kind: "phone" | "whatsapp" | "email" | "in_person" | "other"
+      deposit_status: "none" | "requested" | "paid"
+      mandate_status: "missing" | "pending" | "active" | "failed" | "revoked"
+      payment_kind: "deposit" | "balance" | "retainer" | "other"
+      payment_source: "stripe" | "manual"
+      pipeline_stage:
+        | "lead"
+        | "demo_built"
+        | "contacted"
+        | "sitdown_booked"
+        | "proposal_sent"
+        | "won"
+        | "building"
+        | "live"
+        | "parked"
+        | "lost"
+      proposal_status:
+        | "draft"
+        | "sent"
+        | "viewed"
+        | "accepted"
+        | "declined"
+        | "expired"
+      proposer: "user" | "ai"
+      sales_track: "A" | "B"
+      site_kind: "demo" | "production"
+      user_role: "owner" | "partner"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      alert_severity: ["info", "warn", "critical"],
+      asset_kind: ["logo", "photo", "font", "other"],
+      channel_kind: ["phone", "whatsapp", "email", "in_person", "other"],
+      deposit_status: ["none", "requested", "paid"],
+      mandate_status: ["missing", "pending", "active", "failed", "revoked"],
+      payment_kind: ["deposit", "balance", "retainer", "other"],
+      payment_source: ["stripe", "manual"],
+      pipeline_stage: [
+        "lead",
+        "demo_built",
+        "contacted",
+        "sitdown_booked",
+        "proposal_sent",
+        "won",
+        "building",
+        "live",
+        "parked",
+        "lost",
+      ],
+      proposal_status: [
+        "draft",
+        "sent",
+        "viewed",
+        "accepted",
+        "declined",
+        "expired",
+      ],
+      proposer: ["user", "ai"],
+      sales_track: ["A", "B"],
+      site_kind: ["demo", "production"],
+      user_role: ["owner", "partner"],
+    },
+  },
+} as const

@@ -1,0 +1,99 @@
+# Setup
+
+How to get the Agency Command Hub running from a fresh clone. Covers M0. Later milestones add their own sections.
+
+## 1. Prerequisites
+
+- Node.js 24 and npm 11
+- Git
+- Docker Desktop: only to run the RLS tests locally. CI runs them without it.
+
+The Supabase CLI and Wrangler are dev dependencies, so run them with `npx supabase …` and `npx wrangler …`.
+
+## 2. Install
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+## 3. Environment
+
+| File | Read by | Holds |
+|---|---|---|
+| `.env.local` | Next.js (`dev` and `build`) | `NEXT_PUBLIC_*` values, which are inlined into the browser bundle |
+| `.dev.vars` | Wrangler (`preview`) and `next dev` via `initOpenNextCloudflareForDev` | Server-only secrets |
+| `wrangler secret put` | the deployed Worker | Production secrets |
+| `npx supabase secrets set` | Edge Functions | Secrets for webhooks and scheduled jobs |
+
+Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then fill them in. Both files are git-ignored.
+
+| Variable | Where it comes from |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → Project Settings → API → Project URL (`https://vockfoslybwmbytjhulj.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page → API Keys → **publishable** key (`sb_publishable_…`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Same page → **secret** key. Server and tests only, never `NEXT_PUBLIC_` |
+| `SUPABASE_DB_URL` | Database → Connect → session pooler URI. Only for running the RLS tests against a real database |
+| `E2E_OWNER_EMAIL`, `E2E_PARTNER_EMAIL` | The two team addresses, so Playwright can sign in as each role |
+| `CRON_SECRET`, `TOKEN_ENCRYPTION_KEY` | Generate with `openssl rand -base64 32` |
+| Stripe, Cloudflare, UptimeRobot, PageSpeed, GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (M3, M4, Phase 2) |
+
+## 4. Supabase project
+
+The hosted project is `agency-command-hub` (ref `vockfoslybwmbytjhulj`, region eu-west-3 Paris, free plan). Every migration in `supabase/migrations` has been applied to it.
+
+### Auth settings (dashboard → Authentication)
+
+1. **URL Configuration**
+   - Site URL: `http://localhost:3000` for now. Switch it to the production hostname at M6.
+   - Redirect URLs: `http://localhost:3000/**`, `http://localhost:8787/**`, plus the production URL at M6.
+2. **Sign In / Providers → Email**: leave email enabled. Sign-up stays technically on, but the `on_auth_user_created` trigger rejects any address that isn't in `allowed_emails`.
+3. Optional, recommended: by default a magic link only works in the browser that requested it (PKCE). To make links work across devices, change **Emails → Magic Link** to:
+   ```html
+   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink">Sign in to Command Hub</a>
+   ```
+
+### Invite the team
+
+Sign-up is invite-only. Run this once in the SQL editor with the real addresses:
+
+```sql
+insert into public.allowed_emails (email, role) values
+  ('<owner email>',   'owner'),
+  ('<partner email>', 'partner');
+```
+
+After that, each person signs in at `/login` with a magic link, and their profile is created with the invited role. Only the owner can change roles later.
+
+### Schema changes
+
+Every change is a new file in `supabase/migrations`. Apply it with `npx supabase db push` (link the project first with `npx supabase link --project-ref vockfoslybwmbytjhulj`). After any schema change, regenerate types with `npm run db:types`; this needs `SUPABASE_ACCESS_TOKEN` from `npx supabase login`.
+
+## 5. Run
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | `next dev` on http://localhost:3000 |
+| `npm run preview` | OpenNext build, then the real Worker in workerd on http://localhost:8787. Run it before every deploy |
+| `npm run deploy` | Builds and deploys to Cloudflare Workers. **Only when asked.** |
+| `npm run check` | Type check, lint, unit tests |
+| `npm run test:db` | RLS tests (needs `SUPABASE_DB_URL`; skipped without it) |
+| `npm run e2e` | Playwright. Reuses a running server or starts `next dev`. Set `E2E_BASE_URL=http://localhost:8787` to test the Worker |
+
+## 6. CI
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+1. Type check, lint, unit tests.
+2. Starts a local Supabase stack in Docker (all migrations applied), then runs the RLS tests. These include the `approval_log` UPDATE/DELETE rejection.
+3. Runs the Playwright smoke tests against `next dev` pointed at that local stack.
+
+CI never touches the hosted database.
+
+## 7. Decisions worth knowing
+
+- **Middleware, not `proxy.ts`.** Next 16 runs `proxy.ts` on the Node runtime only, and `@opennextjs/cloudflare` 1.21 marks Node middleware on workerd as experimental and unsupported. So `middleware.ts` (Edge runtime, deprecated by Next but supported by OpenNext) does the session refresh, and nothing else.
+- **Cache Components off.** OpenNext warns that they are not fully supported on Cloudflare yet. Every hub page is per-user and dynamic anyway.
+- **No incremental cache and no R2 bucket.** Nothing is statically regenerated, so `open-next.config.ts` uses no cache override.
+- **Worker size.** At M0 the bundle is 1.31 MiB gzipped (`wrangler deploy --dry-run`), under the free plan's 3 MiB.
+- **Approval log** is append-only in three layers: no UPDATE/DELETE RLS policy, privileges revoked (including from `service_role`), and a trigger that raises for every role. A later result for an approval is a new row with `parent_id` set.

@@ -1,0 +1,4 @@
+# Wrangler reads this file (as .dev.vars) for `npm run preview` and `next dev` bindings.
+# Server-only secrets go here. Production: `npx wrangler secret put <NAME>`.
+NEXTJS_ENV=development
+SUPABASE_SERVICE_ROLE_KEY=

@@ -1,0 +1,28 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Load local env for test helpers (Node 24 built-in; files are optional and git-ignored).
+for (const file of [".env.local", ".dev.vars"]) {
+  try {
+    process.loadEnvFile(file);
+  } catch {}
+}
+
+const PORT = Number(process.env.E2E_PORT ?? 3000);
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  use: { baseURL, trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+  ],
+  // Reuses a server you already started (`npm run dev` or `npm run preview`); otherwise starts `next dev`.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : { command: "npm run dev", url: baseURL, reuseExistingServer: true, timeout: 120_000 },
+});

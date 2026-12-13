@@ -17,10 +17,10 @@ test.describe.serial("M3: build checklist and sites", () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "one run is enough"));
   test.setTimeout(120_000);
 
-  test.beforeAll(async () => {
-    if (!canSignIn) return;
+  test.beforeAll(async ({}, info) => {
+    if (!canSignIn || info.project.name !== "desktop") return;
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-    const { error } = await admin.from("clients").insert({ slug, business_name: name, vertical: "renovation", town: "Marbella", stage: "won", whatsapp: "+34600111222" });
+    const { error } = await admin.from("clients").insert({ slug, business_name: name, vertical: "renovation", town: "Marbella", whatsapp: "+34600111222" });
     if (error) throw error;
   });
 

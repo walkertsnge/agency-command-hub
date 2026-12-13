@@ -86,7 +86,7 @@ Every change is a new file in `supabase/migrations`. Apply it with `npx supabase
 
 1. Type check, lint, unit tests.
 2. Starts a local Supabase stack in Docker (all migrations applied), then runs the RLS tests. These include the `approval_log` UPDATE/DELETE rejection.
-3. Runs the Playwright smoke tests against `next dev` pointed at that local stack.
+3. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2 acceptance flow.
 
 CI never touches the hosted database.
 
@@ -97,3 +97,7 @@ CI never touches the hosted database.
 - **No incremental cache and no R2 bucket.** Nothing is statically regenerated, so `open-next.config.ts` uses no cache override.
 - **Worker size.** At M0 the bundle is 1.31 MiB gzipped (`wrangler deploy --dry-run`), under the free plan's 3 MiB.
 - **Approval log** is append-only in three layers: no UPDATE/DELETE RLS policy, privileges revoked (including from `service_role`), and a trigger that raises for every role. A later result for an approval is a new row with `parent_id` set.
+- **Public intake form without a service key.** The client has no login, so `/intake/[token]` talks to four SECURITY DEFINER functions (`intake_get`, `intake_save`, `intake_register_upload`, `intake_remove_upload`) that check the 64-hex token, its expiry and that it is not submitted. Anonymous users can read no table directly. Their uploads may only be INSERTed under `intake/<token>/` while the token is open (image and PDF extensions), and nothing in storage is readable without a signed URL.
+- **Intake submit** fills missing client details (fiscal name, NIF, address, phone), moves a Won client to Building, writes the timeline and raises an alert.
+- **Won needs a package** (database constraint). Deposit and SEPA mandate status are asked for on the way to Won; a missing mandate warns but does not block.
+- **CSV export** prefixes cells that start with `= + - @` so client-supplied text cannot run as a spreadsheet formula.

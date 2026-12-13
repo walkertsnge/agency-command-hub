@@ -19,7 +19,7 @@ export function LoginForm() {
         type="email"
         autoComplete="email"
         required
-        className="h-11 rounded-xs border border-line bg-bg px-3 text-ink placeholder:text-ink-faint focus:border-signal focus:outline-none"
+        className="h-11 rounded-xs border border-line bg-bg px-3 text-ink placeholder:text-ink-dim focus:border-signal focus:outline-none"
         placeholder="you@agency.es"
       />
       <button

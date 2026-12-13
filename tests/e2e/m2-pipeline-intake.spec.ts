@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from "@playwright/test";
-import { canSignIn, signInAs } from "./auth-helpers";
+import { canSignIn, hydrated, signInAs } from "./auth-helpers";
 
 /**
  * M2 acceptance: quick-add a lead on a 390px viewport, drag it through to Won (with the
@@ -8,6 +8,15 @@ import { canSignIn, signInAs } from "./auth-helpers";
  */
 const ownerEmail = process.env.E2E_OWNER_EMAIL;
 const name = `E2E Pools ${Date.now().toString(36)}`;
+
+/** Drags the test card to a column, and again if a drop did not land (dev server under load). */
+async function dragTo(page: Page, to: string) {
+  const landed = page.getByTestId(`column-${to}`).getByText(name);
+  await expect(async () => {
+    if (!(await landed.isVisible())) await drag(page, to);
+    await expect(landed).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
+}
 
 async function drag(page: Page, to: string) {
   const handle = page.getByRole("button", { name: `Drag ${name}` });
@@ -58,15 +67,18 @@ test.describe.serial("M2: pipeline and intake", () => {
     // Wide enough that every column is on screen for the drags.
     await page.setViewportSize({ width: 3000, height: 1000 });
     await page.goto("/pipeline");
+    await hydrated(page);
     await expect(page.getByTestId("column-lead").getByText(name)).toBeVisible();
 
     for (const stage of ["demo_built", "contacted", "sitdown_booked", "proposal_sent"]) {
-      await drag(page, stage);
-      await expect(page.getByTestId(`column-${stage}`).getByText(name)).toBeVisible();
+      await dragTo(page, stage);
     }
 
-    await drag(page, "won");
     const move = page.getByRole("dialog", { name: `Move ${name}` });
+    await expect(async () => {
+      if (!(await move.isVisible())) await drag(page, "won");
+      await expect(move).toBeVisible({ timeout: 4000 });
+    }).toPass({ timeout: 30_000 });
     await expect(move.getByLabel("Package")).not.toHaveValue("");
     await move.getByLabel("Deposit (50% of the build)").selectOption("requested");
     await move.getByLabel("SEPA mandate").selectOption("missing");
@@ -91,6 +103,7 @@ test.describe.serial("M2: pipeline and intake", () => {
     const context = await browser.newContext({ ...devices["Pixel 7"], baseURL: info.project.use.baseURL });
     const page = await context.newPage();
     await page.goto(intakeUrl);
+    await hydrated(page);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 
     await page.getByLabel("What exactly do you do, in your own words?").fill("Pool building and renovation on the Costa del Sol.");

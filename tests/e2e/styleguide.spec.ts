@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { hydrated } from "./auth-helpers";
 import { expect, test } from "@playwright/test";
 
 test.describe("styleguide", () => {
@@ -62,6 +63,7 @@ test.describe("styleguide", () => {
 
   test("command palette opens with Ctrl+K and filters", async ({ page }) => {
     await page.goto("/styleguide");
+    await hydrated(page);
     await page.keyboard.press("Control+k");
     const input = page.getByRole("combobox", { name: /Search clients/ });
     await expect(input).toBeFocused();

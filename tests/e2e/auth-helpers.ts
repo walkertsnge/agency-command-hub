@@ -7,11 +7,24 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 /** True when the run can mint sign-in links for test users (service role key available). */
 export const canSignIn = Boolean(url && serviceKey);
 
-/** Signs `page` in as `email` through the real /auth/confirm route, without an inbox. */
+/** Waits until React has hydrated the page (see components/hydration-mark.tsx). */
+export async function hydrated(page: Page) {
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}
+
+/**
+ * Signs `page` in as `email` through the real /auth/confirm route, without an inbox.
+ * A new link replaces the user's previous one, so tests running in parallel as the same user
+ * can spend each other's links: try again with a fresh link when that happens.
+ */
 export async function signInAs(page: Page, email: string) {
   const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
-  const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-  if (error) throw error;
-  await page.goto(`/auth/confirm?token_hash=${data.properties.hashed_token}&type=magiclink`);
-  await page.waitForURL((u) => u.pathname === "/");
+  for (let attempt = 1; ; attempt++) {
+    const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    if (error) throw error;
+    await page.goto(`/auth/confirm?token_hash=${data.properties.hashed_token}&type=magiclink`);
+    await page.waitForURL((u) => u.pathname === "/" || u.pathname === "/login");
+    if (new URL(page.url()).pathname === "/") return hydrated(page);
+    if (attempt === 4) throw new Error(`Could not sign in as ${email}`);
+  }
 }

@@ -18,6 +18,8 @@ test.describe("styleguide", () => {
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
         if (!el || el === document.body) return null;
+        // Next's dev-tools overlay (dev server only, not part of the app or the Worker build).
+        if (el.tagName.toLowerCase() === "nextjs-portal") return null;
         const s = getComputedStyle(el);
         const visible = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
         return { visible, name: `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}"` };

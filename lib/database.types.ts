@@ -1350,7 +1350,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      intake_get: { Args: { p_token: string }; Returns: Json }
+      intake_register_upload: {
+        Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }
+        Returns: string
+      }
+      intake_remove_upload: {
+        Args: { p_asset_id: string; p_token: string }
+        Returns: boolean
+      }
+      intake_save: {
+        Args: {
+          p_completed_pct: number
+          p_data: Json
+          p_submit?: boolean
+          p_token: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       alert_severity: "info" | "warn" | "critical"

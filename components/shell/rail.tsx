@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { QuickAddButton, useQuickAdd } from "@/components/clients/quick-add";
 import { Drawer } from "@/components/ui/drawer";
 import { cn } from "@/lib/cn";
 import { isActive, NAV } from "@/lib/nav";
@@ -95,6 +96,22 @@ function UserBlock({ user }: { user: RailProps["user"] }) {
   );
 }
 
+function MobileQuickAdd() {
+  const { open } = useQuickAdd();
+  return (
+    <button
+      type="button"
+      onClick={open}
+      aria-label="Quick add lead"
+      className="grid size-11 place-items-center rounded-xs border border-signal/60 text-signal hover:bg-signal/10"
+    >
+      <svg aria-hidden viewBox="0 0 12 12" className="size-3">
+        <path d="M6 0v12M0 6h12" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    </button>
+  );
+}
+
 const Wordmark = () => (
   <Link href="/" className="tabular block px-4 py-4 text-[12px] tracking-[0.2em] text-ink-dim hover:text-ink">
     COMMAND HUB
@@ -111,8 +128,9 @@ export function Rail({ user, openAlerts }: RailProps) {
         <div className="border-b border-line">
           <Wordmark />
         </div>
-        <div className="px-3 pt-3">
+        <div className="flex flex-col gap-2 px-3 pt-3">
           <SearchButton className="w-full" />
+          <QuickAddButton size="sm" className="w-full" />
         </div>
         <div className="flex-1 overflow-y-auto">
           <NavList />
@@ -136,17 +154,21 @@ export function Rail({ user, openAlerts }: RailProps) {
           </svg>
         </button>
         <span className="tabular flex-1 text-[12px] tracking-[0.2em] text-ink-dim">COMMAND HUB</span>
+        <MobileQuickAdd />
         <SearchButton />
       </header>
-      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" side="left" width="min(300px, 85vw)">
-        <nav aria-label="Main (mobile)" className="-mx-5 -my-5">
-          <NavList onNavigate={() => setMenuOpen(false)} />
-          <div className="border-t border-line py-1">
-            <AlertsLink count={openAlerts} />
-          </div>
-          <UserBlock user={user} />
-        </nav>
-      </Drawer>
+      {/* Mounted only while open, so the user block is never in the page twice. */}
+      {menuOpen ? (
+        <Drawer open onClose={() => setMenuOpen(false)} title="Menu" side="left" width="min(300px, 85vw)">
+          <nav aria-label="Main (mobile)" className="-mx-5 -my-5">
+            <NavList onNavigate={() => setMenuOpen(false)} />
+            <div className="border-t border-line py-1">
+              <AlertsLink count={openAlerts} />
+            </div>
+            <UserBlock user={user} />
+          </nav>
+        </Drawer>
+      ) : null}
     </>
   );
 }

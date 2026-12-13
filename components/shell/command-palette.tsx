@@ -2,17 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useQuickAdd } from "@/components/clients/quick-add";
 import { cn } from "@/lib/cn";
 import { wrapTab } from "@/lib/focus-trap";
 import { NAV } from "@/lib/nav";
 import { searchHub, type SearchHit } from "@/lib/search/actions";
 
-type Command = { id: string; group: string; label: string; detail?: string; href: string; hint?: string };
+type Command = { id: string; group: string; label: string; detail?: string; href?: string; hint?: string; run?: "quick-add" };
 
 const PaletteContext = createContext<{ open: () => void; close: () => void }>({ open: () => {}, close: () => {} });
 export const usePalette = () => useContext(PaletteContext);
 
-const NAV_COMMANDS: Command[] = NAV.map((n) => ({ id: `nav-${n.href}`, group: "Go to", label: n.label, href: n.href, hint: `G ${n.key.toUpperCase()}` }));
+const NAV_COMMANDS: Command[] = [
+  { id: "action-quick-add", group: "Actions", label: "Quick add lead", hint: "N", run: "quick-add" },
+  ...NAV.map((n) => ({ id: `nav-${n.href}`, group: "Go to", label: n.label, href: n.href, hint: `G ${n.key.toUpperCase()}` })),
+];
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -23,6 +27,7 @@ function isTyping(target: EventTarget | null) {
 export function PaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
   const router = useRouter();
+  const quickAdd = useQuickAdd();
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
 
@@ -46,11 +51,17 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
           e.preventDefault();
           router.push(item.href);
         }
+        return;
+      }
+      // "n" opens quick add, unless a dialog is already open.
+      if (e.key === "n" && !document.querySelector("dialog[open]")) {
+        e.preventDefault();
+        quickAdd.open();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, quickAdd]);
 
   const value = useMemo(() => ({ open, close }), [open, close]);
   return (
@@ -62,6 +73,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
 }
 
 function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const quickAdd = useQuickAdd();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -118,7 +130,8 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
     if (!c) return;
     onClose();
     reset();
-    router.push(c.href);
+    if (c.run === "quick-add") quickAdd.open();
+    else if (c.href) router.push(c.href);
   }
 
   function onKeyDown(e: React.KeyboardEvent) {

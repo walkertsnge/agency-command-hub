@@ -1,0 +1,50 @@
+import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
+import { formatEur } from "@/lib/format";
+
+type Item = { id: string; kind: string; payload: unknown; actor: string | null; at: string };
+
+const p = (payload: unknown) => (payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {});
+const s = (v: unknown) => (typeof v === "string" ? v : "");
+
+function describe(kind: string, payload: unknown): string {
+  const d = p(payload);
+  switch (kind) {
+    case "client_created":
+      return `Added as ${STAGE_LABEL[s(d.stage) as Stage] ?? "a lead"}`;
+    case "stage_change":
+      return `Moved from ${STAGE_LABEL[s(d.from) as Stage] ?? s(d.from)} to ${STAGE_LABEL[s(d.to) as Stage] ?? s(d.to)}`;
+    case "touch":
+      return `Touch by ${s(d.channel).replace("_", " ")}${s(d.note) ? `: ${s(d.note)}` : ""}`;
+    case "note":
+      return s(d.text);
+    case "document_added":
+      return `File added: ${s(d.title)}`;
+    case "intake_submitted":
+      return `Intake form submitted (${Number(d.completed_pct) || 0}% complete)`;
+    case "payment":
+      return `Payment recorded: ${formatEur(Number(d.amount_cents) || 0)} ${s(d.kind)}`;
+    case "approval":
+      return `Approved: ${s(d.action_type).replaceAll("_", " ")}`;
+    default:
+      return kind.replaceAll("_", " ");
+  }
+}
+
+/** Newest first. Every value is client or user content, rendered as text only. */
+export function Timeline({ items, names }: { items: Item[]; names: Map<string, string> }) {
+  if (items.length === 0) return <p className="text-[14px] text-ink-dim">Nothing yet.</p>;
+  return (
+    <ol className="flex flex-col" data-testid="timeline">
+      {items.map((i) => (
+        <li key={i.id} className="relative border-l border-line pb-4 pl-4 last:pb-0">
+          <span aria-hidden className="absolute top-1.5 -left-[3px] size-[5px] bg-line-hi" />
+          <p className="text-[14px] break-words whitespace-pre-line text-ink">{describe(i.kind, i.payload)}</p>
+          <p className="tabular mt-0.5 text-[12px] text-ink-dim">
+            {new Date(i.at).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}
+            {i.actor ? ` · ${names.get(i.actor) ?? "Someone"}` : i.kind === "intake_submitted" ? " · the client" : ""}
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}

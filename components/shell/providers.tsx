@@ -2,6 +2,7 @@
 
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+import { QuickAddProvider } from "@/components/clients/quick-add";
 import { ToastProvider } from "@/components/ui/toast";
 import { BootProvider } from "./boot-context";
 import { PaletteProvider } from "./command-palette";
@@ -12,7 +13,9 @@ export function Providers({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <BootProvider>
         <ToastProvider>
-          <PaletteProvider>{children}</PaletteProvider>
+          <QuickAddProvider>
+            <PaletteProvider>{children}</PaletteProvider>
+          </QuickAddProvider>
         </ToastProvider>
       </BootProvider>
     </MotionConfig>

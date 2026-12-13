@@ -143,8 +143,8 @@ create view public.site_progress
 with (security_invoker = true) as
 select s.id as site_id,
        s.client_id,
-       count(i.id) filter (where not i.recurring) as total,
-       count(i.id) filter (where not i.recurring and i.done) as done,
+       count(i.id) filter (where not i.recurring)::int as total,
+       count(i.id) filter (where not i.recurring and i.done)::int as done,
        case when count(i.id) filter (where not i.recurring) = 0 then null
             else round(100.0 * count(i.id) filter (where not i.recurring and i.done)
                        / count(i.id) filter (where not i.recurring))::int end as pct

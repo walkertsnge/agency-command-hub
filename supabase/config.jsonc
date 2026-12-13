@@ -465,6 +465,15 @@
     // },
   },
 
+  // Scheduled monitor jobs (M3). pg_cron calls them with the x-cron-secret header, not a user
+  // JWT, so the gateway JWT check is off and each function checks CRON_SECRET itself.
+  "functions": {
+    "monitor-uptime": { "verify_jwt": false },
+    "monitor-deploys": { "verify_jwt": false },
+    "monitor-daily": { "verify_jwt": false },
+    "monitor-pagespeed": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

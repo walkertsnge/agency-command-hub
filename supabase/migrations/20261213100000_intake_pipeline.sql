@@ -16,12 +16,6 @@ alter table public.clients
   add constraint won_needs_package
   check (stage not in ('won', 'building', 'live') or package_id is not null);
 
-create index clients_stage_idx on public.clients (stage);
-create index touches_client_at_idx on public.touches (client_id, at desc);
-create index activity_client_at_idx on public.activity (client_id, at desc);
-create index assets_client_idx on public.assets (client_id);
-create index documents_client_idx on public.documents (client_id);
-create index intake_client_idx on public.intake_responses (client_id);
 
 -- ---------------------------------------------------------------------------
 -- 2. Timeline triggers

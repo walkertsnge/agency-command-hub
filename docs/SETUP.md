@@ -86,10 +86,10 @@ No job runs on the Worker. `pg_cron` calls four Edge Functions through `pg_net`,
 
 Alerts come from a trigger on `sites` (`private.evaluate_site_alerts`), so a check only records what it saw. Each run is logged in `job_runs` (kept 30 days) and shown under `/sites`.
 
-One-time setup on the hosted project (each step needs the owner's go-ahead):
+Status on the hosted project: the M3 migration (cron jobs included) is applied and the four functions are deployed with JWT verification off (13 Dec 2026). Still to do, by the owner:
 
 1. `npx supabase secrets set CRON_SECRET=… CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… UPTIMEROBOT_API_KEY=… PAGESPEED_API_KEY=…` (type them in your own terminal, never in chat).
-2. `npx supabase functions deploy monitor-uptime monitor-deploys monitor-daily monitor-pagespeed` (JWT verification is off for these in `supabase/config.jsonc`; they check the secret themselves).
+2. Redeploying after a change: `npx supabase functions deploy monitor-uptime monitor-deploys monitor-daily monitor-pagespeed` (JWT verification is off for these in `supabase/config.jsonc`; they check the secret themselves).
 3. In the SQL editor, store the two values pg_cron needs in Vault:
    ```sql
    select vault.create_secret('https://vockfoslybwmbytjhulj.supabase.co', 'project_url');

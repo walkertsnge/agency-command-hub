@@ -1,0 +1,77 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test.describe("styleguide", () => {
+  test("has no WCAG A/AA violations (axe)", async ({ page }) => {
+    await page.goto("/styleguide");
+    await expect(page.getByRole("heading", { level: 1, name: "The cave" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
+  });
+
+  test("every focusable element shows a visible focus ring", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard check runs on desktop");
+    await page.goto("/styleguide");
+    const missing: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      const info = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return null;
+        const s = getComputedStyle(el);
+        const visible = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+        return { visible, name: `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}"` };
+      });
+      if (info && !info.visible) missing.push(info.name);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test("tabs move with arrow keys", async ({ page }) => {
+    await page.goto("/styleguide");
+    const tablist = page.getByRole("tablist", { name: "Example in-page tabs" });
+    await tablist.getByRole("tab", { name: "Overview" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tablist.getByRole("tab", { name: "Intake" })).toBeFocused();
+    await expect(tablist.getByRole("tab", { name: "Intake" })).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("End"); // disabled "Messages" is skipped
+    await expect(tablist.getByRole("tab", { name: "Money" })).toBeFocused();
+  });
+
+  test("link tabs carry the URL", async ({ page }) => {
+    await page.goto("/styleguide/build");
+    await expect(page.getByRole("navigation", { name: "Example link tabs" }).getByRole("link", { name: "Build" })).toHaveAttribute("aria-current", "page");
+  });
+
+  test("drawer traps focus, closes on Escape and returns focus", async ({ page }) => {
+    await page.goto("/styleguide");
+    const opener = page.getByRole("button", { name: "Open drawer" });
+    await opener.click();
+    const drawer = page.getByRole("dialog", { name: "Quick add lead" });
+    await expect(drawer).toBeVisible();
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab");
+      expect(await drawer.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test("command palette opens with Ctrl+K and filters", async ({ page }) => {
+    await page.goto("/styleguide");
+    await page.keyboard.press("Control+k");
+    const input = page.getByRole("combobox", { name: /Search clients/ });
+    await expect(input).toBeFocused();
+    await input.fill("pipe");
+    await expect(page.getByRole("option", { name: /Pipeline/ })).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Escape");
+    await expect(input).toBeHidden();
+  });
+
+  test("toasts are announced", async ({ page }) => {
+    await page.goto("/styleguide");
+    await page.getByRole("button", { name: "Success toast" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Payment recorded" })).toBeVisible();
+  });
+});

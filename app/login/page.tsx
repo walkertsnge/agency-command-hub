@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="grid min-h-dvh place-items-center px-6">
       <section className="w-full max-w-sm border border-line bg-surface p-8">
-        <p className="tabular text-[12px] tracking-wide text-ink-faint">AGENCY / COMMAND HUB</p>
+        <p className="tabular text-[12px] tracking-wide text-ink-dim">AGENCY / COMMAND HUB</p>
         <h1 className="mt-3 text-2xl text-ink">Sign in</h1>
         <p className="mt-1 mb-6 text-ink-dim">Team members only. We email you a one-time link.</p>
         {error ? (

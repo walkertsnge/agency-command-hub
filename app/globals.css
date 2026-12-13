@@ -2,20 +2,22 @@
 
 /* "The cave": design tokens (spec section 4). Status colours are for status only. */
 :root {
-  --bg: #07080a;
-  --surface: #0d0f12;
-  --surface-2: #13161a;
-  --line: #1f242b;
+  --bg: #07080a; /* deep rock */
+  --surface: #0d0f12; /* panels */
+  --surface-2: #13161a; /* raised / hover */
+  --line: #1f242b; /* hairlines */
   --line-hi: #2e353e;
-  --ink: #e7eaee;
-  --ink-dim: #8a929d;
-  --ink-faint: #555d68;
-  --signal: #4ce0f5;
+  --ink: #e7eaee; /* primary text */
+  --ink-dim: #8a929d; /* secondary text (6.3:1 on --bg) */
+  --ink-faint: #555d68; /* decoration and disabled only: 3:1, too low for readable text */
+  --signal: #4ce0f5; /* the single accent: interactive + focus */
   --ok: #3ddc97;
   --warn: #f2b43c;
   --danger: #ff5a4e;
 
   --radius-control: 2px;
+  --rail-width: 232px;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: dark;
 }
 
@@ -37,12 +39,17 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
+  /* Hard edges: 2px on controls, 0 on panels. */
   --radius-xs: var(--radius-control);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
 
   --text-label: 12px;
   --text-body: 15px;
+  --text-hero: clamp(56px, 4.5vw, 72px);
+
+  --ease-out: var(--ease-out);
 }
 
 html,
@@ -65,11 +72,7 @@ h2,
 h3 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
   font-weight: 500;
-}
-
-.tabular {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 :focus-visible {
@@ -82,6 +85,91 @@ h3 {
   color: var(--bg);
 }
 
+@layer components {
+  /* Numbers, IDs, timestamps, code. */
+  .tabular {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 12px sentence-case label. */
+  .label {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-dim);
+  }
+
+  /* A panel: square, hairline, no shadow. */
+  .panel {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  /* Interactive panel: hairline lifts and a 1px signal corner tick appears on hover/focus. */
+  .panel-interactive {
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .panel-interactive::before,
+  .panel-interactive::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    background: var(--signal);
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+    pointer-events: none;
+  }
+  .panel-interactive::before {
+    width: 10px;
+    height: 1px;
+  }
+  .panel-interactive::after {
+    width: 1px;
+    height: 10px;
+  }
+  .panel-interactive:hover,
+  .panel-interactive:focus-within {
+    border-color: var(--line-hi);
+  }
+  .panel-interactive:hover::before,
+  .panel-interactive:hover::after,
+  .panel-interactive:focus-within::before,
+  .panel-interactive:focus-within::after {
+    opacity: 1;
+  }
+
+  /* Exposed column rules behind the content on wide screens. */
+  .column-rules {
+    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: calc((100% - 1px) / 12) 100%;
+    background-position: 0 0;
+    background-repeat: repeat-x;
+  }
+  @media (max-width: 1279px) {
+    .column-rules {
+      background-image: none;
+    }
+  }
+
+  /* Visually hidden but read by screen readers. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Native <dialog> backdrop for drawers and the command palette. */
+dialog::backdrop {
+  background: rgb(7 8 10 / 0.72);
+  backdrop-filter: blur(2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -90,5 +178,69 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Drawer entrance: slide 8px and fade (CSS only; the reduced-motion rule above neutralises it). */
+dialog.drawer[open] {
+  animation: drawer-in 200ms var(--ease-out);
+}
+dialog.drawer[data-side="left"][open] {
+  animation-name: drawer-in-left;
+}
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes drawer-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+dialog.palette[open] {
+  animation: palette-in 160ms var(--ease-out);
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Boot sequence: hidden unless the pre-paint script chose to play it. */
+.boot-overlay {
+  display: none;
+}
+html[data-boot="play"] .boot-overlay {
+  display: block;
+  animation: boot-failsafe 0s linear 2.5s forwards; /* if JS never runs, never block the page */
+}
+@keyframes boot-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+.boot-line {
+  stroke: var(--line-hi);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.boot-scanlines {
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgb(76 224 245 / 0.035) 3px 4px);
+}
+.boot-scan {
+  background: linear-gradient(to bottom, transparent, rgb(76 224 245 / 0.12) 85%, rgb(76 224 245 / 0.5));
+  height: 10%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-overlay {
+    display: none !important;
   }
 }

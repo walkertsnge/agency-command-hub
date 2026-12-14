@@ -25,6 +25,7 @@ function FieldFor({ field: f, value, lang, onChange, disabled }: { field: Intake
       return (
         <Select
           label={label}
+          hint={hint}
           name={f.key}
           value={(value as string) ?? ""}
           onChange={(e) => onChange(e.target.value)}
@@ -47,7 +48,8 @@ function FieldFor({ field: f, value, lang, onChange, disabled }: { field: Intake
           hint={hint}
           name={f.key}
           type={f.kind}
-          inputMode={f.kind === "tel" ? "tel" : f.kind === "email" ? "email" : undefined}
+          inputMode={f.kind === "tel" ? "tel" : f.kind === "email" ? "email" : f.kind === "url" ? "url" : undefined}
+          placeholder={f.kind === "url" ? "https://" : undefined}
           autoComplete={f.autoComplete ?? "off"}
           maxLength={f.max}
           value={(value as string) ?? ""}

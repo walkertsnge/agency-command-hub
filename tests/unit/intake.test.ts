@@ -14,6 +14,16 @@ describe("intakeDataSchema", () => {
   });
 });
 
+describe("questions", () => {
+  it("have unique keys, and every link question is a one-line url box", () => {
+    const keys = FIELDS.map((f) => f.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const key of ["liked_site_1", "competitor_site_1", "instagram", "google_profile"]) {
+      expect(FIELDS.find((f) => f.key === key)?.kind).toBe("url");
+    }
+  });
+});
+
 describe("completeness", () => {
   it("is 0 when empty and 100 when every counted question, 10 photos and a logo are in", () => {
     expect(completeness({}, { photos: 0, logos: 0 })).toBe(0);

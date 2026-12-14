@@ -212,7 +212,7 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
               {section.title[lang]}
             </h2>
             {section.intro ? <p className="mt-1 text-[14px] text-ink-dim">{section.intro[lang]}</p> : null}
-            {section.id === "brand" ? <p className="mt-1 text-[14px] text-warn">{t.noPasswords}</p> : null}
+            {section.id === "domain" ? <p className="mt-1 text-[14px] text-warn">{t.noPasswords}</p> : null}
 
             {section.uploads ? (
               <div className="mt-4">

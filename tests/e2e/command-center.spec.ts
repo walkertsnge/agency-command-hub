@@ -11,13 +11,19 @@ const ownerEmail = process.env.E2E_OWNER_EMAIL;
 test.describe("command center", () => {
   test.skip(!canSignIn || !ownerEmail, "needs SUPABASE_SERVICE_ROLE_KEY and E2E_OWNER_EMAIL (CI seeds them)");
 
-  test("has no WCAG A/AA violations (axe)", async ({ page }) => {
-    await signInAs(page, ownerEmail!);
-    await page.goto("/");
-    await hydrated(page);
-    await expect(page.getByRole("heading", { name: "Revenue", exact: true })).toBeVisible();
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  test.describe("axe", () => {
+    // Panels fade in as they scroll into view; mid-fade text is semi-transparent and fails contrast.
+    // Reduced motion shows every panel at rest, which is what axe should measure.
+    test.use({ reducedMotion: "reduce" });
+
+    test("has no WCAG A/AA violations (axe)", async ({ page }) => {
+      await signInAs(page, ownerEmail!);
+      await page.goto("/");
+      await hydrated(page);
+      await expect(page.getByRole("heading", { name: "Revenue", exact: true })).toBeVisible();
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+    });
   });
 
   test.describe("focus mode", () => {

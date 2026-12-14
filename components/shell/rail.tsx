@@ -62,15 +62,14 @@ function SearchButton({ className }: { className?: string }) {
 }
 
 function AlertsLink({ count }: { count: number | null }) {
-  const label = count == null ? "Alerts: unavailable" : `${count} open alert${count === 1 ? "" : "s"}`;
+  // No aria-label: the name is the visible text plus a hidden word, so voice control can say what it sees.
   return (
     <Link
       href="/#alerts"
-      aria-label={label}
       title={count == null ? undefined : "Source: alerts (unresolved, not snoozed)"}
       className="mx-2 flex h-10 items-center justify-between rounded-xs px-3 text-[13px] text-ink-dim hover:bg-amber/5 hover:text-ink"
     >
-      <span>Alerts</span>
+      <span>Alerts</span>{" "}
       <span
         className={cn(
           "tabular min-w-6 rounded-pill border px-1.5 text-center text-[12px]",
@@ -79,6 +78,7 @@ function AlertsLink({ count }: { count: number | null }) {
       >
         {count ?? "–"}
       </span>
+      <span className="sr-only">{count == null ? " unavailable" : " open"}</span>
     </Link>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -7,11 +8,16 @@ import { cn } from "@/lib/cn";
 
 const tabClass = (active: boolean) =>
   cn(
-    "relative -mb-px h-10 border-b px-3 text-[14px] whitespace-nowrap transition-colors duration-150",
-    active ? "border-signal text-ink" : "border-transparent text-ink-dim hover:text-ink",
+    "relative -mb-px h-10 px-3 text-[14px] whitespace-nowrap transition-colors duration-150",
+    active ? "text-ink" : "text-ink-dim hover:text-ink",
   );
 
 export type TabItem = { id: string; label: string; content: ReactNode; disabled?: boolean };
+
+/** The active-tab underline. Shared layoutId: it glides from the old tab to the new one. */
+function Indicator({ id }: { id: string }) {
+  return <motion.span aria-hidden layoutId={id} transition={{ type: "spring", stiffness: 520, damping: 42 }} className="absolute inset-x-0 bottom-0 h-px bg-signal" />;
+}
 
 /** In-page tabs (ARIA tablist): arrow keys move between tabs, Home/End jump to the ends. */
 export function Tabs({ items, defaultTab, label }: { items: TabItem[]; defaultTab?: string; label: string }) {
@@ -56,6 +62,7 @@ export function Tabs({ items, defaultTab, label }: { items: TabItem[]; defaultTa
               className={cn(tabClass(selected), "disabled:cursor-not-allowed disabled:text-ink-faint")}
             >
               {t.label}
+              {selected ? <Indicator id={`${base}-ind`} /> : null}
             </button>
           );
         })}
@@ -89,6 +96,7 @@ export function TabNav({ items, label }: { items: TabLink[]; label: string }) {
         return (
           <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn(tabClass(active), "inline-flex items-center")}>
             {t.label}
+            {active ? <Indicator id={`tabnav-${label}`} /> : null}
           </Link>
         );
       })}

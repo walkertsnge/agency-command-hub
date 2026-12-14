@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Hero } from "@/components/command-center/hero";
+import { RevealPanel } from "@/components/command-center/panels";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,7 +28,17 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
+  ["scene", "3D hero"],
 ] as const;
+
+// Example points for the 3D hero demo: generic labels, not clients.
+const EXAMPLE_ORBIT = (["lead", "lead", "demo_built", "contacted", "contacted", "sitdown_booked", "proposal_sent", "proposal_sent", "won", "building", "live", "parked"] as const).map((stage, i) => ({
+  slug: `example-${i + 1}`,
+  name: `Example client ${i + 1}`,
+  stage,
+  nextAction: "Example next action",
+  nextDue: null,
+}));
 
 const TOKENS = [
   ["--bg", "#07080A", "Deep rock: canvas"],
@@ -292,6 +304,24 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             note="Boot sequence under 1.2 s on the first load of a session, skippable with any key or click. Route changes slide 8px and fade. With reduced motion on, none of this runs and numbers do not count up."
           >
             <ReplayBoot />
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <RevealPanel i={0} title="Panel reveal" meta="--i: 0">
+                <p className="text-[14px] text-ink-dim">Slides 8px and unmasks top to bottom behind a 1px scan line, 560 ms. Hover for the corner ticks.</p>
+              </RevealPanel>
+              <RevealPanel i={2} title="Staggered" meta="--i: 2">
+                <p className="text-[14px] text-ink-dim">Each panel waits 70 ms per step of --i, plus 750 ms while the boot sequence plays.</p>
+              </RevealPanel>
+            </div>
+          </Section>
+
+          <Section
+            id="scene"
+            title="3D hero"
+            note="The Command Center hero with example points (not business data). Move the cursor: the camera eases toward it, a cold light follows across the monoliths and the nearest ones rise. Hover a point for its label. The core's glow tracks MRR progress; the ring arcs are the plan phases."
+          >
+            <Hero clients={EXAMPLE_ORBIT} mrrProgress={0.3} ring={["done", "current", "future"]} today={0.45} className="border border-line">
+              <div className="h-[440px]" />
+            </Hero>
           </Section>
         </main>
       </div>

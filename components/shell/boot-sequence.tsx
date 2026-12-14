@@ -24,7 +24,10 @@ export function BootSequence() {
       try {
         sessionStorage.setItem("hub.booted", "1");
       } catch {}
+      // Keep the reveal stagger's boot offset until panels have finished resolving, so none jump.
+      html.dataset.bootHold = "";
       html.dataset.boot = "done";
+      window.setTimeout(() => delete html.dataset.bootHold, 1500);
     };
 
     const ctx = gsap.context(() => {

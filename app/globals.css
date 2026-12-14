@@ -387,7 +387,7 @@ html[data-boot-hold] {
   animation: reveal var(--dur-panel) var(--ease-expo) both;
   animation-delay: calc(var(--i, 0) * var(--stagger) + var(--boot-delay, 0ms));
 }
-/* translate/scale rather than transform, so a panel's hover lift and tilt (transform) are never overridden. */
+/* translate/scale rather than transform, so a panel's hover lift (transform) is never overridden. */
 @keyframes reveal {
   from {
     opacity: 0;
@@ -557,8 +557,8 @@ html[data-boot-hold] {
   }
 }
 
-/* Engine panels: the sheen follows the cursor; on fine pointers the panel lifts 2px, its shadow deepens and, when
-   the bento allows it (data-tilt, kept only while all seven hold 60fps), it tilts up to 2.5 degrees. */
+/* Engine panels: the sheen follows the cursor; on fine pointers the panel lifts 2px and its shadow deepens.
+   No tilt: it was conditional on all seven panels holding 60 fps, which could not be shown (docs/DESIGN.md). */
 .panel::before {
   content: "";
   position: absolute;
@@ -587,9 +587,6 @@ html[data-boot-hold] {
       inset 0 1px 0 var(--glass-sheen),
       0 1px 0 rgb(0 0 0 / 0.6),
       0 36px 80px -24px rgb(0 0 0 / 0.95);
-  }
-  .bento[data-tilt] .engine-panel:hover {
-    transform: translateY(-2px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   }
 }
 .engine-panel .panel-icon {

@@ -11,7 +11,7 @@ export { PanelIcon } from "./panel-icon";
 
 /**
  * A bento panel (A9/A10): a frosted-glass article that is a lens on one part of the engine. Hovering it lights
- * that part of the core (engine store), the cursor drives the sheen and, where allowed, a small tilt.
+ * that part of the core (engine store), the cursor drives the sheen. (The specified 2.5° tilt was dropped: see docs/DESIGN.md.)
  */
 export function EnginePanel({
   dataset,
@@ -56,11 +56,6 @@ export function EnginePanel({
       onPointerLeave={(e) => {
         if (e.pointerType !== "mouse") return;
         if (engine.get().hovered === dataset) engine.set({ hovered: null });
-        const el = ref.current;
-        if (el) {
-          el.style.setProperty("--rx", "0deg");
-          el.style.setProperty("--ry", "0deg");
-        }
       }}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
@@ -74,8 +69,6 @@ export function EnginePanel({
           const y = (clientY - r.top) / r.height;
           el.style.setProperty("--mx", `${x * 100}%`);
           el.style.setProperty("--my", `${y * 100}%`);
-          el.style.setProperty("--rx", `${(0.5 - y) * 5}deg`);
-          el.style.setProperty("--ry", `${(x - 0.5) * 5}deg`);
         });
       }}
     >

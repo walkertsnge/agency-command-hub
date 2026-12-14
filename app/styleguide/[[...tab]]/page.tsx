@@ -47,6 +47,7 @@ const SECTIONS = [
   ["type", "Typography"],
   ["buttons", "Buttons"],
   ["fields", "Inputs and selects"],
+  ["glass", "Glass and HUD"],
   ["status", "Status pills"],
   ["figures", "Stat figures"],
   ["table", "Table"],
@@ -341,6 +342,31 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                 options={[{ value: "core", label: "Core" }]}
               />
               <Select label="Select, disabled" defaultValue="core" disabled options={[{ value: "core", label: "Core" }]} />
+            </div>
+          </Section>
+
+          <Section id="glass" title="Glass and HUD" note="Glass is always over something. Raised glass is for hover, popovers and the docked focus sheet. HUD labels are mono, uppercase, tracked. Status glyphs carry a word; gates are diamonds; in progress is hatched.">
+            <div className="relative grid gap-4 rounded-xl p-6 sm:grid-cols-2" style={{ background: "radial-gradient(60% 80% at 30% 40%, rgb(194 65 12 / 0.35), transparent 70%), var(--bg)" }}>
+              <div className="glass p-5">
+                <p className="hud-label">.glass</p>
+                <p className="mt-2 text-ink-dim">Panel fill, 1px edge, 28px blur (12px on perf tier low).</p>
+              </div>
+              <div className="glass-raised p-5">
+                <p className="hud-label">.glass-raised</p>
+                <p className="mt-2 text-ink-dim">Hover, popovers, the focus sheet.</p>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-6 text-[14px]">
+              <span className="text-ok">● Healthy</span>
+              <span className="text-warn">▲ Due soon</span>
+              <span className="text-danger">■ Overdue</span>
+              <span className="text-amber">◆ Gate</span>
+              <span className="hatch-amber inline-block h-3 w-16 rounded-pill" aria-hidden />
+              <span className="text-ink-dim">In progress (hatched)</span>
+              <span className="hud-label">Esc or Back to leave</span>
+              <span className="rounded-control border border-line-hi px-3 py-1.5 text-ink" style={{ outline: "2px solid var(--amber)", outlineOffset: 3 }}>
+                Focus ring
+              </span>
             </div>
           </Section>
 

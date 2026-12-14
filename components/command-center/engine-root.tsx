@@ -13,7 +13,7 @@ import { useActivityPulse, type LiveActivity } from "./use-activity";
 const EngineCanvas = dynamic(() => import("./engine-canvas"), { ssr: false });
 
 /** No WebGL, or the scene threw: the still backdrop stays and the page keeps working. */
-class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
+export class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };

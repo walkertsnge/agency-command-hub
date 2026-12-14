@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { PanelIcon } from "./bento/panel-icon";
@@ -29,7 +29,7 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
   const focused = useEngine((s) => s.focused);
   const reduced = useReducedMotion() ?? false;
   const opener = useRef<HTMLElement | null>(null);
-  const pushed = useRef(false);
+
   const sheet = useRef<HTMLElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   // True on the client only: the sheet is portalled into <body>.
@@ -43,12 +43,7 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
     opener.current = el;
     // The styleguide's contained engine: bring it into view before the page locks.
     document.querySelector("[data-engine-demo]")?.scrollIntoView({ block: "start" });
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("focus") !== key) {
-      url.searchParams.set("focus", key);
-      window.history.pushState(null, "", url);
-      pushed.current = true;
-    }
+    pushFocus(key);
     engine.set({ focused: key, hovered: null, hoveredClient: null });
   }, []);
 
@@ -57,15 +52,13 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
     engine.set({ focused: null });
     frame.orbit.yaw = 0;
     frame.orbit.pitch = 0;
+    // Back leaves focus by itself. Any other exit rewrites the entry in place rather than going back: an
+    // asynchronous Back racing Next's own router traversal could otherwise undo a focus opened right after.
     if (!fromHistory) {
-      if (pushed.current) window.history.back();
-      else {
-        const url = new URL(window.location.href);
-        url.searchParams.delete("focus");
-        window.history.replaceState(null, "", url);
-      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete("focus");
+      window.history.replaceState(window.history.state, "", url);
     }
-    pushed.current = false;
     const back = opener.current;
     requestAnimationFrame(() => back?.focus({ preventScroll: true }));
   }, []);
@@ -142,15 +135,9 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
         ? createPortal(
             <AnimatePresence>
               {focused ? (
-                <motion.div
+                <Scrim
                   key="scrim"
-                  data-focus-layer
-                  aria-hidden
-                  className="fixed inset-0 z-40 cursor-grab active:cursor-grabbing"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduced ? 0.16 : 0.32 }}
+                  reduced={reduced}
                   onPointerDown={(e) => {
                     drag.current = { x: e.clientX, y: e.clientY, moved: false };
                     e.currentTarget.setPointerCapture(e.pointerId);
@@ -174,23 +161,10 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
                 />
               ) : null}
               {focused ? (
-                <motion.aside
-                  key={`sheet-${focused}`}
-                  ref={sheet}
-                  data-focus-layer
-                  layoutId={reduced ? undefined : `panel-${focused}`}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="focus-sheet-h"
-                  className="glass-raised fixed top-4 right-4 bottom-4 z-50 flex w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden"
-                  initial={reduced ? { opacity: 0 } : false}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={reduced ? { duration: 0.16 } : SPRING}
-                >
+                <Sheet key={`sheet-${focused}`} sheetRef={sheet} dataset={focused} reduced={reduced}>
                   <header className="flex items-center gap-2.5 border-b border-line px-5 py-4">
                     <PanelIcon dataset={focused} />
-                    <h2 id="focus-sheet-h" className="text-[15px] font-medium text-ink">
+                    <h2 id={`focus-sheet-${focused}`} className="text-[15px] font-medium text-ink">
                       Focused: {label}
                     </h2>
                     <button
@@ -210,12 +184,67 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
                     {details[focused]}
                   </div>
                   <p className="hud-label border-t border-line px-5 py-2.5">Esc or Back to leave · drag to look around</p>
-                </motion.aside>
+                </Sheet>
               ) : null}
             </AnimatePresence>,
             document.body,
           )
         : null}
     </FocusContext.Provider>
+  );
+}
+
+/** Adds ?focus=<key> as a new history entry (so Back leaves focus). */
+function pushFocus(key: DatasetKey) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("focus") === key) return;
+  url.searchParams.set("focus", key);
+  window.history.pushState(null, "", url);
+}
+
+/**
+ * The docked sheet. While it animates out it is already gone for assistive tech and the pointer (inert,
+ * aria-hidden), so nobody can act on a sheet that has been closed.
+ */
+function Sheet({ dataset, reduced, sheetRef, children }: { dataset: DatasetKey; reduced: boolean; sheetRef: React.Ref<HTMLElement>; children: ReactNode }) {
+  const present = useIsPresent();
+  return (
+    <motion.aside
+      ref={sheetRef}
+      data-focus-layer
+      layoutId={reduced ? undefined : `panel-${dataset}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`focus-sheet-${dataset}`}
+      aria-hidden={present ? undefined : true}
+      inert={!present}
+      className="glass-raised fixed top-4 right-4 bottom-4 z-50 flex w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden"
+      initial={reduced ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={reduced ? { duration: 0.16 } : SPRING}
+    >
+      {children}
+    </motion.aside>
+  );
+}
+
+/** The click-catcher over the scene. Once it starts fading out it lets the pointer through. */
+function Scrim({ reduced, ...handlers }: { reduced: boolean } & Pick<
+  React.ComponentProps<"div">,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onWheel"
+>) {
+  const present = useIsPresent();
+  return (
+    <motion.div
+      data-focus-layer
+      aria-hidden
+      className={`fixed inset-0 z-40 cursor-grab active:cursor-grabbing ${present ? "" : "pointer-events-none"}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduced ? 0.16 : 0.32 }}
+      {...(present ? handlers : {})}
+    />
   );
 }

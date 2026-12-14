@@ -81,6 +81,17 @@ test.describe("styleguide", () => {
 });
 
 test.describe("engine focus mode", () => {
+  // The logic under test (URL, Esc, Back, focus return) lives in the DOM. These runs have no WebGL, which also
+  // proves focus mode works on the still fallback (A12), and software-rendered GL cannot starve a busy runner.
+  test.use({ reducedMotion: "reduce" });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        return type.startsWith("webgl") ? null : (get as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+      } as typeof get;
+    });
+  });
   test("Focus docks the panel as a sheet; Esc and Back leave and return focus", async ({ page }) => {
     await page.goto("/styleguide");
     await hydrated(page);
@@ -98,8 +109,11 @@ test.describe("engine focus mode", () => {
 
     await page.locator("#engine-root [data-panel=builds]").getByRole("button", { name: "Focus Builds" }).click();
     await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeVisible();
-    await page.goBack();
-    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeHidden();
+    // Back as the browser button does it; page.goBack() would also wait for a load event that a same-document
+    // traversal never fires on a busy dev server.
+    await page.evaluate(() => history.back());
+    await expect(page).not.toHaveURL(/focus=/);
+    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeHidden({ timeout: 10_000 });
   });
 
   test("?focus= opens that panel's sheet on load", async ({ page }) => {

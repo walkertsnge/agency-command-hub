@@ -200,6 +200,8 @@ function Effects() {
 export default function EngineCanvas({ scene, running, reduced, eventSource, onReady, contained = false }: EngineCanvasProps) {
   const [coarse] = useState(() => matchMedia("(pointer: coarse)").matches);
   useEffect(() => () => void delete document.documentElement.dataset.perf, []);
+  // Every part of the scene reads reduced motion from frame (the focus layer sets it too).
+  useEffect(() => setReduced(reduced), [reduced]);
 
   return (
     <Canvas
@@ -245,4 +247,8 @@ export default function EngineCanvas({ scene, running, reduced, eventSource, onR
       <Effects />
     </Canvas>
   );
+}
+
+function setReduced(on: boolean) {
+  frame.reduced = on;
 }

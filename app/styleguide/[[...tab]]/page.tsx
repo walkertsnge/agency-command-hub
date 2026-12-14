@@ -2,7 +2,20 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { EngineDemo } from "@/components/command-center/engine-demo";
 import type { SceneData } from "@/components/command-center/scene-data";
-import { RevealPanel } from "@/components/command-center/panels";
+import {
+  EXAMPLE_ACTIVITY,
+  EXAMPLE_BUILDS,
+  EXAMPLE_GATES,
+  EXAMPLE_HEALTH,
+  EXAMPLE_NOW,
+  EXAMPLE_OUTREACH,
+  EXAMPLE_PIPELINE,
+  EXAMPLE_PLAN,
+  EXAMPLE_REVENUE,
+  EXAMPLE_REVENUE_EMPTY,
+  EXAMPLE_TODAY,
+} from "./engine-examples";
+import { ActivityTicker, BuildsPanel, HealthPanel, MissionStrip, OutreachPanel, PipelinePanel, RevenuePanel, TodayPanel } from "@/components/command-center/bento/panels";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,6 +42,7 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
+  ["panels", "Panels"],
   ["scene", "The core"],
 ] as const;
 
@@ -416,13 +430,36 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             note="Boot sequence under 1.2 s on the first load of a session, skippable with any key or click. Route changes slide 8px and fade. With reduced motion on, none of this runs and numbers do not count up."
           >
             <ReplayBoot />
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <RevealPanel i={0} title="Panel reveal" meta="--i: 0">
-                <p className="text-[14px] text-ink-dim">Slides 8px and unmasks top to bottom behind a 1px scan line, 560 ms. Hover for the corner ticks.</p>
-              </RevealPanel>
-              <RevealPanel i={2} title="Staggered" meta="--i: 2">
-                <p className="text-[14px] text-ink-dim">Each panel waits 70 ms per step of --i, plus 750 ms while the boot sequence plays.</p>
-              </RevealPanel>
+            <p className="mt-6 max-w-[70ch] text-[14px] text-ink-dim">
+              Panels rise 32px, fade in and scale from 0.98 as they scroll into view, 60 ms apart in reading order (scroll-driven, with an on-load fallback). On a
+              mouse, a hovered panel lifts 2px, its shadow deepens and a sheen follows the cursor. See them in Panels below.
+            </p>
+          </Section>
+
+          <Section
+            id="panels"
+            title="Panels"
+            note="The Command Center's bento with example data (generic names, package prices; not business data). Each panel is a lens on part of the engine: hover one and the core below lights that part. Every figure names its source on hover. Second grid: the same panels with no rows."
+          >
+            <div className="bento">
+              <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
+              <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
+              <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
+              <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
+              <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
+              <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
+              <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
+              <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+            </div>
+            <h3 className="mt-10 mb-4 text-[15px] font-medium">With no rows</h3>
+            <div className="bento">
+              <MissionStrip plan={{ set: false }} gates={[]} />
+              <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
+              <TodayPanel today={{ items: [], all: [], goals: [], editSla: [], signedIn: true }} now={EXAMPLE_NOW} />
+              <PipelinePanel stages={EXAMPLE_PIPELINE.map((p) => ({ ...p, count: 0, stale: 0, valueCents: 0 }))} />
+              <OutreachPanel outreach={null} />
+              <BuildsPanel builds={[]} />
+              <HealthPanel health={[]} now={EXAMPLE_NOW} anchor={false} />
             </div>
           </Section>
 

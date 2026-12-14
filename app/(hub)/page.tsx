@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EngineRoot, IgnitionCaption } from "@/components/command-center/engine-root";
 import { LEGEND } from "@/components/command-center/palette";
-import { ActivityFeed, NextSteps, PlanTracker, RevealPanel } from "@/components/command-center/panels";
-import { StatFigure } from "@/components/ui/stat-figure";
+import { ActivityTicker, BuildsPanel, HealthPanel, MissionStrip, OutreachPanel, PipelinePanel, RevenuePanel, TodayPanel } from "@/components/command-center/bento/panels";
 import { getCommandCenter } from "@/lib/command-center";
 import { formatEur } from "@/lib/format";
 import { PLAN_DAYS } from "@/lib/plan";
@@ -82,28 +81,16 @@ export default async function CommandCenter() {
         </a>
       </section>
 
+      {/* The bento (A9): glass panels slide up over the core; each one is a lens on part of the engine. */}
       <div id="bento" data-bento className="bento relative z-10 pb-16">
-        <PlanTracker plan={plan} activeClients={cc.activeClients} i={0} />
-        <div className="reveal col-span-12 grid grid-cols-2 gap-4 xl:grid-cols-4" style={{ "--i": 1 } as CSSProperties}>
-          <StatFigure label="MRR" value={cc.revenue.mrrCents} format="eur" source="subscriptions (active retainers), from M4" />
-          <StatFigure label="Collected this month" value={cc.revenue.collected ? cc.revenue.collected.buildCents + cc.revenue.collected.retainerCents : null} format="eur" source="payments, from M4" />
-          <StatFigure
-            label="Active clients"
-            value={cc.activeClients}
-            source="clients in Won, Building or Live"
-            footer={
-              <span className="tabular" title="Source: build fees of clients in Sit-down booked and Proposal sent">
-                pipeline {formatEur(cc.revenue.pipelineCents)}
-              </span>
-            }
-          />
-          <StatFigure label="Tax reserve" value={cc.revenue.reserveCents} format="eur" source="payments × (21% IVA + 20% IRPF) − reserve_transfers, from M4" />
-        </div>
-        <NextSteps steps={cc.today.items} i={2} />
-        <ActivityFeed items={cc.activity} names={cc.names} i={3} />
-        <RevealPanel i={4} id="alerts" title="Alerts" className="col-span-12">
-          <p className="text-[14px] text-ink-dim">The alerts engine starts in M5.</p>
-        </RevealPanel>
+        <MissionStrip plan={plan} gates={cc.gateChecks} i={0} />
+        <RevenuePanel revenue={cc.revenue} i={1} />
+        <TodayPanel today={cc.today} now={cc.now} i={2} />
+        <PipelinePanel stages={cc.pipeline} i={3} />
+        <OutreachPanel outreach={cc.outreach} i={4} />
+        <BuildsPanel builds={cc.builds} i={5} />
+        <HealthPanel health={cc.health} now={cc.now} i={6} />
+        <ActivityTicker activity={cc.activity} i={7} />
       </div>
     </EngineRoot>
   );

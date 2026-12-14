@@ -14,6 +14,8 @@ export type PlanState =
 export type TodayItem = { id: string; slug: string; name: string; action: string; due: string | null; dueState: "today" | "overdue" | null; holder: string | null };
 export type DailyGoal = { id: string; text: string; done: boolean };
 export type EditSla = { id: string; slug: string; name: string; request: string; dueAt: string; hoursLeft: number };
+/** One gate criterion of the current phase: its value from rows (null when nothing records it yet) and whether it is met. */
+export type GateCheck = { key: string; label: string; metric: string; target: number; value: number | null; met: boolean | null; source: string };
 export type PipelineStage = { stage: Stage; label: string; count: number; stale: number; valueCents: number };
 export type OutreachMetric = { metric: string; label: string; actual: number; target: number; byUser: { userId: string; name: string; actual: number; target: number }[] };
 export type BuildRow = { id: string; slug: string; name: string; stage: Stage; checklistPct: number | null; stages: number[] | null; deposit: DepositStatus };
@@ -87,12 +89,12 @@ export async function getCommandCenter() {
     supabase.from("activity").select("client_id, at").gte("at", new Date(now - 24 * HOUR).toISOString()).not("client_id", "is", null).order("at", { ascending: false }),
     supabase.from("subscriptions").select("client_id, monthly_cents, status, started_at, canceled_at"),
     supabase.from("payments").select("amount_cents, kind, paid_at").gte("paid_at", monthStart),
-    supabase.from("payments").select("id", { count: "exact", head: true }),
+    supabase.from("payments").select("amount_cents"),
     supabase.from("reserve_transfers").select("amount_cents"),
     supabase.from("goals_daily").select("id, text, done, user_id, sort").eq("date", today).order("sort"),
     supabase.from("goals_weekly").select("metric, target, actual, user_id").eq("week_start", weekStart),
     supabase.from("edit_requests").select("id, client_id, site_id, request, due_at").is("done_at", null).order("due_at"),
-    supabase.from("sites").select("id, client_id, kind, domain, status, uptime_pct_30d, uptime_status, last_deploy_at, last_deploy_status, pagespeed_mobile"),
+    supabase.from("sites").select("id, client_id, kind, domain, prod_url, preview_url, status, uptime_pct_30d, uptime_status, last_deploy_at, last_deploy_status, pagespeed_mobile"),
     supabase.from("checklist_items").select("site_id, stage_no, done"),
     supabase
       .from("alerts")
@@ -133,7 +135,9 @@ export async function getCommandCenter() {
     }
   }
   const pays = payQ.data ?? [];
-  const anyPayments = (payCountQ.count ?? 0) > 0;
+  const allPays = payCountQ.data ?? [];
+  const anyPayments = allPays.length > 0;
+  const collectedAllCents = anyPayments ? allPays.reduce((n, p) => n + p.amount_cents, 0) : null;
   const collected = anyPayments
     ? {
         buildCents: pays.filter((p) => p.kind !== "retainer").reduce((n, p) => n + p.amount_cents, 0),
@@ -276,6 +280,30 @@ export async function getCommandCenter() {
       };
     });
 
+  // Gate criteria of the current phase, each from the rows that record it; the rest say "No data yet".
+  const activeClients = cards.filter((c) => ACTIVE.includes(c.stage)).length;
+  const gateValue = (metric: string): { value: number | null; source: string } => {
+    switch (metric) {
+      case "active_clients":
+        return { value: activeClients, source: "clients in Won, Building or Live" };
+      case "clients_paying":
+        return { value: subs.length ? new Set(activeSubs.map((x) => x.client_id).filter(Boolean)).size : null, source: "clients with an active subscription (M4)" };
+      case "collected_cents":
+        return { value: collectedAllCents, source: "payments, all time (M4)" };
+      case "mrr_cents":
+        return { value: mrrCents, source: "active subscriptions (M4)" };
+      case "demo_sites_live":
+        return { value: sites.filter((x) => x.kind === "demo" && x.status === "active" && (x.prod_url || x.preview_url || x.domain)).length, source: "demo sites with a live URL" };
+      default:
+        return { value: null, source: metric === "manual" ? "ticked by hand in Goals (M5)" : "not recorded yet" };
+    }
+  };
+  const currentPhase = planState.set && planState.current != null ? planState.phases[planState.current] : null;
+  const gateChecks: GateCheck[] = (currentPhase?.gate ?? []).map((g) => {
+    const { value, source } = gateValue(g.metric);
+    return { key: g.key, label: g.label, metric: g.metric, target: g.target, value, met: value == null ? null : value >= g.target, source };
+  });
+
   const ring: RingState[] = planState.set
     ? planState.phases.map((p, k) => (planState.day > p.end_day ? "done" : k === planState.current ? "current" : "future"))
     : ["future", "future", "future"];
@@ -298,9 +326,12 @@ export async function getCommandCenter() {
   };
 
   return {
+    /** The moment these rows were read, for "5 h left" and "2 d ago" (components must not read the clock). */
+    now,
     scene,
     plan: planState,
-    activeClients: cards.filter((c) => ACTIVE.includes(c.stage)).length,
+    activeClients,
+    gateChecks,
     hasClients: cards.length > 0,
     revenue,
     today: { items: todayItems.slice(0, 7), all: todayItems, goals, editSla, signedIn: !!me },

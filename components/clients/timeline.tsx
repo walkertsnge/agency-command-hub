@@ -25,6 +25,8 @@ export function describeActivity(kind: string, payload: unknown): string {
       return `Payment recorded: ${formatEur(Number(d.amount_cents) || 0)} ${s(d.kind)}`;
     case "approval":
       return `Approved: ${s(d.action_type).replaceAll("_", " ")}`;
+    case "next_action_done":
+      return `Done: ${s(d.action)}`;
     default:
       return kind.replaceAll("_", " ");
   }

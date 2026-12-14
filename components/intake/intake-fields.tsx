@@ -36,7 +36,7 @@ function FieldFor({ field: f, value, lang, onChange, disabled }: { field: Intake
     case "check":
       return (
         <label className={cn("flex cursor-pointer items-start gap-3 text-[15px] text-ink", disabled && "cursor-not-allowed opacity-60")}>
-          <input type="checkbox" name={f.key} checked={value === true} onChange={(e) => onChange(e.target.checked)} disabled={disabled} className="mt-1 size-4 shrink-0 accent-[var(--signal)]" />
+          <input type="checkbox" name={f.key} checked={value === true} onChange={(e) => onChange(e.target.checked)} disabled={disabled} className="mt-1 size-4 shrink-0 accent-[var(--amber)]" />
           <span>{label}</span>
         </label>
       );

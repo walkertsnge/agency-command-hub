@@ -32,7 +32,7 @@ export function FilterBar({ towns, members, children, showStage = true }: { town
       <Select label="Track" className="w-32" value={f.track ?? ""} onChange={(e) => set("track", e.target.value)} options={[{ value: "", label: "Both" }, { value: "A", label: "Track A" }, { value: "B", label: "Track B" }]} />
       <Select label="Holder" className="w-40" value={f.holder ?? ""} onChange={(e) => set("holder", e.target.value)} options={[{ value: "", label: "Both partners" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} />
       {active ? (
-        <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="h-10 rounded-xs px-2 text-[13px] text-ink-dim hover:text-signal">
+        <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="h-10 rounded-xs px-2 text-[13px] text-ink-dim hover:text-amber">
           Clear filters
         </button>
       ) : null}

@@ -169,7 +169,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
           reset();
         }
       }}
-      className="palette mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] border border-line-hi bg-surface p-0 text-ink"
+      className="palette glass-raised fixed mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden p-0 text-ink"
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-dim">
@@ -199,7 +199,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
       <div id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto py-1">
         {groups.map(([group, items]) => (
           <div key={group} role="group" aria-label={group}>
-            <p aria-hidden className="tabular px-4 pt-3 pb-1 text-[11px] tracking-wider text-ink-dim uppercase">
+            <p aria-hidden className="label px-4 pt-3 pb-1">
               {group}
             </p>
             {items.map((c) => {
@@ -214,9 +214,9 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                   aria-selected={selected}
                   onMouseMove={() => setActive(index)}
                   onClick={() => choose(c)}
-                  className={cn("relative flex cursor-pointer items-center justify-between gap-3 px-4 py-2", selected ? "bg-surface-2 text-ink" : "text-ink-dim")}
+                  className={cn("relative mx-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xs px-3 py-2", selected ? "bg-amber-soft text-ink" : "text-ink-dim")}
                 >
-                  {selected ? <span aria-hidden className="absolute inset-y-1 left-0 w-px bg-signal" /> : null}
+                  {selected ? <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-pill bg-amber" /> : null}
                   <span className="min-w-0 truncate">
                     <span className="text-[14px]">{c.label}</span>
                     {c.detail ? <span className="ml-2 text-[12px] text-ink-dim">{c.detail}</span> : null}

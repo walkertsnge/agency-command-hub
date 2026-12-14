@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 test.describe("styleguide", () => {
   test("has no WCAG A/AA violations (axe)", async ({ page }) => {
     await page.goto("/styleguide");
-    await expect(page.getByRole("heading", { level: 1, name: "The cave" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "The Engine" })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
   });

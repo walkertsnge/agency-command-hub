@@ -159,7 +159,7 @@ function Field({ pointer, running }: { pointer: RefObject<PointerState>; running
       <instancedMesh ref={mesh} args={[geo, undefined, FIELD.length]} frustumCulled={false}>
         <meshStandardMaterial color={SCENE.rock} roughness={0.86} metalness={0.12} />
       </instancedMesh>
-      <pointLight ref={light} color={SCENE.signal} intensity={10} distance={7} decay={2} />
+      <pointLight ref={light} color={SCENE.amber} intensity={10} distance={7} decay={2} />
     </>
   );
 }
@@ -199,13 +199,13 @@ function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | nul
       <group ref={spin}>
         <mesh>
           <icosahedronGeometry args={[1.15, 1]} />
-          <meshStandardMaterial color={SCENE.core} roughness={0.3} metalness={0.7} flatShading emissive={SCENE.signal} emissiveIntensity={0.04 + p * 0.9} toneMapped={false} />
+          <meshStandardMaterial color={SCENE.rock} roughness={0.3} metalness={0.7} flatShading emissive={SCENE.amber} emissiveIntensity={0.04 + p * 0.9} toneMapped={false} />
         </mesh>
         <lineSegments geometry={edges}>
-          <lineBasicMaterial color={SCENE.signal} transparent opacity={mrrProgress == null ? 0.12 : 0.2 + p * 0.5} />
+          <lineBasicMaterial color={SCENE.amber} transparent opacity={mrrProgress == null ? 0.12 : 0.2 + p * 0.5} />
         </lineSegments>
       </group>
-      <pointLight color={SCENE.signal} intensity={4 + p * 60} distance={11} decay={2} />
+      <pointLight color={SCENE.amber} intensity={4 + p * 60} distance={11} decay={2} />
       <group rotation={[0.95, 0, 0]}>
         {ring.map((state, k) =>
           state === "future" ? (
@@ -213,7 +213,7 @@ function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | nul
           ) : (
             <mesh key={k} rotation={[0, 0, (k * Math.PI * 2) / n + RING_GAP / 2]}>
               <torusGeometry args={[RING_R, 0.03, 6, 96, arc]} />
-              <meshBasicMaterial ref={state === "current" ? pulse : undefined} color={SCENE.signal} transparent opacity={state === "done" ? 0.95 : 0.6} toneMapped={false} />
+              <meshBasicMaterial ref={state === "current" ? pulse : undefined} color={SCENE.amber} transparent opacity={state === "done" ? 0.95 : 0.6} toneMapped={false} />
             </mesh>
           ),
         )}
@@ -283,7 +283,7 @@ function Orbiters({ clients, running }: { clients: OrbitClient[]; running: boole
         </mesh>
         {on ? (
           <Html position={[0, 0.42, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-            <div className="w-max max-w-64 border border-line-hi bg-surface-2 px-2.5 py-1.5 text-[13px] text-ink">
+            <div className="w-max max-w-64 border border-line-hi rounded-xs bg-glass-solid px-2.5 py-1.5 text-[13px] text-ink">
               <p className="font-medium">{o.c.name}</p>
               <p className="tabular text-[12px] text-ink-dim">
                 {STAGE_LABEL[o.c.stage]}
@@ -324,10 +324,10 @@ export default function HeroScene({ clients, mrrProgress, ring, today, running, 
       <Driver running={running} />
       <color attach="background" args={[SCENE.bg]} />
       <fogExp2 attach="fog" args={[SCENE.bg, 0.04]} />
-      <hemisphereLight args={["#2a3a46", "#000000", 2.2]} />
+      <hemisphereLight args={["#1b1430", "#000000", 2.2]} />
       {/* The single cold light, low and in front: lights the monolith faces from below. */}
-      <directionalLight color="#9be8ff" intensity={3.2} position={[-3, -1, 8]} />
-      <directionalLight color={SCENE.signal} intensity={1.2} position={[6, 9, -10]} />
+      <directionalLight color="#b9c6cf" intensity={3.2} position={[-3, -1, 8]} />
+      <directionalLight color={SCENE.amber} intensity={1.2} position={[6, 9, -10]} />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[260, 260]} />
         <meshStandardMaterial color={SCENE.ground} roughness={1} />

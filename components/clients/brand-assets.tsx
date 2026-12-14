@@ -76,7 +76,7 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {logos.map((l) => (
               <li key={l.id} className="border border-line p-3" data-testid="logo-asset">
-                <div className="grid h-32 place-items-center bg-[repeating-conic-gradient(var(--surface-2)_0_25%,var(--surface)_0_50%)] bg-[length:16px_16px]">
+                <div className="grid h-32 place-items-center bg-[repeating-conic-gradient(var(--glass-2)_0_25%,var(--glass-solid)_0_50%)] bg-[length:16px_16px]">
                   {l.url && !l.path.endsWith(".pdf") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed URL, not optimisable
                     <img src={l.url} alt={`Logo: ${l.meta?.original_name ?? "file"}`} className="max-h-28 max-w-full object-contain" />
@@ -105,7 +105,7 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
               type="button"
               aria-pressed={tag === t}
               onClick={() => setTag(t)}
-              className={cn("h-8 rounded-xs border px-3 text-[13px] capitalize", tag === t ? "border-signal text-ink" : "border-line-hi text-ink-dim hover:text-ink")}
+              className={cn("h-8 rounded-xs border px-3 text-[13px] capitalize", tag === t ? "border-amber text-ink" : "border-line-hi text-ink-dim hover:text-ink")}
             >
               {t ?? "All"}
             </button>
@@ -202,7 +202,7 @@ function PhotoCard({ photo }: { photo: AssetView }) {
 
   return (
     <li className="border border-line" data-testid="photo-asset">
-      <div className="aspect-[4/3] bg-surface-2">
+      <div className="aspect-[4/3] bg-glass-2">
         {photo.url ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL, not optimisable
           <img src={photo.url} alt={photo.meta?.original_name ?? "Client photo"} loading="lazy" className="size-full object-cover" />
@@ -220,7 +220,7 @@ function PhotoCard({ photo }: { photo: AssetView }) {
                 setTags(next);
                 save({ tags: next });
               }}
-              className={cn("h-6 rounded-xs border px-1.5 text-[11px] capitalize", tags.includes(t) ? "border-signal text-ink" : "border-line text-ink-dim hover:text-ink")}
+              className={cn("h-6 rounded-xs border px-1.5 text-[11px] capitalize", tags.includes(t) ? "border-amber text-ink" : "border-line text-ink-dim hover:text-ink")}
             >
               {t}
             </button>

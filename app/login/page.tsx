@@ -11,12 +11,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <main className="grid min-h-dvh place-items-center px-6">
-      <section className="w-full max-w-sm border border-line bg-surface p-8">
-        <p className="tabular text-[12px] tracking-wide text-ink-dim">AGENCY / COMMAND HUB</p>
-        <h1 className="mt-3 text-2xl text-ink">Sign in</h1>
+      <section className="glass w-full max-w-sm p-8">
+        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-amber shadow-[0_0_10px_1px_var(--amber-glow)]" />Command Hub</p>
+        <h1 className="mt-3 text-[28px] font-semibold tracking-[-0.02em] text-ink">Sign in</h1>
         <p className="mt-1 mb-6 text-ink-dim">Team members only. We email you a one-time link.</p>
         {error ? (
-          <p role="alert" className="mb-4 border-l-2 border-danger pl-3 text-[13px] text-danger">
+          <p role="alert" className="mb-4 rounded-xs border border-danger/40 bg-danger/5 px-3 py-2 text-[13px] text-danger">
             That link has expired or was already used. Request a new one.
           </p>
         ) : null}

@@ -37,7 +37,7 @@ export function StaffIntake({ clientId, slug, initial, uploads }: { clientId: st
           {section.uploads ? (
             <p className="mb-4 text-[14px] text-ink-dim">
               {section.uploads === "photo" ? `${uploads.photos} photo${uploads.photos === 1 ? "" : "s"}` : `${uploads.logos} logo file${uploads.logos === 1 ? "" : "s"}`} uploaded.{" "}
-              <Link href={`/clients/${slug}/brand`} className="rounded-xs text-signal hover:underline">
+              <Link href={`/clients/${slug}/brand`} className="rounded-xs text-amber hover:underline">
                 Open Brand & assets
               </Link>
             </p>

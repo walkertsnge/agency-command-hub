@@ -1,10 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Dense data table: hairline rows, no zebra, numbers right-aligned in mono. */
+/**
+ * Dense data table on glass: hairline rows, no zebra, numbers right-aligned in mono. The wrapper scrolls
+ * sideways on phones, so it is a focusable region that keyboard users can scroll too.
+ */
 export function Table({ className, caption, children, ...props }: ComponentProps<"table"> & { caption?: ReactNode }) {
   return (
-    <div className="w-full overflow-x-auto border border-line bg-surface">
+    <div role="region" aria-label={typeof caption === "string" ? caption : "Table"} tabIndex={0} className="glass w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-left text-[14px]", className)} {...props}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         {children}
@@ -26,7 +29,7 @@ export function Tr({ className, interactive = false, ...props }: ComponentProps<
     <tr
       className={cn(
         "border-b border-line last:border-b-0",
-        interactive && "transition-colors duration-150 hover:bg-surface-2 focus-within:bg-surface-2",
+        interactive && "transition-colors duration-150 hover:bg-amber/5 focus-within:bg-amber/5",
         className,
       )}
       {...props}
@@ -59,7 +62,7 @@ export function Th({
       scope="col"
       aria-sort={onSort ? (sort ?? "none") : undefined}
       className={cn(
-        "border-b border-line-hi bg-surface px-3 py-2 text-[12px] font-normal text-ink-dim",
+        "border-b border-line-hi px-3 py-2.5 text-[12px] font-medium text-ink-dim",
         numeric && "text-right",
         className,
       )}

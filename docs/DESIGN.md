@@ -6,33 +6,19 @@ This is the visual spec for the hub. It extends section 4 of the build prompt an
 
 ## 1. Tokens
 
-### Colour
-| Token | Hex | Use |
+### Colour (The Engine, replacing the cave; the full rewrite of this file lands with the Engine PR)
+| Token | Value | Use |
 |---|---|---|
-| `--bg` | `#07080A` | Canvas, deep rock |
-| `--surface` | `#0D0F12` | Panels |
-| `--surface-2` | `#13161A` | Raised, hover, tooltips |
-| `--line` | `#1F242B` | Hairlines, dividers, empty bars |
-| `--line-hi` | `#2E353E` | Hairline on hover, control borders |
-| `--ink` | `#E7EAEE` | Primary text |
-| `--ink-dim` | `#8A929D` | Secondary text (6.3:1 on `--bg`) |
-| `--ink-faint` | `#555D68` | Decoration and disabled only. Fails text contrast: never for words a person must read |
-| `--signal` | `#4CE0F5` | The only accent: interactive, focus, progress, "won" |
-| `--ok` / `--warn` / `--danger` | `#3DDC97` / `#F2B43C` / `#FF5A4E` | Status only, always with a label |
-
-Rules: one accent. Status colours never decorate. A colour that carries meaning always has a word beside it.
+| `--bg` / `--bg-deep` | `#060505` / `#000000` | Warm black canvas; vignette and focus-mode backdrop |
+| `--glass` / `--glass-2` / `--glass-solid` | 56% / 64% warm glass, `#14110D` | Panels, raised surfaces, fallback |
+| `--line` / `--line-hi` | warm hairlines at 8% / 18% | Structure inside panels |
+| `--ink` / `--ink-dim` / `--ink-faint` | `#F4EEE4` / `#A49C90` / `#5F584E` | Text; faint is decoration only |
+| `--amber` | `#F5A623` | The one accent: interactive, focus, active, progress |
+| `--gold` | `#E9C47A` | Money only |
+| `--ok` / `--warn` / `--danger` | `#4FD69C` / `#FF7A3D` / `#FF4D5E` | Status, always with ● ▲ ■ and a word |
 
 ### Type
-Space Grotesk 500/700 for headings, Inter 400/500 for body and UI, JetBrains Mono 400/600 with tabular numerals for every number, ID, date and timestamp.
-
-| Role | Size | Notes |
-|---|---|---|
-| Page title (Command Center hero) | `clamp(34px, 4.4vw, 56px)`, 700, line-height 1.02, tracking −0.02em | One per page |
-| Page title (other pages) | 32px, 500 | `PageHeader` |
-| Panel title | 16px, 500 | Sentence case |
-| Body | 15px Inter | Max ~70 characters a line |
-| Label | 12px, `--ink-dim` | Sentence case; no tracked capitals |
-| Hero figure | `clamp(56px, 4.5vw, 72px)` mono 600 | `StatFigure size="hero"` |
+Geist (headings and UI), Geist Mono (every number, ID, date, timestamp), Inter (body text).
 
 ### Shape and space
 Radius 2px on controls, 0 on panels. 1px hairlines instead of shadows. 8px dot grid on the canvas, 12 exposed column rules from 1280px. Gutters: 16px between panels, 20px inside a panel, 32px around the page on desktop.

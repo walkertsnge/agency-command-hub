@@ -40,19 +40,56 @@ const EXAMPLE_ORBIT = (["lead", "lead", "demo_built", "contacted", "contacted", 
   nextDue: null,
 }));
 
+// Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
-  ["--bg", "#07080A", "Deep rock: canvas"],
-  ["--surface", "#0D0F12", "Panels"],
-  ["--surface-2", "#13161A", "Raised, hover"],
-  ["--line", "#1F242B", "Hairlines"],
-  ["--line-hi", "#2E353E", "Hairline on hover"],
-  ["--ink", "#E7EAEE", "Primary text"],
-  ["--ink-dim", "#8A929D", "Secondary text"],
-  ["--ink-faint", "#555D68", "Decoration and disabled only"],
-  ["--signal", "#4CE0F5", "The accent: interactive and focus"],
-  ["--ok", "#3DDC97", "Status: ok"],
-  ["--warn", "#F2B43C", "Status: warning"],
-  ["--danger", "#FF5A4E", "Status: critical"],
+  ["--bg", "#060505", "Warm black: the void around the core"],
+  ["--bg-deep", "#000000", "Vignette edges, focus-mode backdrop"],
+  ["--glass", "rgb(20 17 13 / 0.56)", "Panel fill (always over something)"],
+  ["--glass-2", "rgb(30 25 19 / 0.64)", "Raised: hover, popovers, docked panel"],
+  ["--glass-solid", "#14110D", "Fallback without backdrop-filter, or perf tier low"],
+  ["--glass-edge", "rgb(255 226 178 / 0.10)", "1px panel border"],
+  ["--glass-edge-hi", "rgb(255 226 178 / 0.22)", "Border on hover and focus"],
+  ["--glass-sheen", "rgb(255 236 204 / 0.06)", "Top inner highlight, cursor sheen"],
+  ["--line", "rgb(255 226 178 / 0.08)", "Hairlines inside panels"],
+  ["--line-hi", "rgb(255 226 178 / 0.18)", "Hairline on hover, control borders"],
+  ["--ink", "#F4EEE4", "Primary text (17.6:1)"],
+  ["--ink-dim", "#A49C90", "Secondary text (7.5:1)"],
+  ["--ink-faint", "#5F584E", "Decoration and disabled only"],
+  ["--amber", "#F5A623", "The one accent: interactive, focus, active, progress"],
+  ["--amber-soft", "rgb(245 166 35 / 0.14)", "Selected fills, hover washes"],
+  ["--amber-glow", "rgb(245 166 35 / 0.45)", "Glow on active elements only"],
+  ["--gold", "#E9C47A", "Money only: MRR, collected, euro figures"],
+  ["--ember", "#C2410C", "Underglow in the core and fog floor; never text"],
+  ["--ok", "#4FD69C", "● Healthy, Live, Paid"],
+  ["--warn", "#FF7A3D", "▲ Due soon, Degraded (always hatched)"],
+  ["--danger", "#FF4D5E", "■ Overdue, Down, Unpaid"],
+] as const;
+
+// Scene-only colours: they give the 3D its depth and never appear in DOM UI, so they are listed, not drawn.
+const SCENE_TOKENS = [
+  ["--veil", "#1B1430", "Fog tint, shadow tint inside the scene"],
+  ["--rune", "#6E5BC9", "Orbital glyph lines at 10–25% opacity"],
+] as const;
+
+const SHAPE = [
+  ["--r-panel", "20px", "Panels, drawers, palette"],
+  ["--r-inner", "12px", "Cards inside panels"],
+  ["--r-control", "10px", "Buttons, inputs, menu items"],
+  ["--r-pill", "999px", "Pills, chips, indicators"],
+] as const;
+
+const MOTION = [
+  ["--dur-hover", "160ms", "Colour, border, sheen"],
+  ["--dur-ui", "240ms", "Menus, drawers, chips"],
+  ["--dur-panel", "520ms", "Panel entry"],
+  ["--dur-focus", "1100ms", "Camera flight, sheet dock"],
+  ["--dur-breath", "2.5–6s", "Orb breathing (computed from today’s activity)"],
+  ["--stagger", "60ms", "Per step of --i"],
+  ["--ease-out", "cubic-bezier(.2,.7,.2,1)", "Default"],
+  ["--ease-expo", "cubic-bezier(.16,1,.3,1)", "Arrivals, camera"],
+  ["--ease-in-out", "cubic-bezier(.65,0,.35,1)", "Scroll-linked scaling"],
+  ["--ease-glass", "cubic-bezier(.32,.72,0,1)", "Sheet dock and panel lift"],
+  ["Spring", "380 / 36 / 0.9", "Sheet dock, indicators (Motion)"],
 ] as const;
 
 function Section({ id, title, children, note }: { id: string; title: string; children: ReactNode; note?: ReactNode }) {
@@ -77,7 +114,7 @@ function State({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // Forced visual states, so hover and focus can be reviewed without a mouse.
-const forcedFocus = "outline outline-1 outline-offset-2 outline-signal";
+const forcedFocus = "outline-2 outline-offset-3 outline-amber";
 
 export default async function StyleguidePage({ params }: PageProps<"/styleguide/[[...tab]]">) {
   const { tab } = await params;
@@ -99,34 +136,85 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
         </nav>
 
         <main id="content" className="min-w-0 flex-1">
-          <PageHeader eyebrow="M1 · Design system" title="The cave" description="Every base component in every state. Hard edges, hairlines, one accent, monumental numbers." />
+          <PageHeader eyebrow="Design system" title="The Engine" description="Every token and component in every state. Warm black, frosted glass, one amber accent, gold for money." />
 
           <Section id="tokens" title="Tokens" note="Status colours appear only on status. --ink-faint fails text contrast, so it is reserved for decoration and disabled controls.">
-            <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {TOKENS.map(([name, hex, use]) => (
-                <li key={name} className="bg-surface p-3">
-                  <span aria-hidden className="mb-3 block h-12 border border-line-hi" style={{ background: hex }} />
+                <li key={name} className="glass p-3">
+                  <span aria-hidden className="mb-3 block h-12 rounded-lg border border-line-hi" style={{ background: `linear-gradient(${hex}, ${hex}), var(--bg)` }} />
                   <p className="tabular text-[13px] text-ink">{name}</p>
                   <p className="tabular text-[12px] text-ink-dim">{hex}</p>
                   <p className="text-[12px] text-ink-dim">{use}</p>
                 </li>
               ))}
             </ul>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {SCENE_TOKENS.map(([name, hex, use]) => (
+                <li key={name} className="rounded-lg border border-dashed border-line-hi p-3">
+                  <p className="tabular text-[13px] text-ink">
+                    {name} <span className="text-ink-dim">{hex}</span>
+                  </p>
+                  <p className="text-[12px] text-ink-dim">3D scene only: {use}. Never drawn in the DOM.</p>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 text-[15px] font-medium">Shape</h3>
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {SHAPE.map(([name, value, use]) => (
+                <li key={name} className="flex flex-col gap-2">
+                  <span aria-hidden className="block h-16 border border-glass-edge-hi bg-glass" style={{ borderRadius: value }} />
+                  <p className="tabular text-[13px] text-ink">
+                    {name} <span className="text-ink-dim">{value}</span>
+                  </p>
+                  <p className="text-[12px] text-ink-dim">{use}</p>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 text-[15px] font-medium">Motion</h3>
+            <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+              {MOTION.map(([name, value, use]) => (
+                <div key={name} className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 border-t border-line pt-2">
+                  <dt className="tabular text-[13px] text-ink">{name}</dt>
+                  <dd className="text-[13px] text-ink-dim">
+                    <span className="tabular text-ink">{value}</span> · {use}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Section>
 
-          <Section id="type" title="Typography" note="Space Grotesk for headings, Inter for body and UI, JetBrains Mono for numbers, IDs and timestamps.">
-            <div className="flex flex-col gap-4">
-              <p className="tabular text-hero leading-none font-semibold">€1,340</p>
-              <p className="text-[32px] font-medium" style={{ fontFamily: "var(--font-space-grotesk)" }}>
-                Heading: Space Grotesk 500
-              </p>
-              <p className="text-[15px]">Body 15px: Inter 400. Sold in English, face to face, to expat-owned businesses.</p>
-              <p className="label">Label 12px, sentence case</p>
-              <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0x4ce0f5</p>
+          <Section id="type" title="Typography" note="Geist for headings and UI, Geist Mono for every number, ID, date and timestamp, Inter for body text. Euro figures are gold.">
+            <div className="flex flex-col gap-5">
+              <div>
+                <p className="tabular text-readout leading-none font-medium tracking-[-0.02em] text-gold">€1,340</p>
+                <p className="label mt-1">Hero readout: Geist Mono 500, clamp(40px, 5vw, 72px), on the core overlay</p>
+              </div>
+              <div>
+                <p className="page-title">Page title</p>
+                <p className="label mt-1">Geist 600, clamp(30px, 3.6vw, 48px), line-height 1.05, tracking −0.025em</p>
+              </div>
+              <div>
+                <p className="tabular text-hero leading-none font-medium">42</p>
+                <p className="label mt-1">Panel hero figure: Geist Mono 500, clamp(36px, 3.2vw, 52px)</p>
+              </div>
+              <div>
+                <p className="text-[15px] font-medium" style={{ fontFamily: "var(--font-geist)" }}>
+                  Panel title
+                </p>
+                <p className="label mt-1">Geist 500, 15px, sentence case</p>
+              </div>
+              <p className="max-w-[70ch] text-[15px]">Body 15px/1.55: Inter 400. Sold in English, face to face, to expat-owned businesses.</p>
+              <p className="label">Label: Inter 500, 12px, sentence case</p>
+              <div>
+                <p className="hud-label">Node tag · day 23 · ring tick</p>
+                <p className="label mt-1">HUD micro-label: Geist Mono 500, 10.5px, tracked capitals. Only on the 3D overlay</p>
+              </div>
+              <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0xf5a623</p>
             </div>
           </Section>
 
-          <Section id="buttons" title="Buttons" note="2px radius. The large size is thumb-sized for use on a phone.">
+          <Section id="buttons" title="Buttons" note="10px radius. Amber marks the primary action. The large size is thumb-sized for use on a phone; every control is at least 44px on touch screens.">
             <div className="flex flex-col gap-8">
               {(["primary", "secondary", "ghost", "danger"] as const).map((v) => (
                 <div key={v} className="flex flex-wrap items-end gap-6">
@@ -137,7 +225,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                     <Button
                       variant={v}
                       className={
-                        v === "primary" ? "bg-signal/20" : v === "secondary" ? "border-ink-dim bg-surface-2" : v === "ghost" ? "bg-surface-2 text-ink" : "bg-danger/20"
+                        v === "primary" ? "bg-amber/25" : v === "secondary" ? "border-amber/50 bg-glass-2" : v === "ghost" ? "bg-amber-soft text-ink" : "bg-danger/20"
                       }
                     >
                       Approve
@@ -180,7 +268,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             <div className="grid max-w-4xl gap-6 sm:grid-cols-2">
               <Input label="Default" placeholder="Business name" />
               <Input label="With hint" hint="As it appears on their sign." placeholder="Business name" />
-              <Input label="Focused" defaultValue="Costa Pools" className="[&_input]:border-signal" />
+              <Input label="Focused" defaultValue="Costa Pools" className="[&_input]:border-amber" />
               <Input label="Invalid" defaultValue="not-an-email" error="Enter a valid email address." />
               <Input label="Disabled" defaultValue="Locked after sign-off" disabled />
               <Textarea label="Textarea" hint="What they refuse to do, in their words." />

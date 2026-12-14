@@ -119,7 +119,7 @@ export function Documents({ clientId, documents, names }: { clientId: string; do
             <Input label="Title" name="title" maxLength={200} hint="Leave empty to use the file name." />
             <label className="flex flex-col gap-1.5">
               <span className="label">File</span>
-              <input type="file" name="file" required data-testid="document-file" className="text-[14px] text-ink-dim file:mr-3 file:h-9 file:rounded-xs file:border file:border-line-hi file:bg-surface-2 file:px-3 file:text-ink" />
+              <input type="file" name="file" required data-testid="document-file" className="text-[14px] text-ink-dim file:mr-3 file:h-9 file:rounded-xs file:border file:border-line-hi file:bg-glass-2 file:px-3 file:text-ink" />
             </label>
             {error ? (
               <p role="alert" className="text-[14px] text-danger">

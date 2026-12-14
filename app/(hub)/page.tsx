@@ -29,7 +29,7 @@ export default async function CommandCenter() {
       <Hero clients={cc.orbit} mrrProgress={null} ring={ring} today={today} className="-mx-4 -mt-6 mb-6 sm:-mx-8 sm:-mt-8 sm:mb-8">
         <div className="flex flex-wrap items-start justify-between gap-6 px-4 pt-6 sm:px-8 sm:pt-8">
           <div className="reveal" style={{ "--i": 0 } as CSSProperties}>
-            <h1 className="font-display text-[clamp(34px,4.4vw,56px)] leading-[1.02] font-bold tracking-[-0.02em] text-ink">Command Center</h1>
+            <h1 className="page-title">Command Center</h1>
             <p className="mt-2 text-[14px] text-ink-dim">
               {plan.set ? (
                 <>
@@ -37,7 +37,7 @@ export default async function CommandCenter() {
                   {phase ? ` · Phase ${plan.current! + 1}, ${phase.name}` : null}
                 </>
               ) : (
-                <Link href="/settings" className="text-signal hover:underline">
+                <Link href="/settings" className="text-amber hover:underline">
                   Set the plan start date
                 </Link>
               )}
@@ -50,7 +50,7 @@ export default async function CommandCenter() {
             <ul className="mt-2 flex flex-wrap justify-end gap-x-3 gap-y-1 max-sm:justify-start" aria-label="Client points by stage">
               {LEGEND.map((l) => (
                 <li key={l.label} className="flex items-center gap-1.5">
-                  <span aria-hidden className="size-1.5" style={{ background: l.color }} />
+                  <span aria-hidden className="size-1.5 rounded-full" style={{ background: l.color, opacity: l.opacity }} />
                   {l.label}
                 </li>
               ))}
@@ -61,19 +61,17 @@ export default async function CommandCenter() {
 
         {/* The scene is the centerpiece: this spacer gives it the height; nothing sits over its middle. */}
         <div aria-hidden className="h-[clamp(300px,52vh,620px)]" />
-        <a href="#band-metrics" className="scroll-cue tabular absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-1 text-[12px] text-ink-dim hover:text-signal">
+        <a href="#band-metrics" className="scroll-cue tabular absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-1 text-[12px] text-ink-dim hover:text-amber">
           Scroll for metrics
           <span aria-hidden className="scroll-cue-line block h-6 w-px bg-current" />
         </a>
       </Hero>
 
       <Band title="Metrics" note="figures show their source on hover">
-        <div className="reveal relative grid grid-cols-2 gap-px border border-line bg-line xl:col-span-12 xl:grid-cols-4">
-          <span aria-hidden className="reveal-scan z-10" />
-          <StatFigure className="border-0" label="MRR" value={null} format="eur" source="subscriptions (active retainers), from M4" />
-          <StatFigure className="border-0" label="Collected this month" value={null} format="eur" source="payments, from M4" />
+        <div className="reveal relative grid grid-cols-2 gap-4 xl:col-span-12 xl:grid-cols-4">
+          <StatFigure label="MRR" value={null} format="eur" source="subscriptions (active retainers), from M4" />
+          <StatFigure label="Collected this month" value={null} format="eur" source="payments, from M4" />
           <StatFigure
-            className="border-0"
             label="Active clients"
             value={cc.activeClients}
             source="clients in Won, Building or Live"
@@ -83,7 +81,7 @@ export default async function CommandCenter() {
               </span>
             }
           />
-          <StatFigure className="border-0" label="Tax reserve" value={null} format="eur" source="payments × (21% IVA + 20% IRPF) − reserve_transfers, from M4" />
+          <StatFigure label="Tax reserve" value={null} format="eur" source="payments × (21% IVA + 20% IRPF) − reserve_transfers, from M4" />
         </div>
       </Band>
 

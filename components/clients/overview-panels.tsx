@@ -70,9 +70,9 @@ export function ContactsPanel({ clientId, contacts }: { clientId: string; contac
                 {c.role ? <span className="text-ink-dim"> · {c.role}</span> : null}
               </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-ink-dim">
-                {c.phone ? <a className="tabular rounded-xs hover:text-signal" href={`tel:${c.phone}`}>{c.phone}</a> : null}
-                {c.whatsapp ? <a className="rounded-xs hover:text-signal" href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer">WhatsApp</a> : null}
-                {c.email ? <a className="rounded-xs hover:text-signal" href={`mailto:${c.email}`}>{c.email}</a> : null}
+                {c.phone ? <a className="tabular rounded-xs hover:text-amber" href={`tel:${c.phone}`}>{c.phone}</a> : null}
+                {c.whatsapp ? <a className="rounded-xs hover:text-amber" href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer">WhatsApp</a> : null}
+                {c.email ? <a className="rounded-xs hover:text-amber" href={`mailto:${c.email}`}>{c.email}</a> : null}
                 {c.preferred_channel ? <span>Prefers {CHANNEL_LABEL[c.preferred_channel]}</span> : null}
                 <span className="uppercase">{c.language}</span>
               </p>

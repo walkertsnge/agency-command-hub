@@ -153,7 +153,7 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
 
   const header = (
     <div className="mb-6 flex items-center justify-between gap-3">
-      <p className="tabular text-[11px] tracking-[0.2em] text-ink-dim">WEBSITE INTAKE</p>
+      <p className="label">Website intake</p>
       <div role="group" aria-label="Language / Idioma" className="flex">
         {(["en", "es"] as const).map((l) => (
           <button
@@ -161,7 +161,7 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
             type="button"
             aria-pressed={lang === l}
             onClick={() => setLang(l)}
-            className={cn("tabular h-9 min-w-11 border px-3 text-[13px] uppercase first:rounded-l-xs last:rounded-r-xs", lang === l ? "border-signal text-ink" : "border-line-hi text-ink-dim")}
+            className={cn("tabular h-9 min-w-11 border px-3 text-[13px] uppercase first:rounded-l-xs last:rounded-r-xs", lang === l ? "border-amber text-ink" : "border-line-hi text-ink-dim")}
           >
             {l}
           </button>
@@ -201,7 +201,7 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
           </span>
         </div>
         <div className="mt-2 h-1 bg-line" aria-hidden>
-          <div className="h-full bg-signal transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-amber transition-[width] duration-300" style={{ width: `${pct}%` }} />
         </div>
       </div>
 
@@ -217,7 +217,7 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
             {section.uploads ? (
               <div className="mt-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex h-12 cursor-pointer items-center rounded-xs border border-signal/60 bg-signal/10 px-4 text-[15px] text-signal has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal">
+                  <label className="inline-flex h-12 cursor-pointer items-center rounded-xs border border-amber/60 bg-amber/10 px-4 text-[15px] text-amber has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber">
                     <input
                       type="file"
                       className="sr-only"

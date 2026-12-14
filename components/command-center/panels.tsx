@@ -17,7 +17,7 @@ export function Band({ title, note, children }: { title: string; note?: string; 
   return (
     <section aria-labelledby={id} className="scroll-band mt-10 first:mt-0 sm:mt-14">
       <header className="band-head mb-4 flex items-center gap-4">
-        <h2 id={id} className="font-display text-[22px] font-medium text-ink">
+        <h2 id={id} className="text-[22px] font-medium text-ink">
           {title}
         </h2>
         <span aria-hidden className="band-rule h-px flex-1 bg-line-hi" />
@@ -33,9 +33,8 @@ export function RevealPanel({ i = 0, title, meta, id, className, children }: { i
   const hid = `${id ?? title.toLowerCase().replace(/\W+/g, "-")}-h`;
   return (
     <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={hid} style={{ "--i": i } as CSSProperties} className={cn("panel panel-interactive reveal p-5", className)}>
-      <span aria-hidden className="reveal-scan" />
       <header className="mb-4 flex items-baseline gap-3">
-        <h2 id={hid} className="shrink-0 text-[16px] text-ink">
+        <h2 id={hid} className="shrink-0 text-[15px] font-medium text-ink">
           {title}
         </h2>
         {meta ? <span className="tabular ml-auto text-right text-[12px] text-ink-dim">{meta}</span> : null}
@@ -64,7 +63,7 @@ export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activ
   if (!plan.set) {
     return (
       <RevealPanel i={i} title="90-day plan" className="xl:col-span-8">
-        <EmptyState title="Plan start date not set" action={<Link href="/settings" className="text-signal hover:underline">Set Day 1 in Settings</Link>}>
+        <EmptyState title="Plan start date not set" action={<Link href="/settings" className="text-amber hover:underline">Set Day 1 in Settings</Link>}>
           The tracker counts days, phases and gate deadlines from the start date.
         </EmptyState>
       </RevealPanel>
@@ -92,13 +91,13 @@ export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activ
               <span className="absolute -top-6 left-0 truncate text-[12px] text-ink-dim" style={{ maxWidth: "100%" }}>
                 {p.name} <span className="tabular text-ink-faint">{p.start_day}–{p.end_day}</span>
               </span>
-              <div className={cn("relative h-full border", state === "done" ? "border-signal bg-signal" : state === "current" ? "stripe-signal border-signal/40" : "border-line-hi")}>
-                {state === "current" ? <span className="plan-fill absolute inset-y-0 left-0 bg-signal/40" style={{ width: `${plan.progress * 100}%` }} /> : null}
+              <div className={cn("relative h-full rounded-pill border", state === "done" ? "border-gold bg-gold" : state === "current" ? "hatch-amber border-amber/40" : "border-line-hi")}>
+                {state === "current" ? <span className="plan-fill absolute inset-y-0 left-0 bg-amber/40" style={{ width: `${plan.progress * 100}%` }} /> : null}
               </div>
               <span
                 aria-hidden
                 title={`Gate ${k + 1}`}
-                className={cn("absolute top-1/2 -right-[9px] size-3 -translate-y-1/2 rotate-45 border bg-bg", state === "done" ? "border-signal bg-signal" : "border-ink-dim")}
+                className={cn("absolute top-1/2 -right-[9px] size-3 -translate-y-1/2 rotate-45 border bg-bg", state === "done" ? "border-amber bg-amber" : "border-ink-dim")}
               />
             </div>
           );
@@ -121,7 +120,7 @@ export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activ
                     {value == null ? "No data yet" : `${formatInt(value)} / ${gateTarget(g.metric, g.target)}`}
                   </p>
                   <div className="mt-2 h-1 bg-line">
-                    {value != null ? <div className="plan-fill h-full bg-signal" style={{ width: `${Math.min(100, (value / g.target) * 100)}%` }} /> : null}
+                    {value != null ? <div className="plan-fill h-full bg-amber" style={{ width: `${Math.min(100, (value / g.target) * 100)}%` }} /> : null}
                   </div>
                 </li>
               );
@@ -146,7 +145,7 @@ export function NextSteps({ steps, i }: { steps: NextStep[]; i: number }) {
             return (
               <li key={s.slug} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-line py-2.5 first:border-t-0">
                 <Link href={`/clients/${s.slug}`} className="min-w-0 rounded-xs">
-                  <span className="block truncate text-[14px] text-ink transition-colors group-hover:text-signal">{s.action}</span>
+                  <span className="block truncate text-[14px] text-ink transition-colors group-hover:text-amber">{s.action}</span>
                   <span className="block truncate text-[12px] text-ink-dim">{s.name}</span>
                 </Link>
                 <span className="flex items-center gap-2">

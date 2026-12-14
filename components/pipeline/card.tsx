@@ -27,7 +27,7 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
   return (
     <>
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/clients/${card.slug}`} className="min-w-0 rounded-xs text-[14px] font-medium text-ink hover:text-signal">
+        <Link href={`/clients/${card.slug}`} className="min-w-0 rounded-xs text-[14px] font-medium text-ink hover:text-amber">
           {card.business_name}
         </Link>
         {dragHandle}
@@ -57,7 +57,7 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
           <span className="sr-only">{`${c.touches} of 3 follow-up touches`}</span>
           <span aria-hidden className="flex gap-1">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={cn("size-2 border", i < c.touches ? "border-signal bg-signal" : "border-line-hi")} />
+              <span key={i} className={cn("size-2 border", i < c.touches ? "border-amber bg-amber" : "border-line-hi")} />
             ))}
           </span>
           <span aria-hidden className="tabular">{c.touches}/3</span>
@@ -76,7 +76,7 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
       <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-ink-dim">
         <span className="tabular">{daysSince(card.stage_changed_at)}d in stage</span>
         {onMove ? (
-          <button type="button" onClick={onMove} className="rounded-xs px-1 text-ink-dim hover:text-signal" aria-label={`Move ${card.business_name} to another stage`}>
+          <button type="button" onClick={onMove} className="rounded-xs px-1 text-ink-dim hover:text-amber" aria-label={`Move ${card.business_name} to another stage`}>
             Move…
           </button>
         ) : null}
@@ -96,7 +96,7 @@ export function DraggableCard({ card, onMove, landed = false }: { card: Pipeline
       {...listeners}
       data-testid="pipeline-card"
       data-slug={card.slug}
-      className={cn("panel panel-interactive relative bg-surface p-3", isDragging && "opacity-30", landed && "card-landed")}
+      className={cn("panel panel-interactive relative bg-glass-solid p-3", isDragging && "opacity-30", landed && "card-landed")}
     >
       <CardBody
         card={card}

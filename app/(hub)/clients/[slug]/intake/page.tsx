@@ -35,13 +35,13 @@ export default async function IntakeTab({ params }: PageProps<"/clients/[slug]/i
     <>
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <div className="flex items-baseline gap-2">
-          <span className="tabular text-[32px] font-semibold text-ink" data-testid="intake-pct">
+          <span className="tabular text-[32px] font-medium text-ink" data-testid="intake-pct">
             {intake.completed_pct}%
           </span>
           <span className="label">complete</span>
         </div>
         <div className="h-1 w-40 bg-line" aria-hidden>
-          <div className="h-full bg-signal" style={{ width: `${intake.completed_pct}%` }} />
+          <div className="h-full bg-amber" style={{ width: `${intake.completed_pct}%` }} />
         </div>
         {status}
         <div className="ml-auto">

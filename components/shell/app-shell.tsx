@@ -11,13 +11,13 @@ export function AppShell({ user, openAlerts, children }: { user: ShellUser; open
     <Providers>
       <a
         href="#content"
-        className="sr-only-focusable fixed top-2 left-2 z-[110] border border-signal bg-bg px-3 py-2 text-signal"
+        className="sr-only-focusable fixed top-2 left-2 z-[110] rounded-xs border border-amber bg-bg px-3 py-2 text-amber"
       >
         Skip to content
       </a>
       <div className="flex min-h-dvh flex-col lg:flex-row">
         <Rail user={user} openAlerts={openAlerts} />
-        <main id="content" tabIndex={-1} className="column-rules min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-8 sm:py-8">
+        <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-8 sm:py-8">
           <div className="mx-auto max-w-[1440px]">{children}</div>
         </main>
       </div>

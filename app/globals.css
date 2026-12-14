@@ -339,8 +339,8 @@ html[data-boot-hold] {
 }
 .hero-scrim {
   background:
-    linear-gradient(to top, var(--bg) 0, rgb(7 8 10 / 0.6) 24%, transparent 52%),
-    linear-gradient(to bottom, rgb(7 8 10 / 0.75), transparent 28%);
+    linear-gradient(to top, var(--bg) 0, transparent 14%),
+    linear-gradient(to bottom, rgb(7 8 10 / 0.7), transparent 24%);
 }
 
 /* A pipeline card that just landed in a new column flashes its edge once. */
@@ -351,5 +351,75 @@ html[data-boot-hold] {
   from {
     border-color: var(--signal);
     box-shadow: 0 0 0 3px rgb(76 224 245 / 0.15);
+  }
+}
+
+/* Scroll to unlock (Command Center bands). Where the browser supports scroll-driven animations,
+   each band's rule draws and its panels slide up as the band enters the viewport; staggered by --i.
+   Elsewhere the on-load reveal above still runs. */
+.scroll-cue-line {
+  transform-origin: top;
+  animation: cue 1.6s var(--ease-in-out) infinite;
+}
+@keyframes cue {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@supports (animation-timeline: view()) {
+  .scroll-band .reveal,
+  .scroll-band .reveal-scan,
+  .scroll-band .plan-fill {
+    animation-delay: 0ms;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-timeline: view();
+    animation-range: entry calc(4% + var(--i, 0) * 6%) cover calc(26% + var(--i, 0) * 6%);
+  }
+  .scroll-band .plan-fill {
+    animation-range: entry 30% cover 45%;
+  }
+  .scroll-band .band-rule {
+    transform-origin: left;
+    animation: band-rule linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+  .scroll-band .band-head h2 {
+    animation: band-title linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
+  /* The hero recedes as you scroll past it, and the cue fades first. */
+  .hero .hero-backdrop {
+    animation: hero-recede linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 80%;
+  }
+  .scroll-cue {
+    animation: cue-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+@keyframes band-rule {
+  from { transform: scaleX(0); }
+}
+@keyframes band-title {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes hero-recede {
+  to { opacity: 0.25; }
+}
+@keyframes cue-out {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-line,
+  .scroll-band .band-rule,
+  .scroll-band .band-head h2,
+  .hero .hero-backdrop,
+  .scroll-cue {
+    animation: none !important;
   }
 }

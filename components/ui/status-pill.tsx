@@ -23,9 +23,8 @@ export function StatusPill({ status, children, pulse = false, className }: { sta
         className,
       )}
     >
-      <span aria-hidden className={cn("text-[9px] leading-none", pulse && "animate-pulse motion-reduce:animate-none")}>
-        {STATUS_GLYPH[status]}
-      </span>
+      {/* Drawn by CSS (content with empty alt text): seen, but not part of the text or the accessible name. */}
+      <span aria-hidden data-glyph={STATUS_GLYPH[status]} className={cn("status-glyph text-[9px] leading-none", pulse && "animate-pulse motion-reduce:animate-none")} />
       {children}
     </span>
   );

@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { hydrated } from "./auth-helpers";
 import { expect, test } from "@playwright/test";
+import { withoutWebGL } from "./auth-helpers";
+
+// The UI checks here do not exercise the 3D scene, and software WebGL on a small CI runner starves the page
+// (timeouts in unrelated tests). Every page in this file runs without WebGL, which also covers the fallback.
+test.beforeEach(({ page }) => withoutWebGL(page));
 
 test.describe("styleguide", () => {
   test("has no WCAG A/AA violations (axe)", async ({ page }) => {
@@ -81,17 +86,8 @@ test.describe("styleguide", () => {
 });
 
 test.describe("engine focus mode", () => {
-  // The logic under test (URL, Esc, Back, focus return) lives in the DOM. These runs have no WebGL, which also
-  // proves focus mode works on the still fallback (A12), and software-rendered GL cannot starve a busy runner.
+  // The logic under test (URL, Esc, Back, focus return) lives in the DOM.
   test.use({ reducedMotion: "reduce" });
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      const get = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-        return type.startsWith("webgl") ? null : (get as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-      } as typeof get;
-    });
-  });
   test("Focus docks the panel as a sheet; Esc and Back leave and return focus", async ({ page }) => {
     await page.goto("/styleguide");
     await hydrated(page);

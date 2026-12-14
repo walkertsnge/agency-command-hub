@@ -297,6 +297,12 @@ h3 {
   --blur: 12px;
 }
 
+/* Status glyph (● ▲ ■ ◆ ○) from data-glyph; the empty alt keeps it out of text and accessible names. */
+.status-glyph::before {
+  content: attr(data-glyph);
+  content: attr(data-glyph) / "";
+}
+
 /* Native <dialog> backdrop for drawers and the command palette: static, fades by opacity only. */
 dialog::backdrop {
   background: rgb(0 0 0 / 0.55);

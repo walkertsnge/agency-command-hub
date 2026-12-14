@@ -1,6 +1,7 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { PipelineCard } from "@/lib/clients/queries";
@@ -84,15 +85,18 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
   );
 }
 
-export function DraggableCard({ card, onMove }: { card: PipelineCard; onMove: () => void }) {
+export function DraggableCard({ card, onMove, landed = false }: { card: PipelineCard; onMove: () => void; landed?: boolean }) {
   const { setNodeRef, setActivatorNodeRef, listeners, attributes, isDragging } = useDraggable({ id: card.id, data: { card } });
   return (
-    <article
+    // layoutId: after a move the card glides from its old column into the new one.
+    <motion.article
+      layoutId={card.id}
+      transition={{ type: "spring", stiffness: 420, damping: 38 }}
       ref={setNodeRef}
       {...listeners}
       data-testid="pipeline-card"
       data-slug={card.slug}
-      className={cn("panel panel-interactive relative bg-surface p-3", isDragging && "opacity-30")}
+      className={cn("panel panel-interactive relative bg-surface p-3", isDragging && "opacity-30", landed && "card-landed")}
     >
       <CardBody
         card={card}
@@ -111,6 +115,6 @@ export function DraggableCard({ card, onMove }: { card: PipelineCard; onMove: ()
           </button>
         }
       />
-    </article>
+    </motion.article>
   );
 }

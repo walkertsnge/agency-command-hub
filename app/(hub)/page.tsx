@@ -9,6 +9,9 @@ import { getCommandCenter } from "@/lib/command-center";
 import { formatEur } from "@/lib/format";
 import { PLAN_DAYS } from "@/lib/plan";
 
+/** Stages that carry a value stream into the core (A8). */
+const STREAMED = new Set(["sitdown_booked", "proposal_sent", "won", "building", "live"]);
+
 export const metadata: Metadata = { title: "Command Center" };
 
 // Every figure is computed from rows or says "No data yet" (principle 5). Money arrives with M4.
@@ -48,6 +51,11 @@ export default async function CommandCenter() {
                 </li>
               ))}
             </ul>
+            {scene.clients.some((c) => STREAMED.has(c.stage) && c.valueSource === "package") ? (
+              <p className="mt-2" title="Stream speed follows each client’s value: its package price until Stripe syncs (M4), then the subscription">
+                Stream speed = package value until payments sync
+              </p>
+            ) : null}
             {!cc.hasClients ? <p className="mt-2 text-ink">No clients yet: each lead you add becomes a node of light.</p> : null}
           </div>
         </div>

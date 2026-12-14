@@ -13,6 +13,7 @@ import { Orbits } from "./orbits";
 import { Rings } from "./rings";
 import { Shell } from "./shell";
 import { Shockwaves } from "./shockwave";
+import { Streams } from "./streams";
 import { mrrProgressOf, ORB_CENTER, useCoreBrain } from "./use-core-state";
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -45,6 +46,7 @@ export function Engine({ scene, running, reduced, children }: { scene: SceneData
       <Rings ring={scene.ring} progress={phaseProgress} />
       <Orbits />
       <Nodes clients={scene.clients} />
+      <Streams clients={scene.clients} reduced={reduced} />
       <Shockwaves />
       {children}
       <Dust />

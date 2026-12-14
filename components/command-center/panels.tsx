@@ -8,6 +8,26 @@ import { formatEur, formatInt } from "@/lib/format";
 import { isOverdue } from "@/lib/pipeline";
 import { PLAN_DAYS } from "@/lib/plan";
 
+/**
+ * A titled band of the Command Center below the hero. Its panels slide up as the band scrolls
+ * into view (CSS scroll-driven animation; browsers without it get the on-load reveal instead).
+ */
+export function Band({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const id = `band-${title.toLowerCase().replace(/\W+/g, "-")}`;
+  return (
+    <section aria-labelledby={id} className="scroll-band mt-10 first:mt-0 sm:mt-14">
+      <header className="band-head mb-4 flex items-center gap-4">
+        <h2 id={id} className="font-display text-[22px] font-medium text-ink">
+          {title}
+        </h2>
+        <span aria-hidden className="band-rule h-px flex-1 bg-line-hi" />
+        {note ? <span className="tabular text-[12px] text-ink-dim">{note}</span> : null}
+      </header>
+      <div className="grid gap-4 xl:grid-cols-12">{children}</div>
+    </section>
+  );
+}
+
 /** A panel that resolves in on load: slides 8px, unmasks top to bottom behind a 1px scan line. */
 export function RevealPanel({ i = 0, title, meta, id, className, children }: { i?: number; title: string; meta?: ReactNode; id?: string; className?: string; children: ReactNode }) {
   const hid = `${id ?? title.toLowerCase().replace(/\W+/g, "-")}-h`;

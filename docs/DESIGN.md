@@ -57,9 +57,10 @@ Radius 2px on controls, 0 on panels. 1px hairlines instead of shadows. 8px dot g
 4. **Count-up** (exists): figures count up only during the boot sequence; otherwise they render final.
 5. **Route change** (exists): content slides 8px and fades, 220ms.
 6. **Hover**: hairline lifts to `--line-hi`; two signal corner ticks (top-left, bottom-right) slide 3px into place. Use `panel-interactive` on anything clickable that is a panel.
-7. **Indicators glide**: the active tab underline and the rail's active bar share a Motion `layoutId` and spring to the new item.
-8. **Pipeline cards**: a moved card glides to its new column (`layoutId` = client id) and its edge flashes signal once (`card-landed`, 700ms).
-9. **Reduced motion**: no boot, no reveal, no count-up, no glide, a single still frame of the 3D scene. The global rule in `globals.css` plus `MotionConfig reducedMotion="user"` handle this; any new keyframe animation must be added to the reduced-motion block.
+7. **Scroll to unlock** (Command Center bands): each band's title rises and its hairline draws as it enters the viewport, then its panels slide up and unmask in turn (`--i` staggers them by 6% of the scroll range). The hero fades to 25% as it scrolls away. Built with CSS scroll-driven animations (`animation-timeline: view()`); browsers without them fall back to the on-load reveal.
+8. **Indicators glide**: the active tab underline and the rail's active bar share a Motion `layoutId` and spring to the new item.
+9. **Pipeline cards**: a moved card glides to its new column (`layoutId` = client id) and its edge flashes signal once (`card-landed`, 700ms).
+10. **Reduced motion**: no boot, no reveal, no count-up, no glide, a single still frame of the 3D scene. The global rule in `globals.css` plus `MotionConfig reducedMotion="user"` handle this; any new keyframe animation must be added to the reduced-motion block.
 
 Never animate an element that has a CSS filter or blur on it. Never animate layout properties (width, height, top) except through Motion's layout system.
 
@@ -71,7 +72,7 @@ Built with React Three Fiber, loaded with `next/dynamic` and `ssr: false` so the
 |---|---|---|
 | Field | ~560 instanced boxes on a 1.5-unit grid, clearing of radius 5.4 around the core, taller toward the back | Static, seeded |
 | Light | One cold directional light low and in front ("lit from below"), a faint signal rim from behind, fog `0.04` | — |
-| Cursor light | Signal point light follows the cursor on the ground; monoliths within 3.2 units rise up to 0.9 | Pointer |
+| Cursor light | Signal point light sits on the surface under the cursor (monolith top or face, else the ground), 1.1 units above it; monoliths within 3.2 units rise up to 0.9. Pointer position is measured against the hero element, never `offsetX` | Pointer |
 | Camera | Eases toward the cursor, max 6° yaw and 3° pitch, damping 0.045. Touch: slow auto-orbit | Pointer |
 | Core | Faceted icosahedron; emissive and its light scale with MRR progress | `mrr / day-90 target`, dark until M4 |
 | Ring | One arc per plan phase: done solid, current pulsing, future dashed grey. A white tick marks today | `plan` table |
@@ -83,7 +84,7 @@ Performance: DPR clamped to 1.5, rendering capped at 60 fps by an invalidate dri
 
 | Screen | Layout |
 |---|---|
-| Command Center (`/`) | Full-bleed hero (title and day top-left, legend top-right, four figures along the bottom edge on glass). Below, a 12-column grid: plan tracker 8 + alerts 4; next steps 7 + activity 5. One column under 1280px |
+| Command Center (`/`) | The 3D scene is the centerpiece: a full-bleed hero (title and day top-left, legend top-right, a "Scroll for metrics" cue at the bottom, nothing over the middle). Below it, three bands unlock as you scroll: **Metrics** (the four figures), **Progress** (plan tracker 8 + alerts 4), **Context** (next steps 7 + activity 5). One column under 1280px |
 | Pipeline | Horizontal board, 272px columns, Won/Building/Live headings in signal. Table view on its own URL |
 | Client workspace | Header with facts row and quick actions, link tabs with the gliding underline, content panels in a 12-column grid |
 | Sites (M3) | Dense table; status as pills (`ok`/`warn`/`danger` with words); a 30-day uptime strip per row drawn as 30 hairline cells |

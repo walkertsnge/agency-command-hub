@@ -127,11 +127,17 @@ function Field({ pointer, running }: { pointer: RefObject<PointerState>; running
     const inside = running && pointer.current.inside;
     if (inside) {
       state.raycaster.setFromCamera(state.pointer, state.camera);
-      if (state.raycaster.ray.intersectPlane(tmp.plane, tmp.hit)) tmp.cur.lerp(tmp.hit, 0.12);
+      // Aim at the surface actually under the cursor: a monolith top or face, else the ground.
+      const hit = state.raycaster.intersectObject(mesh.current!, false)[0];
+      if (hit) tmp.hit.copy(hit.point);
+      else if (!state.raycaster.ray.intersectPlane(tmp.plane, tmp.hit)) tmp.hit.copy(tmp.cur);
+      tmp.cur.lerp(tmp.hit, 0.35);
     }
     const l = light.current!;
-    l.position.set(tmp.cur.x, 2.4, tmp.cur.z);
-    l.intensity += ((inside ? 70 : 12) - l.intensity) * 0.05;
+    // Just above and slightly toward the camera from the point under the cursor, so the pool of light sits on it.
+    tmp.p.copy(state.camera.position).sub(tmp.cur).normalize().multiplyScalar(0.6);
+    l.position.set(tmp.cur.x + tmp.p.x, tmp.cur.y + 1.1, tmp.cur.z + tmp.p.z);
+    l.intensity += ((inside ? 40 : 10) - l.intensity) * 0.08;
 
     let dirty = false;
     for (let k = 0; k < FIELD.length; k++) {
@@ -153,7 +159,7 @@ function Field({ pointer, running }: { pointer: RefObject<PointerState>; running
       <instancedMesh ref={mesh} args={[geo, undefined, FIELD.length]} frustumCulled={false}>
         <meshStandardMaterial color={SCENE.rock} roughness={0.86} metalness={0.12} />
       </instancedMesh>
-      <pointLight ref={light} color={SCENE.signal} intensity={12} distance={9} decay={2} />
+      <pointLight ref={light} color={SCENE.signal} intensity={10} distance={7} decay={2} />
     </>
   );
 }
@@ -301,7 +307,19 @@ export default function HeroScene({ clients, mrrProgress, ring, today, running, 
       dpr={[1, 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ position: [0, 6.2, 15.5], fov: 40, near: 0.1, far: 140 }}
-      onCreated={() => onReady()}
+      onCreated={(state) => {
+        // R3F's default pointer math uses offsetX/Y, which is relative to whichever overlay element is
+        // under the cursor (title, spacer…), not the hero. That put the cursor light off to the side.
+        // Measure against the hero itself instead.
+        state.setEvents({
+          compute: (event, s) => {
+            const r = (eventSource.current ?? s.gl.domElement).getBoundingClientRect();
+            s.pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
+            s.raycaster.setFromCamera(s.pointer, s.camera);
+          },
+        });
+        onReady();
+      }}
     >
       <Driver running={running} />
       <color attach="background" args={[SCENE.bg]} />

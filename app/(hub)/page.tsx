@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Hero } from "@/components/command-center/hero";
 import { LEGEND, type RingState } from "@/components/command-center/palette";
-import { ActivityFeed, NextSteps, PlanTracker, RevealPanel } from "@/components/command-center/panels";
+import { ActivityFeed, Band, NextSteps, PlanTracker, RevealPanel } from "@/components/command-center/panels";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatFigure } from "@/components/ui/stat-figure";
 import { getCommandCenter } from "@/lib/command-center";
@@ -11,8 +11,6 @@ import { formatEur } from "@/lib/format";
 import { PLAN_DAYS } from "@/lib/plan";
 
 export const metadata: Metadata = { title: "Command Center" };
-
-const onGlass = "border-0 bg-bg/70 backdrop-blur-[2px]";
 
 // Every figure is computed from rows or says "No data yet" (principle 5). Money arrives with M4.
 export default async function CommandCenter() {
@@ -61,13 +59,21 @@ export default async function CommandCenter() {
           </div>
         </div>
 
-        <div aria-hidden className="h-[clamp(200px,34vh,380px)]" />
+        {/* The scene is the centerpiece: this spacer gives it the height; nothing sits over its middle. */}
+        <div aria-hidden className="h-[clamp(300px,52vh,620px)]" />
+        <a href="#band-metrics" className="scroll-cue tabular absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-1 text-[12px] text-ink-dim hover:text-signal">
+          Scroll for metrics
+          <span aria-hidden className="scroll-cue-line block h-6 w-px bg-current" />
+        </a>
+      </Hero>
 
-        <section aria-label="Key figures" className="grid grid-cols-2 gap-px border-t border-line bg-line/60 xl:grid-cols-4">
-          <StatFigure className={`reveal [--i:2] ${onGlass}`} label="MRR" value={null} format="eur" source="subscriptions (active retainers), from M4" />
-          <StatFigure className={`reveal [--i:3] ${onGlass}`} label="Collected this month" value={null} format="eur" source="payments, from M4" />
+      <Band title="Metrics" note="figures show their source on hover">
+        <div className="reveal relative grid grid-cols-2 gap-px border border-line bg-line xl:col-span-12 xl:grid-cols-4">
+          <span aria-hidden className="reveal-scan z-10" />
+          <StatFigure className="border-0" label="MRR" value={null} format="eur" source="subscriptions (active retainers), from M4" />
+          <StatFigure className="border-0" label="Collected this month" value={null} format="eur" source="payments, from M4" />
           <StatFigure
-            className={`reveal [--i:4] ${onGlass}`}
+            className="border-0"
             label="Active clients"
             value={cc.activeClients}
             source="clients in Won, Building or Live"
@@ -77,18 +83,21 @@ export default async function CommandCenter() {
               </span>
             }
           />
-          <StatFigure className={`reveal [--i:5] ${onGlass}`} label="Tax reserve" value={null} format="eur" source="payments × (21% IVA + 20% IRPF) − reserve_transfers, from M4" />
-        </section>
-      </Hero>
+          <StatFigure className="border-0" label="Tax reserve" value={null} format="eur" source="payments × (21% IVA + 20% IRPF) − reserve_transfers, from M4" />
+        </div>
+      </Band>
 
-      <div className="grid gap-4 xl:grid-cols-12">
-        <PlanTracker plan={plan} activeClients={cc.activeClients} i={6} />
-        <RevealPanel i={7} id="alerts" title="Alerts" className="xl:col-span-4">
+      <Band title="Progress" note={plan.set ? `day ${plan.day} of ${PLAN_DAYS}` : undefined}>
+        <PlanTracker plan={plan} activeClients={cc.activeClients} i={0} />
+        <RevealPanel i={1} id="alerts" title="Alerts" className="xl:col-span-4">
           <EmptyState title="No alerts">The alerts engine starts in M5.</EmptyState>
         </RevealPanel>
-        <NextSteps steps={cc.nextSteps} i={8} />
-        <ActivityFeed items={cc.activity} names={cc.names} i={9} />
-      </div>
+      </Band>
+
+      <Band title="Context" note="what needs doing and what just happened">
+        <NextSteps steps={cc.nextSteps} i={0} />
+        <ActivityFeed items={cc.activity} names={cc.names} i={1} />
+      </Band>
     </>
   );
 }

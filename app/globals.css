@@ -18,6 +18,13 @@
   --radius-control: 2px;
   --rail-width: 232px;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Motion tokens (docs/DESIGN.md). Durations: hover 160, UI 240, panels 560. */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* arrivals: panels, cards, indicators */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* scans and sweeps */
+  --dur-hover: 160ms;
+  --dur-ui: 240ms;
+  --dur-panel: 560ms;
+  --stagger: 70ms;
   color-scheme: dark;
 }
 
@@ -106,28 +113,33 @@ h3 {
     border: 1px solid var(--line);
   }
 
-  /* Interactive panel: hairline lifts and a 1px signal corner tick appears on hover/focus. */
+  /* Interactive panel: hairline lifts and 1px signal corner ticks slide into two opposite corners on hover/focus. */
   .panel-interactive {
-    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
   }
   .panel-interactive::before,
   .panel-interactive::after {
     content: "";
     position: absolute;
-    top: -1px;
-    left: -1px;
-    background: var(--signal);
+    width: 10px;
+    height: 10px;
     opacity: 0;
-    transition: opacity 160ms var(--ease-out);
     pointer-events: none;
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-ui) var(--ease-expo);
   }
   .panel-interactive::before {
-    width: 10px;
-    height: 1px;
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid var(--signal);
+    border-left: 1px solid var(--signal);
+    transform: translate(3px, 3px);
   }
   .panel-interactive::after {
-    width: 1px;
-    height: 10px;
+    right: -1px;
+    bottom: -1px;
+    border-right: 1px solid var(--signal);
+    border-bottom: 1px solid var(--signal);
+    transform: translate(-3px, -3px);
   }
   .panel-interactive:hover,
   .panel-interactive:focus-within {
@@ -138,6 +150,12 @@ h3 {
   .panel-interactive:focus-within::before,
   .panel-interactive:focus-within::after {
     opacity: 1;
+    transform: none;
+  }
+
+  /* Diagonal hatching for "in progress" bars (the current plan phase). */
+  .stripe-signal {
+    background-image: repeating-linear-gradient(135deg, rgb(76 224 245 / 0.14) 0 5px, transparent 5px 10px);
   }
 
   /* Exposed column rules behind the content on wide screens. */
@@ -242,5 +260,96 @@ html[data-boot="play"] .boot-overlay {
 @media (prefers-reduced-motion: reduce) {
   .boot-overlay {
     display: none !important;
+  }
+}
+
+/* Panel reveal: CSS only, so it plays from the server HTML without waiting for hydration.
+   Each element sets --i for its stagger; during the boot sequence everything waits for the overlay. */
+html[data-boot="play"],
+html[data-boot-hold] {
+  --boot-delay: 750ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-scan,
+  .plan-fill,
+  .card-landed {
+    animation: none !important;
+  }
+}
+.reveal {
+  animation: reveal var(--dur-panel) var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--boot-delay, 0ms));
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    clip-path: inset(0 0 100% 0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.reveal-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--signal);
+  opacity: 0;
+  pointer-events: none;
+  animation: reveal-scan var(--dur-panel) var(--ease-in-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--boot-delay, 0ms));
+}
+@keyframes reveal-scan {
+  from {
+    top: 0;
+    opacity: 0.9;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+/* Progress fills grow from zero after their panel resolves. */
+.plan-fill {
+  transform-origin: left;
+  animation: fill 900ms var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--boot-delay, 0ms) + 240ms);
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Command Center hero: a still, CSS-only version of the scene shows until WebGL draws its first frame. */
+.hero-backdrop {
+  background:
+    radial-gradient(38% 46% at 50% 44%, rgb(76 224 245 / 0.1), transparent 70%),
+    linear-gradient(to bottom, transparent 55%, #0b0d10 55.2%, transparent 100%),
+    repeating-linear-gradient(90deg, transparent 0 44px, #0e1114 44px 58px),
+    var(--bg);
+}
+.hero-scrim {
+  background:
+    linear-gradient(to top, var(--bg) 0, rgb(7 8 10 / 0.6) 24%, transparent 52%),
+    linear-gradient(to bottom, rgb(7 8 10 / 0.75), transparent 28%);
+}
+
+/* A pipeline card that just landed in a new column flashes its edge once. */
+.card-landed {
+  animation: card-land 700ms var(--ease-expo);
+}
+@keyframes card-land {
+  from {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 3px rgb(76 224 245 / 0.15);
   }
 }

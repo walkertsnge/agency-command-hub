@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +15,7 @@ type RailProps = {
   openAlerts: number | null;
 };
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ id, onNavigate }: { id: string; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <ul className="flex flex-col py-2">
@@ -31,7 +32,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                 active ? "bg-surface-2 text-ink" : "text-ink-dim hover:bg-surface-2 hover:text-ink",
               )}
             >
-              {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-px bg-signal" /> : null}
+              {active ? (
+                <motion.span aria-hidden layoutId={`${id}-active`} transition={{ type: "spring", stiffness: 520, damping: 42 }} className="absolute inset-y-1.5 left-0 w-px bg-signal" />
+              ) : null}
               {item.label}
             </Link>
           </li>
@@ -133,7 +136,7 @@ export function Rail({ user, openAlerts }: RailProps) {
           <QuickAddButton size="sm" className="w-full" />
         </div>
         <div className="flex-1 overflow-y-auto">
-          <NavList />
+          <NavList id="rail" />
         </div>
         <div className="border-t border-line py-1">
           <AlertsLink count={openAlerts} />
@@ -161,7 +164,7 @@ export function Rail({ user, openAlerts }: RailProps) {
       {menuOpen ? (
         <Drawer open onClose={() => setMenuOpen(false)} title="Menu" side="left" width="min(300px, 85vw)">
           <nav aria-label="Main (mobile)" className="-mx-5 -my-5">
-            <NavList onNavigate={() => setMenuOpen(false)} />
+            <NavList id="menu" onNavigate={() => setMenuOpen(false)} />
             <div className="border-t border-line py-1">
               <AlertsLink count={openAlerts} />
             </div>

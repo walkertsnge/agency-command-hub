@@ -13,6 +13,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { MoveStageDrawer, NEEDS_DETAILS, type PackageOption } from "@/components/clients/move-stage-drawer";
@@ -24,7 +25,9 @@ import { formatEur } from "@/lib/format";
 import { STAGE_LABEL, STAGES, type Stage } from "@/lib/pipeline";
 import { CardBody, DraggableCard } from "./card";
 
-function Column({ stage, cards, onMove }: { stage: Stage; cards: PipelineCard[]; onMove: (c: PipelineCard) => void }) {
+const WON: Stage[] = ["won", "building", "live"];
+
+function Column({ stage, cards, onMove, landed }: { stage: Stage; cards: PipelineCard[]; onMove: (c: PipelineCard) => void; landed: string | null }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const value = cards.reduce((sum, c) => sum + (c.package?.build_cents ?? 0), 0);
   const quiet = stage === "parked" || stage === "lost";
@@ -35,7 +38,7 @@ function Column({ stage, cards, onMove }: { stage: Stage; cards: PipelineCard[];
       className={cn("flex w-[272px] shrink-0 flex-col border bg-bg/60", isOver ? "border-signal" : "border-line", quiet && "opacity-80")}
     >
       <header className="flex items-baseline justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 id={`col-${stage}`} className="text-[13px] font-medium text-ink">
+        <h2 id={`col-${stage}`} className={cn("text-[13px] font-medium", WON.includes(stage) ? "text-signal" : "text-ink")}>
           {STAGE_LABEL[stage]}
           <span className="tabular ml-2 text-[12px] font-normal text-ink-dim">{cards.length}</span>
         </h2>
@@ -43,7 +46,7 @@ function Column({ stage, cards, onMove }: { stage: Stage; cards: PipelineCard[];
       </header>
       <div ref={setNodeRef} className="flex min-h-32 flex-1 flex-col gap-2 p-2">
         {cards.map((c) => (
-          <DraggableCard key={c.id} card={c} onMove={() => onMove(c)} />
+          <DraggableCard key={c.id} card={c} onMove={() => onMove(c)} landed={landed === c.id} />
         ))}
       </div>
     </section>
@@ -58,6 +61,7 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
   const [prevCards, setPrevCards] = useState(cards);
   const [dragging, setDragging] = useState<PipelineCard | null>(null);
   const [moving, setMoving] = useState<{ card: PipelineCard; to: Stage | null } | null>(null);
+  const [landed, setLanded] = useState<string | null>(null);
 
   // Fresh server data replaces optimistic moves.
   if (cards !== prevCards) {
@@ -90,6 +94,8 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
       return;
     }
     setOverrides((o) => ({ ...o, [card.id]: to }));
+    setLanded(card.id);
+    window.setTimeout(() => setLanded((l) => (l === card.id ? null : l)), 800);
     startTransition(async () => {
       const res = await moveStage({ clientId: card.id, to });
       if (!res.ok) {
@@ -120,13 +126,13 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
           screenReaderInstructions: { draggable: "To move a client, press Space or Enter on its drag handle, use the arrow keys to choose a stage, then press Space or Enter again. Escape cancels." },
         }}
       >
-        <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8" data-testid="pipeline-board">
+        <motion.div layoutScroll className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8" data-testid="pipeline-board">
           <div className="flex gap-3">
             {STAGES.map((s) => (
-              <Column key={s.id} stage={s.id} cards={cards.filter((c) => stageOf(c) === s.id)} onMove={(c) => setMoving({ card: c, to: null })} />
+              <Column key={s.id} stage={s.id} cards={cards.filter((c) => stageOf(c) === s.id)} onMove={(c) => setMoving({ card: c, to: null })} landed={landed} />
             ))}
           </div>
-        </div>
+        </motion.div>
         <DragOverlay dropAnimation={null}>
           {dragging ? (
             <div className="panel w-[256px] border-signal bg-surface-2 p-3">

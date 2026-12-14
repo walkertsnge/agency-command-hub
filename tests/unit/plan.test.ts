@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { madridDate, parsePhases, phaseIndex, phaseProgress, planDay, type PlanPhase } from "@/lib/plan";
+import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseIndex, phaseProgress, planDay, type PlanPhase } from "@/lib/plan";
 
 const phases: PlanPhase[] = [
   { key: "a", name: "Foundation", start_day: 1, end_day: 14, focus: "", gate: [] },
@@ -29,5 +29,19 @@ describe("plan", () => {
   it("drops malformed phases", () => {
     expect(parsePhases(null)).toEqual([]);
     expect(parsePhases([{ name: "x" }, phases[0]])).toEqual([phases[0]]);
+  });
+});
+
+describe("Madrid day and week boundaries", () => {
+  it("midnight is 23:00 UTC in winter and 22:00 UTC in summer", () => {
+    expect(madridMidnightIso(Date.UTC(2026, 11, 14, 10))).toBe("2026-12-13T23:00:00.000Z");
+    expect(madridMidnightIso(Date.UTC(2026, 6, 14, 10))).toBe("2026-07-13T22:00:00.000Z");
+  });
+  it("just after midnight Madrid is already the next day", () => {
+    expect(madridMidnightIso(Date.UTC(2026, 11, 14, 23, 30))).toBe("2026-12-14T23:00:00.000Z");
+  });
+  it("the week starts on Monday", () => {
+    expect(madridWeekStart(Date.UTC(2026, 11, 14, 10))).toBe("2026-12-14"); // a Monday
+    expect(madridWeekStart(Date.UTC(2026, 11, 20, 10))).toBe("2026-12-14"); // Sunday
   });
 });

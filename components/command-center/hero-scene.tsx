@@ -6,8 +6,10 @@ import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocess
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
-import type { OrbitClient } from "@/lib/command-center";
+import type { SceneClient } from "./scene-data";
+type OrbitClient = Pick<SceneClient, "slug" | "name" | "stage" | "nextAction">;
 import { STAGE_LABEL, STAGES } from "@/lib/pipeline";
+import { frame } from "./engine-store";
 import { SCENE, STAGE_COLOR, type RingState } from "./palette";
 
 export type PointerState = { inside: boolean };
@@ -31,7 +33,7 @@ export type HeroSceneProps = {
 
 const MAX_YAW = (6 * Math.PI) / 180; // 6° tilt toward the cursor, no more
 const MAX_PITCH = (3 * Math.PI) / 180;
-const CORE_Y = 1.6;
+export const CORE_Y = 1.6;
 const RING_R = 2.3;
 const RING_GAP = 0.07;
 const STAGE_ORDER = STAGES.map((s) => s.id);
@@ -165,8 +167,9 @@ function Field({ pointer, running }: { pointer: RefObject<PointerState>; running
 }
 
 /** The core: glow tracks MRR progress; ring arcs are the plan phases (done solid, current pulsing, future dashed). */
-function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | null; ring: RingState[]; today: number | null; running: boolean }) {
+export function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | null; ring: RingState[]; today: number | null; running: boolean }) {
   const spin = useRef<THREE.Group>(null);
+  const outer = useRef<THREE.Group>(null);
   const pulse = useRef<THREE.MeshBasicMaterial>(null);
   const p = mrrProgress ?? 0;
   const edges = useMemo(() => new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.17, 1)), []);
@@ -187,6 +190,9 @@ function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | nul
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    // Scrolling past the hero shrinks the core to 62% (A5).
+    const e = frame.p < 0.5 ? 4 * frame.p ** 3 : 1 - (-2 * frame.p + 2) ** 3 / 2;
+    outer.current?.scale.setScalar(1 - 0.38 * e);
     if (running && spin.current) {
       spin.current.rotation.y = t * 0.18;
       spin.current.rotation.x = Math.sin(t * 0.3) * 0.12;
@@ -195,7 +201,7 @@ function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | nul
   });
 
   return (
-    <group position={[0, CORE_Y, 0]}>
+    <group ref={outer} position={[0, CORE_Y, 0]}>
       <group ref={spin}>
         <mesh>
           <icosahedronGeometry args={[1.15, 1]} />
@@ -229,7 +235,7 @@ function Core({ mrrProgress, ring, today, running }: { mrrProgress: number | nul
 }
 
 /** One point of light per client, orbiting the core. Hover shows name and next action; click opens the client. */
-function Orbiters({ clients, running }: { clients: OrbitClient[]; running: boolean }) {
+export function Orbiters({ clients, running }: { clients: OrbitClient[]; running: boolean }) {
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
   const groups = useRef<(THREE.Group | null)[]>([]);

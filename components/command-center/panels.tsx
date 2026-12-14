@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { describeActivity } from "@/components/clients/timeline";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
-import type { NextStep, PlanState } from "@/lib/command-center";
+import type { PlanState, TodayItem } from "@/lib/command-center";
 import { formatEur, formatInt } from "@/lib/format";
 import { isOverdue } from "@/lib/pipeline";
 import { PLAN_DAYS } from "@/lib/plan";
@@ -62,7 +62,7 @@ function gateTarget(metric: string, target: number) {
 export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activeClients: number; i: number }) {
   if (!plan.set) {
     return (
-      <RevealPanel i={i} title="90-day plan" className="xl:col-span-8">
+      <RevealPanel i={i} title="90-day plan" className="col-span-full xl:col-span-8">
         <EmptyState title="Plan start date not set" action={<Link href="/settings" className="text-amber hover:underline">Set Day 1 in Settings</Link>}>
           The tracker counts days, phases and gate deadlines from the start date.
         </EmptyState>
@@ -78,7 +78,7 @@ export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activ
     <RevealPanel
       i={i}
       title="90-day plan"
-      className="xl:col-span-8"
+      className="col-span-full xl:col-span-8"
       meta={phase ? `gate ${current! + 1} on day ${phase.end_day} · ${gateIn} day${gateIn === 1 ? "" : "s"} left` : day < 1 ? `starts in ${1 - day} days` : "plan complete"}
     >
       <div className="relative mt-6 mb-10 h-3" role="img" aria-label={`Day ${day} of ${PLAN_DAYS}${phase ? `, ${phase.name}` : ""}`}>
@@ -133,9 +133,9 @@ export function PlanTracker({ plan, activeClients, i }: { plan: PlanState; activ
   );
 }
 
-export function NextSteps({ steps, i }: { steps: NextStep[]; i: number }) {
+export function NextSteps({ steps, i }: { steps: TodayItem[]; i: number }) {
   return (
-    <RevealPanel i={i} title="Next steps" meta={steps.length ? `${steps.length} most urgent` : undefined} className="xl:col-span-7">
+    <RevealPanel i={i} title="Next steps" meta={steps.length ? `${steps.length} most urgent` : undefined} className="col-span-full xl:col-span-7">
       {steps.length === 0 ? (
         <EmptyState title="Nothing due">Next actions set on clients in the pipeline appear here, most urgent first.</EmptyState>
       ) : (
@@ -170,9 +170,9 @@ export function NextSteps({ steps, i }: { steps: NextStep[]; i: number }) {
 
 type ActivityRow = { id: string; kind: string; payload: unknown; actor: string | null; at: string; clientName: string | null };
 
-export function ActivityFeed({ items, names, i }: { items: ActivityRow[]; names: Map<string, string>; i: number }) {
+export function ActivityFeed({ items, names, i }: { items: ActivityRow[]; names: Record<string, string>; i: number }) {
   return (
-    <RevealPanel i={i} title="Recent activity" className="xl:col-span-5">
+    <RevealPanel i={i} title="Recent activity" className="col-span-full xl:col-span-5">
       {items.length === 0 ? (
         <EmptyState title="No activity yet">Stage moves, touches, notes and files appear here as they happen.</EmptyState>
       ) : (
@@ -185,7 +185,7 @@ export function ActivityFeed({ items, names, i }: { items: ActivityRow[]; names:
               <p className="min-w-0 text-[13px] break-words text-ink">
                 {a.clientName ? <span className="text-ink-dim">{a.clientName} · </span> : null}
                 {describeActivity(a.kind, a.payload)}
-                {a.actor ? <span className="text-ink-dim"> · {names.get(a.actor) ?? "Someone"}</span> : null}
+                {a.actor ? <span className="text-ink-dim"> · {names[a.actor] ?? "Someone"}</span> : null}
               </p>
             </li>
           ))}

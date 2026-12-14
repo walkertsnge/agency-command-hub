@@ -432,3 +432,55 @@ html[data-boot-hold] {
     animation: none !important;
   }
 }
+
+/* ---------- The Command Center: one continuous space (A5) ---------- */
+
+/* Still backdrop behind the canvas: shows until the first frame and whenever WebGL is missing (A12).
+   public/theme/hero-fallback.webp when present, else an ember glow fading into --bg. */
+.engine-backdrop {
+  background:
+    radial-gradient(60% 55% at 50% 46%, rgb(194 65 12 / 0.18), transparent 70%),
+    url("/theme/hero-fallback.webp") center / cover no-repeat,
+    var(--bg);
+}
+
+/* Hero overlay text fades and lifts over p 0–0.4; the readout under the core fades out by p 0.5.
+   --p is written by the single scroll listener in engine-root.tsx. */
+.engine-fade {
+  opacity: clamp(0, calc(1 - var(--p, 0) * 2.5), 1);
+  transform: translateY(calc(min(var(--p, 0) * 2.5, 1) * -24px));
+}
+.engine-readout {
+  opacity: clamp(0, calc(1 - var(--p, 0) * 2), 1);
+}
+
+/* The bento: 12 columns, 16px gap, max 1360px; 6 columns under 1280px, one column under 768px. */
+.bento {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  max-width: 1360px;
+  margin-inline: auto;
+  perspective: 1200px;
+}
+@media (max-width: 1279px) {
+  .bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bento entry: each panel rises 32px, fades in and scales from 0.98 as it scrolls into view, staggered in
+   reading order (--i). Browsers without scroll-driven animations keep the on-load .reveal. */
+@supports (animation-timeline: view()) {
+  .bento .reveal {
+    animation: reveal linear both;
+    animation-delay: 0ms;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 3%) entry calc(40% + var(--i, 0) * 3%);
+  }
+}

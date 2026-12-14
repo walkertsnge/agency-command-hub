@@ -6,8 +6,10 @@ import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocess
 import type { BloomEffect } from "postprocessing";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
+import { Engine } from "./core/engine";
 import { Floor } from "./core/floor";
-import { CORE_Y, Core, Orbiters } from "./hero-scene";
+import { CORE_Y } from "./core/layout";
+import { Sky } from "./core/sky";
 import { frame } from "./engine-store";
 import { SCENE } from "./palette";
 import type { SceneData } from "./scene-data";
@@ -20,6 +22,8 @@ export type EngineCanvasProps = {
   /** The element that receives pointer events (the page sits above the canvas). */
   eventSource: RefObject<HTMLElement | null>;
   onReady: () => void;
+  /** Drawn inside a box (the styleguide) instead of fixed behind the page: no column offset, pointer relative to the box. */
+  contained?: boolean;
 };
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // --ease-in-out, close enough
@@ -67,7 +71,7 @@ const v = {
  * auto-orbits slowly on touch screens. Scrolling dollies it back 8% and lifts the whole view by 18vh; a view
  * offset keeps the core centred on the content column (or on the space left of the focus sheet).
  */
-function Rig({ running, coarse }: { running: boolean; coarse: boolean }) {
+function Rig({ running, coarse, contained }: { running: boolean; coarse: boolean; contained: boolean }) {
   const yaw = useRef(0);
   const pitch = useRef(0);
   const shiftX = useRef(0);
@@ -91,7 +95,7 @@ function Rig({ running, coarse }: { running: boolean; coarse: boolean }) {
     const content = document.getElementById("content")?.getBoundingClientRect();
     const right = frame.sheetLeft ?? (content ? content.right : w);
     const left = content ? content.left : 0;
-    const wantX = w / 2 - (left + right) / 2;
+    const wantX = contained ? 0 : w / 2 - (left + right) / 2;
     shiftX.current += (wantX - shiftX.current) * 0.08;
     cam.fov = fov;
     cam.setViewOffset(w, h, shiftX.current, 0.18 * h * e, w, h);
@@ -122,10 +126,9 @@ function Effects() {
   );
 }
 
-export default function EngineCanvas({ scene, running, eventSource, onReady }: EngineCanvasProps) {
+export default function EngineCanvas({ scene, running, reduced, eventSource, onReady, contained = false }: EngineCanvasProps) {
   const [coarse] = useState(() => matchMedia("(pointer: coarse)").matches);
   useEffect(() => () => void delete document.documentElement.dataset.perf, []);
-  const mrrProgress = scene.mrrCents != null && scene.mrrTargetCents ? Math.min(1, scene.mrrCents / scene.mrrTargetCents) : null;
 
   return (
     <Canvas
@@ -142,7 +145,10 @@ export default function EngineCanvas({ scene, running, eventSource, onReady }: E
           compute: (event, s) => {
             const over = (event.target as Element | null)?.closest?.("[data-panel], a, button, nav, header, [role=dialog]");
             if (over) s.pointer.set(9, 9);
-            else s.pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+            else {
+              const r = contained ? s.gl.domElement.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+              s.pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
+            }
             s.raycaster.setFromCamera(s.pointer, s.camera);
           },
         });
@@ -152,7 +158,8 @@ export default function EngineCanvas({ scene, running, eventSource, onReady }: E
     >
       <Driver running={running} />
       <color attach="background" args={[SCENE.bg]} />
-      <fogExp2 attach="fog" args={[SCENE.veil, 0.035]} />
+      <fogExp2 attach="fog" args={[SCENE.veil, 0.03]} />
+      <Sky />
       <hemisphereLight args={[SCENE.veil, SCENE.ember, 0.4]} />
       {/* The only cold note: a faint rim from behind keeps the gold from going muddy. */}
       <directionalLight color="#b9c6cf" intensity={0.15} position={[2, 6, -12]} />
@@ -160,10 +167,9 @@ export default function EngineCanvas({ scene, running, eventSource, onReady }: E
         <Lightformer form="rect" intensity={2.2} color="#ffd9a0" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
         <Lightformer form="rect" intensity={1.4} color="#ffe2b2" position={[0, 1.6, -6]} scale={[12, 0.25, 1]} />
       </Environment>
-      <Rig running={running} coarse={coarse} />
+      <Rig running={running} coarse={coarse} contained={contained} />
       <Floor running={running} />
-      <Core mrrProgress={mrrProgress} ring={scene.ring} today={scene.today} running={running} />
-      <Orbiters clients={scene.clients} running={running} />
+      <Engine scene={scene} running={running} reduced={reduced} />
       <PerformanceMonitor bounds={() => [45, 60]} flipflops={2} onDecline={() => setPerf("low")} onIncline={() => setPerf("high")} onFallback={() => setPerf("low")} />
       <Effects />
     </Canvas>

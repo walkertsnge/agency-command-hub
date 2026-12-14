@@ -6,6 +6,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { frame } from "./engine-store";
 import type { SceneData } from "./scene-data";
+import { useActivityPulse, type LiveActivity } from "./use-activity";
 
 // Three.js never renders on the server and never blocks a number: the chunk loads after the page data and panels.
 const EngineCanvas = dynamic(() => import("./engine-canvas"), { ssr: false });
@@ -31,8 +32,9 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  * <body> so no transformed ancestor can move it); the page scrolls over it. A single scroll listener writes the
  * progress `p` to a plain object for the scene and to `--p` on this element for the DOM, never to React state.
  */
-export function EngineRoot({ scene, children }: { scene: SceneData; children: ReactNode }) {
+export function EngineRoot({ scene, activity, clientNames, children }: { scene: SceneData; activity: LiveActivity[]; clientNames: Record<string, string>; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  useActivityPulse(activity, clientNames);
   const reduced = useReducedMotion() ?? false;
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -105,5 +107,36 @@ export function EngineRoot({ scene, children }: { scene: SceneData; children: Re
         : null}
       {children}
     </div>
+  );
+}
+
+/**
+ * Milestone flourish (A7): when MRR first crosses 25/50/75/100% of the day-90 target on this device, a mono
+ * caption types in under the core while the orb flares. The scene fires the event; reduced motion never does.
+ */
+export function IgnitionCaption() {
+  const [text, setText] = useState<string | null>(null);
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const on = (e: Event) => {
+      setText((e as CustomEvent<string>).detail);
+      setShown(0);
+    };
+    window.addEventListener("engine:ignition", on);
+    return () => window.removeEventListener("engine:ignition", on);
+  }, []);
+  useEffect(() => {
+    if (!text) return;
+    if (shown < text.length) {
+      const id = window.setTimeout(() => setShown((n) => n + 1), 45);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(() => setText(null), 2400);
+    return () => window.clearTimeout(id);
+  }, [text, shown]);
+  return (
+    <p role="status" aria-live="polite" className="tabular mt-2 min-h-5 text-[13px] text-gold">
+      {text ? text.slice(0, shown) : null}
+    </p>
   );
 }

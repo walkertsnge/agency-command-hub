@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { EngineRoot } from "@/components/command-center/engine-root";
+import { EngineRoot, IgnitionCaption } from "@/components/command-center/engine-root";
 import { LEGEND } from "@/components/command-center/palette";
 import { ActivityFeed, NextSteps, PlanTracker, RevealPanel } from "@/components/command-center/panels";
 import { StatFigure } from "@/components/ui/stat-figure";
@@ -19,7 +19,7 @@ export default async function CommandCenter() {
   const date = new Date().toLocaleDateString("en-IE", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <EngineRoot scene={scene}>
+    <EngineRoot scene={scene} activity={cc.activity} clientNames={cc.clientNames}>
       {/* The hero is a 100svh spacer: the core floats in the fixed canvas behind it; text only in the top corners. */}
       <section data-hero aria-label="Command Center overview" className="relative -mx-4 -mt-6 flex h-[calc(100svh-3.5rem)] flex-col px-4 pt-6 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8 lg:h-svh">
         <div className="engine-fade flex flex-wrap items-start justify-between gap-6">
@@ -54,6 +54,7 @@ export default async function CommandCenter() {
 
         {/* Under the core: the readout. It fades out as the Revenue panel takes over. */}
         <div className="engine-readout mt-auto mb-16 flex flex-col items-center text-center">
+          {scene.dormant ? <p className="mb-3 text-[14px] text-ink">{cc.hasClients ? "Set the plan start date to wake the engine" : "Add your first lead to wake the engine"}</p> : null}
           <p className="hud-label">MRR toward the day-90 target</p>
           {scene.mrrCents == null ? (
             <p className="tabular mt-1 text-[clamp(20px,2vw,28px)] text-ink-dim" title="Source: subscriptions, from M4">
@@ -65,6 +66,7 @@ export default async function CommandCenter() {
               {scene.mrrTargetCents ? <span className="text-ink-dim"> / {formatEur(scene.mrrTargetCents)}</span> : null}
             </p>
           )}
+          <IgnitionCaption />
         </div>
         <a href="#bento" className="engine-fade absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-1 text-[12px] text-ink-dim hover:text-amber">
           Scroll to open

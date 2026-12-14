@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Hero } from "@/components/command-center/hero";
+import { EngineDemo } from "@/components/command-center/engine-demo";
+import type { SceneData } from "@/components/command-center/scene-data";
 import { RevealPanel } from "@/components/command-center/panels";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
@@ -28,17 +29,40 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
-  ["scene", "3D hero"],
+  ["scene", "The core"],
 ] as const;
 
-// Example points for the 3D hero demo: generic labels, not clients.
-const EXAMPLE_ORBIT = (["lead", "lead", "demo_built", "contacted", "contacted", "sitdown_booked", "proposal_sent", "proposal_sent", "won", "building", "live", "parked"] as const).map((stage, i) => ({
-  slug: `example-${i + 1}`,
-  name: `Example client ${i + 1}`,
-  stage,
-  nextAction: "Example next action",
-  nextDue: null,
-}));
+// Example data for the engine demo: generic labels and package prices, not clients or business figures.
+const EXAMPLE_STAGES = ["lead", "lead", "demo_built", "contacted", "contacted", "sitdown_booked", "proposal_sent", "proposal_sent", "won", "building", "live", "live", "parked"] as const;
+const EXAMPLE_SCENE: SceneData = {
+  clients: EXAMPLE_STAGES.map((stage, i) => ({
+    id: `example-${i + 1}`,
+    slug: `example-${i + 1}`,
+    name: `Example client ${i + 1}`,
+    stage,
+    nextAction: "Example next action",
+    nextDue: null,
+    due: i === 5 ? "today" : i === 8 ? "overdue" : null,
+    monthlyCents: i % 2 ? 14900 : 9900,
+    buildCents: i % 2 ? 149000 : 79000,
+    valueSource: "package",
+    packageName: i % 2 ? "Core" : "Launch",
+    checklistPct: stage === "building" ? 0.6 : stage === "won" ? 0.1 : null,
+    uptimePct: stage === "live" ? 99.9 : null,
+    alert: i === 11 ? "warn" : null,
+    touchedAt: null,
+  })),
+  mrrCents: 29800,
+  mrrTargetCents: 134000,
+  ring: ["done", "current", "future"],
+  gates: [14 / 90, 45 / 90, 1],
+  today: 23 / 90,
+  activityToday: 4,
+  latestActivityAt: null,
+  alertHigh: false,
+  dormant: false,
+  outreach: { doors: 40, conversations: 9, sitdowns: 3 },
+};
 
 // Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
@@ -404,12 +428,10 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
 
           <Section
             id="scene"
-            title="3D hero"
-            note="The Command Center hero with example points (not business data). Move the cursor: the camera eases toward it, a cold light follows across the monoliths and the nearest ones rise. Hover a point for its label. The core's glow tracks MRR progress; the ring arcs are the plan phases."
+            title="The core"
+            note="The Command Center's engine with example data (not business data). Move the cursor over it: the orb's iris follows. Nodes are clients by stage on their shells; streams carry value into the core. The buttons emulate hovering a panel: its part of the engine lights up and the rest falls back."
           >
-            <Hero clients={EXAMPLE_ORBIT} mrrProgress={0.3} ring={["done", "current", "future"]} today={0.45} className="border border-line">
-              <div className="h-[440px]" />
-            </Hero>
+            <EngineDemo scene={EXAMPLE_SCENE} />
           </Section>
         </main>
       </div>

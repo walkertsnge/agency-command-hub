@@ -312,6 +312,7 @@ export async function getCommandCenter() {
     health,
     activity,
     names: Object.fromEntries(names) as Record<string, string>,
+    clientNames: Object.fromEntries(cards.map((c) => [c.id, c.business_name])) as Record<string, string>,
   };
 }
 

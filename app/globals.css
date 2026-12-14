@@ -235,6 +235,19 @@ h3 {
   .glass-raised:hover::before {
     opacity: 1;
   }
+  /* Smoked-glass texture at 5% (Part B panel-sheen.webp). A missing file leaves plain glass. */
+  .glass::after,
+  .glass-raised::after,
+  .panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: url("/theme/panel-sheen.webp") center / cover no-repeat;
+    opacity: 0.05;
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass,
     .glass-raised,
@@ -443,6 +456,14 @@ html[data-boot-hold] {
   background:
     radial-gradient(60% 55% at 50% 46%, rgb(194 65 12 / 0.18), transparent 70%),
     url("/theme/hero-fallback.webp") center / cover no-repeat,
+    var(--bg);
+}
+
+/* Sign-in backdrop: the chamber at rest (Part B login-backdrop.webp), else the same ember glow, dimmer. */
+.login-backdrop {
+  background:
+    radial-gradient(50% 45% at 50% 58%, rgb(194 65 12 / 0.12), transparent 70%),
+    url("/theme/login-backdrop.webp") center / cover no-repeat,
     var(--bg);
 }
 

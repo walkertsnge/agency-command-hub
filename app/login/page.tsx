@@ -11,8 +11,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <main className="grid min-h-dvh place-items-center px-6">
+      <div aria-hidden className="login-backdrop pointer-events-none fixed inset-0 -z-[3]" />
       <section className="glass w-full max-w-sm p-8">
-        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-amber shadow-[0_0_10px_1px_var(--amber-glow)]" />Command Hub</p>
+        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 bg-amber shadow-[0_0_10px_1px_var(--amber-glow)]" />Command Hub</p>
         <h1 className="mt-3 text-[28px] font-semibold tracking-[-0.02em] text-ink">Sign in</h1>
         <p className="mt-1 mb-6 text-ink-dim">Team members only. We email you a one-time link.</p>
         {error ? (

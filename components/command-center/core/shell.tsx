@@ -1,12 +1,26 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SCENE } from "../palette";
 import { approach, emphasisTarget } from "./emphasis";
+import { frame } from "../engine-store";
+import { GlbShell, SHELL_GLB } from "./shell-glb";
+import { useMatcap, useThemeAsset } from "./theme-assets";
 import { core } from "./use-core-state";
+
+/** A broken or missing GLB leaves the procedural shell in place. */
+class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const BRASS = "#3a2c18";
 
@@ -56,14 +70,25 @@ function ribGeometry(radius = 1.6, tube = 0.016) {
 
 /**
  * The shell (A6): an open cage of dark-brass ribs around the orb, counter-rotating at 0.02 rad/s (half while
- * attentive). Procedural here; public/theme/core-shell.glb replaces it when present (see shell-glb.tsx).
+ * attentive). Procedural first; public/theme/core-shell.glb, when present, loads after the first frame and
+ * crossfades in over 0.8 s (A12). On perf tier low the procedural ribs use matcap-brass.png if it exists.
  */
-export function Shell({ children }: { children?: React.ReactNode }) {
+export function Shell() {
   const group = useRef<THREE.Group>(null);
   const ribs = useRef<THREE.Mesh>(null);
   const geo = useMemo(() => ribGeometry(), []);
   const brass = useMemo(() => createBrassMaterial(), []);
   const fade = useRef(1);
+  const hasGlb = useThemeAsset(SHELL_GLB);
+  // The GLB is fetched only after the procedural scene has drawn its first frame (A12 load order).
+  const [drawn, setDrawn] = useState(false);
+  const matcap = useMatcap("/theme/matcap-brass.png");
+  const matcapMat = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#c9a46a", transparent: true }) : null), [matcap]);
+  useEffect(() => () => matcapMat?.dispose(), [matcapMat]);
+  // GLB crossfade: 0 = procedural ribs, 1 = sculpted shell. Rises only once the GLB has mounted.
+  const mix = useRef(0);
+  const glbIn = useRef(false);
+  const rim = useRef(0.6);
   useEffect(
     () => () => {
       geo.dispose();
@@ -74,22 +99,54 @@ export function Shell({ children }: { children?: React.ReactNode }) {
   const lastT = useRef(0);
 
   useFrame((_, delta) => {
+    if (!drawn) setDrawn(true);
     const dt = Math.min(delta, 0.1);
     // Counter-rotation advances with engine time only (it stops when the scene or motion stops).
     if (group.current) group.current.rotation.y -= 0.02 * core.shellSpeed * (core.t - lastT.current);
     lastT.current = core.t;
     fade.current = approach(fade.current, emphasisTarget(["revenue", "plan"]).opacity, dt);
     // Reached through the mesh, not the memoised material.
-    const m = (ribs.current?.material ?? null) as THREE.MeshStandardMaterial | null;
-    if (m) {
-      (m.userData.rim as { value: number }).value = (0.45 + 1.6 * core.shellPulse + 0.8 * core.flare) * (0.5 + 0.5 * core.intensity);
-      m.opacity = fade.current;
+    rim.current = (0.45 + 1.6 * core.shellPulse + 0.8 * core.flare) * (0.5 + 0.5 * core.intensity);
+    mix.current = glbIn.current ? (frame.reduced ? 1 : Math.min(1, mix.current + dt / 0.8)) : 0;
+    if (ribs.current) {
+      const low = frame.perf === "low" && matcapMat !== null && !glbIn.current;
+      drawRibs(ribs.current, low ? matcapMat! : brass.mat, brass.uniforms.uRim, rim.current, fade.current * (1 - mix.current), mix.current < 1);
     }
   });
 
   return (
     <group ref={group} rotation={[0.35, 0, 0.12]}>
-      {children ?? <mesh ref={ribs} geometry={geo} material={brass.mat} />}
+      <mesh ref={ribs} geometry={geo} material={brass.mat} />
+      {hasGlb && drawn ? (
+        <Quiet>
+          <Suspense fallback={null}>
+            <GlbMount mounted={glbIn}>
+              <GlbShell mix={mix} rim={rim} opacity={fade} />
+            </GlbMount>
+          </Suspense>
+        </Quiet>
+      ) : null}
     </group>
   );
+}
+
+/** Marks the GLB as in the scene (its Suspense has resolved), which starts the crossfade. */
+function GlbMount({ mounted, children }: { mounted: { current: boolean }; children: ReactNode }) {
+  useEffect(() => setFlag(mounted, true), [mounted]);
+  return children;
+}
+
+/** Per-frame writes to the ribs, kept outside the component so the compiler sees no hook value mutated. */
+function drawRibs(mesh: THREE.Mesh, mat: THREE.Material, rimU: { value: number }, rim: number, opacity: number, visible: boolean) {
+  if (mesh.material !== mat) mesh.material = mat;
+  rimU.value = rim;
+  mat.opacity = opacity;
+  mesh.visible = visible;
+}
+
+function setFlag(flag: { current: boolean }, on: boolean) {
+  flag.current = on;
+  return () => {
+    flag.current = false;
+  };
 }

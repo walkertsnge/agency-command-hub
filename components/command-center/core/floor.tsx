@@ -1,9 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { frame } from "../engine-store";
+import { useMatcap } from "./theme-assets";
 import { SCENE } from "../palette";
 
 type Monolith = { x: number; z: number; h: number; w: number };
@@ -41,6 +42,12 @@ export function Floor({ running }: { running: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const light = useRef<THREE.PointLight>(null);
   const geo = useMemo(() => new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), []);
+  // Perf tier low: a matcap (Part B's matcap-basalt.png) costs far less than the lit material.
+  const lit = useMemo(() => new THREE.MeshStandardMaterial({ color: SCENE.rock, roughness: 0.82, metalness: 0.15 }), []);
+  const matcap = useMatcap("/theme/matcap-basalt.png");
+  const cheap = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#8a8178" }) : null), [matcap]);
+  useEffect(() => () => lit.dispose(), [lit]);
+  useEffect(() => () => cheap?.dispose(), [cheap]);
 
   useLayoutEffect(() => {
     const m = mesh.current!;
@@ -56,6 +63,8 @@ export function Floor({ running }: { running: boolean }) {
     const m = mesh.current!;
     const count = frame.perf === "low" ? FLOOR_COUNT.low : FLOOR_COUNT.high;
     if (m.count !== count) m.count = count;
+    const mat = frame.perf === "low" && cheap ? cheap : lit;
+    if (m.material !== mat) m.material = mat;
     const inside = running && frame.pointerInHero;
     if (inside) {
       tmp.ndc.set(frame.ndc.x, frame.ndc.y);
@@ -93,9 +102,7 @@ export function Floor({ running }: { running: boolean }) {
         <planeGeometry args={[260, 260]} />
         <meshStandardMaterial color={SCENE.ground} roughness={1} />
       </mesh>
-      <instancedMesh ref={mesh} args={[geo, undefined, FIELD.length]} frustumCulled={false}>
-        <meshStandardMaterial color={SCENE.rock} roughness={0.82} metalness={0.15} />
-      </instancedMesh>
+      <instancedMesh ref={mesh} args={[geo, lit, FIELD.length]} frustumCulled={false} />
       <pointLight ref={light} color={SCENE.amber} intensity={0} distance={6} decay={2} />
     </>
   );

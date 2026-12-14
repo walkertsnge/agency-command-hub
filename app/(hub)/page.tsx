@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EngineRoot, IgnitionCaption } from "@/components/command-center/engine-root";
 import { LEGEND } from "@/components/command-center/palette";
+import { focusDetails } from "@/components/command-center/bento/details";
 import { ActivityTicker, BuildsPanel, HealthPanel, MissionStrip, OutreachPanel, PipelinePanel, RevenuePanel, TodayPanel } from "@/components/command-center/bento/panels";
 import { getCommandCenter } from "@/lib/command-center";
 import { formatEur } from "@/lib/format";
@@ -21,7 +22,7 @@ export default async function CommandCenter() {
   const date = new Date().toLocaleDateString("en-IE", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <EngineRoot scene={scene} activity={cc.activity} clientNames={cc.clientNames}>
+    <EngineRoot scene={scene} activity={cc.activity} clientNames={cc.clientNames} details={focusDetails(cc)}>
       {/* The hero is a 100svh spacer: the core floats in the fixed canvas behind it; text only in the top corners. */}
       <section data-hero aria-label="Command Center overview" className="relative -mx-4 -mt-6 flex h-[calc(100svh-3.5rem)] flex-col px-4 pt-6 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8 lg:h-svh">
         <div className="engine-fade flex flex-wrap items-start justify-between gap-6">

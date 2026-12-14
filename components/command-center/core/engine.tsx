@@ -10,6 +10,7 @@ import { CORE_Y } from "./layout";
 import { Nodes } from "./nodes";
 import { Orb } from "./orb";
 import { Orbits } from "./orbits";
+import { Overlays } from "./overlays";
 import { Rings } from "./rings";
 import { Shell } from "./shell";
 import { Shockwaves } from "./shockwave";
@@ -47,6 +48,7 @@ export function Engine({ scene, running, reduced, children }: { scene: SceneData
       <Orbits />
       <Nodes clients={scene.clients} />
       <Streams clients={scene.clients} reduced={reduced} />
+      <Overlays clients={scene.clients} outreach={scene.outreach} />
       <Shockwaves />
       {children}
       <Dust />

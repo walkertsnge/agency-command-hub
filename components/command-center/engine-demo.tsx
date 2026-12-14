@@ -31,7 +31,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
     return () => io.disconnect();
   }, []);
   return (
-    <div>
+    <div data-engine-demo>
       <div
         ref={box}
         data-hero

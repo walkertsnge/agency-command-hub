@@ -41,7 +41,7 @@ export const core = {
 };
 
 // Dev only: lets the browser check read the engine state (mode, iris, pulses) without pixel-peeping.
-if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") (window as unknown as { __engineCore: typeof core }).__engineCore = core;
+if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") Object.assign(window, { __engineCore: core, __engine: engine, __engineFrame: frame });
 
 /** The orb's world centre: the engine group's position (set by the canvas). */
 export const ORB_CENTER = new THREE.Vector3();

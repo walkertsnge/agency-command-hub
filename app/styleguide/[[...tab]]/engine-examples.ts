@@ -1,3 +1,4 @@
+import type { SceneData } from "@/components/command-center/scene-data";
 import type { LiveActivity } from "@/components/command-center/use-activity";
 import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
 import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
@@ -99,7 +100,15 @@ export const EXAMPLE_OUTREACH: OutreachMetric[] = [
 
 export const EXAMPLE_BUILDS: BuildRow[] = [
   { id: id(8), slug: "example-8", name: "Example client 8", stage: "won", checklistPct: 0.08, stages: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], deposit: "requested" },
-  { id: id(9), slug: "example-9", name: "Example client 9", stage: "building", checklistPct: 0.62, stages: [1, 1, 1, 1, 1, 1, 0.5, 0.25, 0, 0, 0], deposit: "paid" },
+  {
+    id: id(9),
+    slug: "example-9",
+    name: "Example client 9",
+    stage: "building",
+    checklistPct: 0.62,
+    stages: [1, 1, 1, 1, 1, 1, 0.5, 0.25, 0, 0, 0],
+    deposit: "paid",
+  },
 ];
 
 export const EXAMPLE_HEALTH: HealthRow[] = [
@@ -134,8 +143,95 @@ export const EXAMPLE_HEALTH: HealthRow[] = [
 ];
 
 export const EXAMPLE_ACTIVITY: LiveActivity[] = [
-  { id: id(401), kind: "stage_change", payload: { from: "proposal_sent", to: "won" }, actor: null, at: iso(-1), clientId: id(8), clientName: "Example client 8" },
+  {
+    id: id(401),
+    kind: "stage_change",
+    payload: { from: "proposal_sent", to: "won" },
+    actor: null,
+    at: iso(-1),
+    clientId: id(8),
+    clientName: "Example client 8",
+  },
   { id: id(402), kind: "touch", payload: { channel: "in_person" }, actor: null, at: iso(-2), clientId: id(4), clientName: "Example client 4" },
-  { id: id(403), kind: "next_action_done", payload: { action: "Send the demo link" }, actor: null, at: iso(-4), clientId: id(2), clientName: "Example client 2" },
+  {
+    id: id(403),
+    kind: "next_action_done",
+    payload: { action: "Send the demo link" },
+    actor: null,
+    at: iso(-4),
+    clientId: id(2),
+    clientName: "Example client 2",
+  },
   { id: id(404), kind: "client_created", payload: { stage: "lead" }, actor: null, at: iso(-6), clientId: id(1), clientName: "Example client 1" },
 ];
+
+// The engine demo's clients: the same example clients the panels above list, so rows and nodes line up.
+const EXAMPLE_STAGES = [
+  "lead",
+  "lead",
+  "demo_built",
+  "contacted",
+  "contacted",
+  "sitdown_booked",
+  "proposal_sent",
+  "won",
+  "building",
+  "live",
+  "live",
+  "proposal_sent",
+  "parked",
+] as const;
+const TOUCHED: Record<number, number> = { 0: -6, 1: -4, 3: -2, 7: -1 };
+export const EXAMPLE_SCENE: SceneData = {
+  clients: EXAMPLE_STAGES.map((stage, i) => ({
+    id: id(i + 1),
+    slug: `example-${i + 1}`,
+    name: `Example client ${i + 1}`,
+    stage,
+    nextAction: "Example next action",
+    nextDue: null,
+    due: i === 5 ? "overdue" : i === 6 ? "today" : null,
+    monthlyCents: i % 2 ? 14900 : 9900,
+    buildCents: i % 2 ? 149000 : 79000,
+    valueSource: "package",
+    packageName: i % 2 ? "Core" : "Launch",
+    checklistPct: stage === "building" ? 0.62 : stage === "won" ? 0.08 : null,
+    uptimePct: i === 9 ? 99.98 : i === 10 ? 99.4 : null,
+    alert: i === 10 ? "warn" : null,
+    touchedAt: i in TOUCHED ? iso(TOUCHED[i]) : null,
+  })),
+  mrrCents: 29800,
+  mrrTargetCents: 134000,
+  ring: ["current", "future", "future"],
+  gates: [24 / 90, 60 / 90, 1],
+  today: 22 / 90,
+  activityToday: 4,
+  latestActivityAt: null,
+  alertHigh: false,
+  dormant: false,
+  outreach: { doors: 61, conversations: 16, sitdowns: 3 },
+};
+
+/** Everything the focus sheet needs, assembled from the examples above. */
+export const EXAMPLE_CC: CommandCenterData = {
+  now: NOW,
+  scene: EXAMPLE_SCENE,
+  plan: EXAMPLE_PLAN,
+  activeClients: 4,
+  gateChecks: EXAMPLE_GATES,
+  hasClients: true,
+  revenue: EXAMPLE_REVENUE,
+  today: EXAMPLE_TODAY,
+  pipeline: EXAMPLE_PIPELINE,
+  outreach: EXAMPLE_OUTREACH,
+  outreachDefaults: {},
+  members: [
+    { id: id(901), name: "Partner One" },
+    { id: id(902), name: "Partner Two" },
+  ],
+  builds: EXAMPLE_BUILDS,
+  health: EXAMPLE_HEALTH,
+  activity: EXAMPLE_ACTIVITY,
+  names: { [id(901)]: "Partner One", [id(902)]: "Partner Two" },
+  clientNames: Object.fromEntries(EXAMPLE_SCENE.clients.map((c) => [c.id, c.name])),
+};

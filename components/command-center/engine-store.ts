@@ -71,4 +71,8 @@ export const frame = {
   perf: "high" as "high" | "low",
   /** The left edge of the docked focus sheet in CSS px, or null: the core is reframed into the space left of it. */
   sheetLeft: null as number | null,
+  /** Focus mode: wheel and drag orbit the camera up to ±20° (radians). */
+  orbit: { yaw: 0, pitch: 0 },
+  /** Reduced motion: camera moves snap (the DOM crossfades instead of flying). */
+  reduced: false,
 };

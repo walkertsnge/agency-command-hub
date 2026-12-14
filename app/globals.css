@@ -597,3 +597,25 @@ html[data-boot-hold] {
     transform: none !important;
   }
 }
+
+/* The Focus button shows on hover or keyboard focus (always on touch screens). */
+@media (hover: hover) and (pointer: fine) {
+  .engine-panel .focus-button {
+    opacity: 0;
+    transition: opacity var(--dur-hover) var(--ease-out);
+  }
+  .engine-panel:hover .focus-button,
+  .engine-panel:focus-within .focus-button {
+    opacity: 1;
+  }
+}
+
+/* Focus mode (A10): the other panels and the hero text step back 16px and fade over 320 ms. */
+#engine-root[data-focus] [data-panel],
+#engine-root[data-focus] .engine-fade,
+#engine-root[data-focus] .engine-readout {
+  opacity: 0 !important;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+}

@@ -79,3 +79,31 @@ test.describe("styleguide", () => {
     await expect(page.getByRole("status").filter({ hasText: "Payment recorded" })).toBeVisible();
   });
 });
+
+test.describe("engine focus mode", () => {
+  test("Focus docks the panel as a sheet; Esc and Back leave and return focus", async ({ page }) => {
+    await page.goto("/styleguide");
+    await hydrated(page);
+    const revenue = page.locator("#engine-root [data-panel=revenue]");
+    const focusRevenue = revenue.getByRole("button", { name: "Focus Revenue" });
+    await focusRevenue.click();
+    const sheet = page.getByRole("dialog", { name: "Focused: Revenue" });
+    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(/\?focus=revenue$/);
+    await expect(sheet.getByRole("button", { name: "Close Revenue focus" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page).not.toHaveURL(/focus=/);
+    await expect(focusRevenue).toBeFocused();
+
+    await page.locator("#engine-root [data-panel=builds]").getByRole("button", { name: "Focus Builds" }).click();
+    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeHidden();
+  });
+
+  test("?focus= opens that panel's sheet on load", async ({ page }) => {
+    await page.goto("/styleguide?focus=health");
+    await expect(page.getByRole("dialog", { name: "Focused: Client health" })).toBeVisible();
+  });
+});

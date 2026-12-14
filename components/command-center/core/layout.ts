@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { STAGE_IDS } from "@/lib/pipeline";
 import { SHELL_RADIUS, shellOf, type SceneClient } from "../scene-data";
 
 /** The engine group sits at this height above the floor; everything below is in engine-local units. */
@@ -29,7 +30,9 @@ export function layoutClients(clients: SceneClient[]): Slot[] {
   }
   const slots: Slot[] = [];
   const offset = { inner: 0.3, middle: 1.1, outer: 2.2, far: 0.7 } as const;
-  for (const [shell, list] of byShell) {
+  for (const [shell, unsorted] of byShell) {
+    // Stage by stage around the shell, so a stage's nodes sit together (the Pipeline focus draws an arc per stage).
+    const list = [...unsorted].sort((a, b) => STAGE_IDS.indexOf(a.stage) - STAGE_IDS.indexOf(b.stage));
     const key = shell as keyof typeof SHELL_RADIUS;
     const r = SHELL_RADIUS[key];
     list.forEach((client, k) => {

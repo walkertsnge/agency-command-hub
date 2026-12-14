@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { EngineDemo } from "@/components/command-center/engine-demo";
-import type { SceneData } from "@/components/command-center/scene-data";
+import { focusDetails } from "@/components/command-center/bento/details";
+import { FocusLayer } from "@/components/command-center/focus";
 import {
   EXAMPLE_ACTIVITY,
+  EXAMPLE_CC,
   EXAMPLE_BUILDS,
   EXAMPLE_GATES,
   EXAMPLE_HEALTH,
@@ -13,9 +15,19 @@ import {
   EXAMPLE_PLAN,
   EXAMPLE_REVENUE,
   EXAMPLE_REVENUE_EMPTY,
+  EXAMPLE_SCENE,
   EXAMPLE_TODAY,
 } from "./engine-examples";
-import { ActivityTicker, BuildsPanel, HealthPanel, MissionStrip, OutreachPanel, PipelinePanel, RevenuePanel, TodayPanel } from "@/components/command-center/bento/panels";
+import {
+  ActivityTicker,
+  BuildsPanel,
+  HealthPanel,
+  MissionStrip,
+  OutreachPanel,
+  PipelinePanel,
+  RevenuePanel,
+  TodayPanel,
+} from "@/components/command-center/bento/panels";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -42,41 +54,9 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
-  ["panels", "Panels"],
-  ["scene", "The core"],
+  ["scene", "The core and panels"],
+  ["panels", "Empty panels"],
 ] as const;
-
-// Example data for the engine demo: generic labels and package prices, not clients or business figures.
-const EXAMPLE_STAGES = ["lead", "lead", "demo_built", "contacted", "contacted", "sitdown_booked", "proposal_sent", "proposal_sent", "won", "building", "live", "live", "parked"] as const;
-const EXAMPLE_SCENE: SceneData = {
-  clients: EXAMPLE_STAGES.map((stage, i) => ({
-    id: `example-${i + 1}`,
-    slug: `example-${i + 1}`,
-    name: `Example client ${i + 1}`,
-    stage,
-    nextAction: "Example next action",
-    nextDue: null,
-    due: i === 5 ? "today" : i === 8 ? "overdue" : null,
-    monthlyCents: i % 2 ? 14900 : 9900,
-    buildCents: i % 2 ? 149000 : 79000,
-    valueSource: "package",
-    packageName: i % 2 ? "Core" : "Launch",
-    checklistPct: stage === "building" ? 0.6 : stage === "won" ? 0.1 : null,
-    uptimePct: stage === "live" ? 99.9 : null,
-    alert: i === 11 ? "warn" : null,
-    touchedAt: null,
-  })),
-  mrrCents: 29800,
-  mrrTargetCents: 134000,
-  ring: ["done", "current", "future"],
-  gates: [14 / 90, 45 / 90, 1],
-  today: 23 / 90,
-  activityToday: 4,
-  latestActivityAt: null,
-  alertHigh: false,
-  dormant: false,
-  outreach: { doors: 40, conversations: 9, sitdowns: 3 },
-};
 
 // Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
@@ -174,13 +154,25 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
         </nav>
 
         <main id="content" className="min-w-0 flex-1">
-          <PageHeader eyebrow="Design system" title="The Engine" description="Every token and component in every state. Warm black, frosted glass, one amber accent, gold for money." />
+          <PageHeader
+            eyebrow="Design system"
+            title="The Engine"
+            description="Every token and component in every state. Warm black, frosted glass, one amber accent, gold for money."
+          />
 
-          <Section id="tokens" title="Tokens" note="Status colours appear only on status. --ink-faint fails text contrast, so it is reserved for decoration and disabled controls.">
+          <Section
+            id="tokens"
+            title="Tokens"
+            note="Status colours appear only on status. --ink-faint fails text contrast, so it is reserved for decoration and disabled controls."
+          >
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {TOKENS.map(([name, hex, use]) => (
                 <li key={name} className="glass p-3">
-                  <span aria-hidden className="mb-3 block h-12 rounded-lg border border-line-hi" style={{ background: `linear-gradient(${hex}, ${hex}), var(--bg)` }} />
+                  <span
+                    aria-hidden
+                    className="mb-3 block h-12 rounded-lg border border-line-hi"
+                    style={{ background: `linear-gradient(${hex}, ${hex}), var(--bg)` }}
+                  />
                   <p className="tabular text-[13px] text-ink">{name}</p>
                   <p className="tabular text-[12px] text-ink-dim">{hex}</p>
                   <p className="text-[12px] text-ink-dim">{use}</p>
@@ -222,7 +214,11 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             </dl>
           </Section>
 
-          <Section id="type" title="Typography" note="Geist for headings and UI, Geist Mono for every number, ID, date and timestamp, Inter for body text. Euro figures are gold.">
+          <Section
+            id="type"
+            title="Typography"
+            note="Geist for headings and UI, Geist Mono for every number, ID, date and timestamp, Inter for body text. Euro figures are gold."
+          >
             <div className="flex flex-col gap-5">
               <div>
                 <p className="tabular text-readout leading-none font-medium tracking-[-0.02em] text-gold">€1,340</p>
@@ -252,7 +248,11 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             </div>
           </Section>
 
-          <Section id="buttons" title="Buttons" note="10px radius. Amber marks the primary action. The large size is thumb-sized for use on a phone; every control is at least 44px on touch screens.">
+          <Section
+            id="buttons"
+            title="Buttons"
+            note="10px radius. Amber marks the primary action. The large size is thumb-sized for use on a phone; every control is at least 44px on touch screens."
+          >
             <div className="flex flex-col gap-8">
               {(["primary", "secondary", "ghost", "danger"] as const).map((v) => (
                 <div key={v} className="flex flex-wrap items-end gap-6">
@@ -263,7 +263,13 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                     <Button
                       variant={v}
                       className={
-                        v === "primary" ? "bg-amber/25" : v === "secondary" ? "border-amber/50 bg-glass-2" : v === "ghost" ? "bg-amber-soft text-ink" : "bg-danger/20"
+                        v === "primary"
+                          ? "bg-amber/25"
+                          : v === "secondary"
+                            ? "border-amber/50 bg-glass-2"
+                            : v === "ghost"
+                              ? "bg-amber-soft text-ink"
+                              : "bg-danger/20"
                       }
                     >
                       Approve
@@ -310,9 +316,30 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
               <Input label="Invalid" defaultValue="not-an-email" error="Enter a valid email address." />
               <Input label="Disabled" defaultValue="Locked after sign-off" disabled />
               <Textarea label="Textarea" hint="What they refuse to do, in their words." />
-              <Select label="Select" defaultValue="core" options={[{ value: "launch", label: "Launch · €790 + €99/mo" }, { value: "core", label: "Core · €1,490 + €149/mo" }]} />
-              <Select label="Select, placeholder" defaultValue="" placeholder="Choose a track" options={[{ value: "A", label: "Track A · walk-ins" }, { value: "B", label: "Track B · sniper" }]} />
-              <Select label="Select, invalid" defaultValue="" placeholder="Choose a package" error="Pick a package before moving to Won." options={[{ value: "core", label: "Core" }]} />
+              <Select
+                label="Select"
+                defaultValue="core"
+                options={[
+                  { value: "launch", label: "Launch · €790 + €99/mo" },
+                  { value: "core", label: "Core · €1,490 + €149/mo" },
+                ]}
+              />
+              <Select
+                label="Select, placeholder"
+                defaultValue=""
+                placeholder="Choose a track"
+                options={[
+                  { value: "A", label: "Track A · walk-ins" },
+                  { value: "B", label: "Track B · sniper" },
+                ]}
+              />
+              <Select
+                label="Select, invalid"
+                defaultValue=""
+                placeholder="Choose a package"
+                error="Pick a package before moving to Won."
+                options={[{ value: "core", label: "Core" }]}
+              />
               <Select label="Select, disabled" defaultValue="core" disabled options={[{ value: "core", label: "Core" }]} />
             </div>
           </Section>
@@ -410,7 +437,11 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             </div>
           </Section>
 
-          <Section id="overlays" title="Drawer, toast, palette" note="Drawers and the palette use the native modal dialog: focus is trapped and returned. Toasts pause on hover or focus.">
+          <Section
+            id="overlays"
+            title="Drawer, toast, palette"
+            note="Drawers and the palette use the native modal dialog: focus is trapped and returned. Toasts pause on hover or focus."
+          >
             <div className="flex flex-col gap-6">
               <DrawerDemo />
               <ToastDemo />
@@ -431,27 +462,40 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
           >
             <ReplayBoot />
             <p className="mt-6 max-w-[70ch] text-[14px] text-ink-dim">
-              Panels rise 32px, fade in and scale from 0.98 as they scroll into view, 60 ms apart in reading order (scroll-driven, with an on-load fallback). On a
-              mouse, a hovered panel lifts 2px, its shadow deepens and a sheen follows the cursor. See them in Panels below.
+              Panels rise 32px, fade in and scale from 0.98 as they scroll into view, 60 ms apart in reading order (scroll-driven, with an on-load fallback). On
+              a mouse, a hovered panel lifts 2px, its shadow deepens and a sheen follows the cursor. See them in Panels below.
             </p>
           </Section>
 
           <Section
-            id="panels"
-            title="Panels"
-            note="The Command Center's bento with example data (generic names, package prices; not business data). Each panel is a lens on part of the engine: hover one and the core below lights that part. Every figure names its source on hover. Second grid: the same panels with no rows."
+            id="scene"
+            title="The core and its panels"
+            note="The Command Center's engine and bento with example data (generic names, package prices; not business data). Move the cursor over the engine: the orb's iris follows. Hover a panel, or a row in Today, Builds or Client health, and its part of the engine lights while the rest falls back. Focus ↗ docks the panel as a sheet and flies the camera to its dataset; Esc, Back, the close button or a click on the scene leave."
           >
-            <div className="bento">
-              <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
-              <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
-              <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
-              <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
-              <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
-              <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
-              <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
-              <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+            <div id="engine-root">
+              <FocusLayer details={focusDetails(EXAMPLE_CC)}>
+                <EngineDemo scene={EXAMPLE_SCENE} />
+                <div className="mt-6">
+                  <div className="bento">
+                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
+                    <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
+                    <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
+                    <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
+                    <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
+                    <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
+                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
+                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+                  </div>
+                </div>
+              </FocusLayer>
             </div>
-            <h3 className="mt-10 mb-4 text-[15px] font-medium">With no rows</h3>
+          </Section>
+
+          <Section
+            id="panels"
+            title="Panels with no rows"
+            note="What each panel says before there is anything to show. No panel ever fills the gap with a sample."
+          >
             <div className="bento">
               <MissionStrip plan={{ set: false }} gates={[]} />
               <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
@@ -461,14 +505,6 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
               <BuildsPanel builds={[]} />
               <HealthPanel health={[]} now={EXAMPLE_NOW} anchor={false} />
             </div>
-          </Section>
-
-          <Section
-            id="scene"
-            title="The core"
-            note="The Command Center's engine with example data (not business data). Move the cursor over it: the orb's iris follows. Nodes are clients by stage on their shells; streams carry value into the core. The buttons emulate hovering a panel: its part of the engine lights up and the rest falls back."
-          >
-            <EngineDemo scene={EXAMPLE_SCENE} />
           </Section>
         </main>
       </div>

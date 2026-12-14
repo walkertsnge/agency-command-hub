@@ -2,14 +2,18 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
-import type { BloomEffect } from "postprocessing";
+import { Bloom, DepthOfField, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
+import type { BloomEffect, DepthOfFieldEffect } from "postprocessing";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { Engine } from "./core/engine";
 import { Floor } from "./core/floor";
+import { clientKeys } from "./core/emphasis";
 import { CORE_Y } from "./core/layout";
+import { nodeState } from "./core/nodes";
+import { ORB_CENTER } from "./core/use-core-state";
 import { Sky } from "./core/sky";
+import { engine, useEngine, type DatasetKey } from "./engine-store";
 import { frame } from "./engine-store";
 import { SCENE } from "./palette";
 import type { SceneData } from "./scene-data";
@@ -66,6 +70,48 @@ const v = {
   off: new THREE.Vector3(),
 };
 
+const DEG = Math.PI / 180;
+/** Where the camera goes for each dataset in focus (A10): elevation, distance (engine units), and what it looks at. */
+const FOCUS_VIEW: Partial<Record<DatasetKey, { elev: number; dist: number; fit?: boolean }>> = {
+  plan: { elev: 25, dist: 7 },
+  revenue: { elev: 12, dist: 4.5 },
+  today: { elev: 30, dist: 6, fit: true },
+  pipeline: { elev: 60, dist: 12 },
+  outreach: { elev: 30, dist: 14 },
+  builds: { elev: 35, dist: 9.2 },
+  health: { elev: 30, dist: 6 },
+};
+
+const f = { centroid: new THREE.Vector3(), p: new THREE.Vector3(), dir: new THREE.Vector3(), pos: new THREE.Vector3(), target: new THREE.Vector3() };
+
+/** The world point a dataset is about: its nodes' centroid (Today) or the orb; also the DoF focus point. */
+export const focusPoint = new THREE.Vector3();
+
+/** Writes the focus camera pose for `key` into pos/target; false when the dataset does not move the camera. */
+function focusPose(key: DatasetKey, scale: number, fovDeg: number, pos: THREE.Vector3, target: THREE.Vector3) {
+  const view = FOCUS_VIEW[key];
+  if (!view) return false;
+  target.copy(ORB_CENTER);
+  let dist = view.dist;
+  if (view.fit) {
+    // Fit the bounding sphere of the dataset's nodes (due and overdue for Today).
+    const idx = nodeState.slots.map((s, i) => (clientKeys(s.client).includes(key) ? i : -1)).filter((i) => i >= 0);
+    if (idx.length) {
+      f.centroid.set(0, 0, 0);
+      for (const i of idx) f.centroid.add(f.p.fromArray(nodeState.pos, i * 3));
+      f.centroid.divideScalar(idx.length);
+      let r = 0.6;
+      for (const i of idx) r = Math.max(r, f.p.fromArray(nodeState.pos, i * 3).distanceTo(f.centroid));
+      target.copy(f.centroid).multiplyScalar(scale).add(ORB_CENTER);
+      dist = Math.max(3.5, (r * 1.35) / Math.tan((fovDeg / 2) * DEG));
+    }
+  }
+  const elev = view.elev * DEG + frame.orbit.pitch;
+  f.dir.set(Math.sin(frame.orbit.yaw) * Math.cos(elev), Math.sin(elev), Math.cos(frame.orbit.yaw) * Math.cos(elev));
+  pos.copy(target).addScaledVector(f.dir, dist * scale);
+  return true;
+}
+
 /**
  * Camera and framing. The camera eases toward the cursor while it is over the hero (max 6° yaw, 3° pitch) or
  * auto-orbits slowly on touch screens. Scrolling dollies it back 8% and lifts the whole view by 18vh; a view
@@ -75,7 +121,9 @@ function Rig({ running, coarse, contained }: { running: boolean; coarse: boolean
   const yaw = useRef(0);
   const pitch = useRef(0);
   const shiftX = useRef(0);
-  useFrame((state) => {
+  const lift = useRef(1);
+  const cur = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  useFrame((state, delta) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const t = state.clock.elapsedTime;
     const inside = running && frame.pointerInHero;
@@ -86,11 +134,24 @@ function Rig({ running, coarse, contained }: { running: boolean; coarse: boolean
     const e = easeInOut(frame.p);
     v.off.copy(v.base).sub(v.target).applyAxisAngle(v.up, -yaw.current).multiplyScalar(1 + 0.08 * e);
     v.off.y += pitch.current * 16;
-    cam.position.copy(v.target).add(v.off);
-    cam.lookAt(v.target);
-
     const { width: w, height: h } = state.size;
     const fov = w < 768 ? 58 : 40;
+
+    // Focus mode flies to the dataset's pose; leaving flies back. One damped lerp both ways (~1.1 s to settle);
+    // reduced motion snaps and lets the DOM crossfade.
+    const focused = engine.get().focused;
+    const scale = 1 - 0.38 * e;
+    const wantPos = f.pos.copy(v.target).add(v.off);
+    const wantTarget = f.target.copy(v.target);
+    const inFocus = !!focused && focusPose(focused, scale, fov, wantPos, wantTarget);
+    focusPoint.copy(inFocus ? wantTarget : ORB_CENTER);
+    if (!cur.current) cur.current = { pos: wantPos.clone(), target: wantTarget.clone() };
+    const k = frame.reduced ? 1 : 1 - Math.exp(-3.6 * Math.min(delta, 0.1));
+    cur.current.pos.lerp(wantPos, k);
+    cur.current.target.lerp(wantTarget, k);
+    cam.position.copy(cur.current.pos);
+    cam.lookAt(cur.current.target);
+    lift.current += ((focused ? 0 : 1) - lift.current) * k;
     // Centre the core on the content column (the rail takes the left), or left of the focus sheet.
     const content = document.getElementById("content")?.getBoundingClientRect();
     const right = frame.sheetLeft ?? (content ? content.right : w);
@@ -98,7 +159,7 @@ function Rig({ running, coarse, contained }: { running: boolean; coarse: boolean
     const wantX = contained ? 0 : w / 2 - (left + right) / 2;
     shiftX.current += (wantX - shiftX.current) * 0.08;
     cam.fov = fov;
-    cam.setViewOffset(w, h, shiftX.current, 0.18 * h * e, w, h);
+    cam.setViewOffset(w, h, shiftX.current, 0.18 * h * e * lift.current, w, h);
   });
   return null;
 }
@@ -111,15 +172,25 @@ function setPerf(tier: "high" | "low") {
 
 function Effects() {
   const bloom = useRef<BloomEffect>(null);
+  const dof = useRef<DepthOfFieldEffect>(null);
+  const bokeh = useRef(0);
   const [low, setLow] = useState(false);
-  useFrame(() => {
+  const focused = useEngine((s) => s.focused);
+  useFrame((_, delta) => {
     if (low !== (frame.perf === "low")) setLow(frame.perf === "low");
     const e = easeInOut(frame.p);
     if (bloom.current) bloom.current.intensity = 0.9 * (1 - 0.45 * e);
+    // Depth of field only in focus, on the high tier: the bokeh opens from 0 to 4 on the dataset.
+    bokeh.current += ((focused ? 4 : 0) - bokeh.current) * (1 - Math.exp(-3 * Math.min(delta, 0.1)));
+    if (dof.current) {
+      dof.current.bokehScale = bokeh.current;
+      dof.current.target = focusPoint;
+    }
   });
   return (
     <EffectComposer multisampling={0}>
       <Bloom ref={bloom} mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} resolutionScale={low ? 0.5 : 1} />
+      {focused && !low ? <DepthOfField ref={dof} worldFocusRange={3} bokehScale={0} /> : <></>}
       <Noise opacity={0.035} />
       <Vignette offset={0.25} darkness={0.75} />
     </EffectComposer>

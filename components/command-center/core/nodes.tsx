@@ -30,7 +30,7 @@ export function valueLabel(c: SceneClient) {
 
 
 /** Writes one instanced mesh's matrices and colours for this frame (module level: it mutates the meshes). */
-function drawNodes(mesh: THREE.InstancedMesh | null, list: Slot[], size: number, face: boolean, cameraQ: THREE.Quaternion, hoveredClient: string | null, fades: Float32Array) {
+function drawNodes(mesh: THREE.InstancedMesh | null, list: Slot[], size: number, face: boolean, cameraQ: THREE.Quaternion, hoveredClient: string | null, fades: Float32Array, boosts: Float32Array) {
   if (!mesh) return;
   list.forEach((s, k) => {
     const i = s.index;
@@ -43,7 +43,7 @@ function drawNodes(mesh: THREE.InstancedMesh | null, list: Slot[], size: number,
     else tmp.q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, core.t * 0.6 + i);
     mesh.setMatrixAt(k, tmp.m.compose(tmp.v, tmp.q, tmp.s.setScalar(scale)));
     // Opacity is drawn as brightness on the dark field (instances share one material).
-    const level = look.opacity * (fades[i] ?? 1) * (hovered ? 1.6 : 1) * (1 + flash * 1.5);
+    const level = look.opacity * (fades[i] ?? 1) * (boosts[i] ?? 1) * (hovered ? 1.6 : 1) * (1 + flash * 1.5);
     mesh.setColorAt(k, tmp.c.set(look.color).multiplyScalar(level));
   });
   mesh.instanceMatrix.needsUpdate = true;
@@ -71,12 +71,14 @@ export function Nodes({ clients }: { clients: SceneClient[] }) {
   const rings = useRef<THREE.InstancedMesh>(null);
   const hit = useRef<THREE.InstancedMesh>(null);
   const fades = useRef<Float32Array>(new Float32Array(0));
+  const boosts = useRef<Float32Array>(new Float32Array(0));
 
   useEffect(() => {
     nodeState.slots = slots;
     nodeState.pos = new Float32Array(slots.length * 3);
     nodeState.byId = new Map(slots.map((s, i) => [s.client.id, i]));
     fades.current = new Float32Array(slots.length).fill(1);
+    boosts.current = new Float32Array(slots.length).fill(1);
     return () => {
       document.body.style.cursor = "";
     };
@@ -89,11 +91,13 @@ export function Nodes({ clients }: { clients: SceneClient[] }) {
     slots.forEach((s, i) => {
       slotPosition(s, core.t, tmp.v);
       nodeState.pos.set([tmp.v.x, tmp.v.y, tmp.v.z], i * 3);
-      fades.current[i] = approach(fades.current[i], emphasisTarget(keys[i]).opacity, dt);
+      const e = emphasisTarget(keys[i]);
+      fades.current[i] = approach(fades.current[i], e.opacity, dt);
+      boosts.current[i] = approach(boosts.current[i], e.boost, dt);
     });
-    drawNodes(octa.current, groups.octa, 1, false, camera.quaternion, hoveredClient, fades.current);
-    drawNodes(dots.current, groups.dots, 1, false, camera.quaternion, hoveredClient, fades.current);
-    drawNodes(rings.current, groups.rings, 1, true, camera.quaternion, hoveredClient, fades.current);
+    drawNodes(octa.current, groups.octa, 1, false, camera.quaternion, hoveredClient, fades.current, boosts.current);
+    drawNodes(dots.current, groups.dots, 1, false, camera.quaternion, hoveredClient, fades.current, boosts.current);
+    drawNodes(rings.current, groups.rings, 1, true, camera.quaternion, hoveredClient, fades.current, boosts.current);
     if (hit.current) {
       slots.forEach((s, i) => {
         tmp.v.fromArray(nodeState.pos, i * 3);

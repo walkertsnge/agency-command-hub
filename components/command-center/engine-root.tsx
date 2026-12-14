@@ -4,7 +4,8 @@ import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { frame } from "./engine-store";
+import { frame, type DatasetKey } from "./engine-store";
+import { FocusLayer } from "./focus";
 import type { SceneData } from "./scene-data";
 import { useActivityPulse, type LiveActivity } from "./use-activity";
 
@@ -32,7 +33,20 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  * <body> so no transformed ancestor can move it); the page scrolls over it. A single scroll listener writes the
  * progress `p` to a plain object for the scene and to `--p` on this element for the DOM, never to React state.
  */
-export function EngineRoot({ scene, activity, clientNames, children }: { scene: SceneData; activity: LiveActivity[]; clientNames: Record<string, string>; children: ReactNode }) {
+export function EngineRoot({
+  scene,
+  activity,
+  clientNames,
+  details,
+  children,
+}: {
+  scene: SceneData;
+  activity: LiveActivity[];
+  clientNames: Record<string, string>;
+  /** The focus sheet's content per dataset (server-rendered). */
+  details: Partial<Record<DatasetKey, ReactNode>>;
+  children: ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useActivityPulse(activity, clientNames);
   const reduced = useReducedMotion() ?? false;
@@ -105,7 +119,7 @@ export function EngineRoot({ scene, activity, clientNames, children }: { scene: 
             document.body,
           )
         : null}
-      {children}
+      <FocusLayer details={details}>{children}</FocusLayer>
     </div>
   );
 }

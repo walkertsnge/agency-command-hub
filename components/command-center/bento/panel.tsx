@@ -1,87 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { engine, type DatasetKey } from "../engine-store";
+import { useFocusApi } from "../focus";
+import { PanelIcon } from "./panel-icon";
 
-/** Fallback line icons, 18px, currentColor; replaced by Part B's /theme/icons/<key>.svg when the set is present. */
-const GLYPH: Record<DatasetKey, ReactNode> = {
-  plan: (
-    <>
-      <circle cx="9" cy="9" r="6.5" />
-      <path d="M9 2.5v3M9 9l3-2" />
-    </>
-  ),
-  revenue: <path d="M3 14.5h12M5 12V8.5M9 12V5.5M13 12V3.5" />,
-  today: (
-    <>
-      <rect x="3" y="3.5" width="12" height="11" rx="2" />
-      <path d="m6.5 9.2 1.8 1.8 3.4-3.6" />
-    </>
-  ),
-  pipeline: <path d="M3 4h12l-4.5 5.2V14l-3-1.5V9.2z" />,
-  outreach: (
-    <>
-      <path d="M5 15V3.5h8V15M3 15h12" />
-      <path d="M10.5 9.5h.01" />
-    </>
-  ),
-  builds: <path d="M9 2.8 15 6 9 9.2 3 6zM3 9l6 3.2L15 9M3 12l6 3.2 6-3.2" />,
-  health: <path d="M2.5 9.5h3l1.5-4 3 8 1.5-4h4" />,
-  activity: <path d="M3 5h12M3 9h8M3 13h10" />,
-};
-
-let iconSet: Promise<boolean> | null = null;
-/** Probes the Part B icon set once per page (one file stands for the set). */
-function hasIconSet() {
-  iconSet ??= new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = "/theme/icons/plan.svg";
-  });
-  return iconSet;
-}
-
-export function PanelIcon({ dataset }: { dataset: DatasetKey }) {
-  const [art, setArt] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void hasIconSet().then((ok) => live && setArt(ok));
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (art) {
-    const url = `url(/theme/icons/${dataset}.svg)`;
-    return (
-      <span
-        aria-hidden
-        className="panel-icon inline-block size-[18px] shrink-0 bg-current text-ink-dim"
-        style={{
-          maskImage: url,
-          WebkitMaskImage: url,
-          maskSize: "contain",
-          maskRepeat: "no-repeat",
-        }}
-      />
-    );
-  }
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 18 18"
-      className="panel-icon size-[18px] shrink-0 text-ink-dim"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {GLYPH[dataset]}
-    </svg>
-  );
-}
+export { PanelIcon } from "./panel-icon";
 
 /**
  * A bento panel (A9/A10): a frosted-glass article that is a lens on one part of the engine. Hovering it lights
@@ -111,6 +37,7 @@ export function EnginePanel({
   const ref = useRef<HTMLElement>(null);
   const raf = useRef(0);
   const hid = useId();
+  const focus = useFocusApi();
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -158,8 +85,24 @@ export function EnginePanel({
           {title}
         </h2>
         {meta && !strip ? <span className="tabular ml-auto truncate text-right text-[12px] text-ink-dim">{meta}</span> : null}
+        {focus ? (
+          <button
+            type="button"
+            data-focus-button
+            onClick={(e) => focus.open(dataset, e.currentTarget)}
+            className={cn(
+              "focus-button tabular shrink-0 rounded-xs px-1.5 text-[12px] text-ink-dim hover:text-amber pointer-coarse:min-h-11",
+              (!meta || strip) && "ml-auto",
+            )}
+          >
+            Focus<span className="sr-only"> {title}</span> <span aria-hidden>↗</span>
+          </button>
+        ) : null}
       </header>
       {children}
+      {/* The focus sheet grows out of this box (shared layout). A ghost carries the layout id, so Motion never
+          writes an inline transform on the panel itself and the CSS hover lift keeps working. */}
+      {focus ? <motion.span aria-hidden layoutId={`panel-${dataset}`} className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0" /> : null}
     </article>
   );
 }

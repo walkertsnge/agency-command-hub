@@ -44,7 +44,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
           frame.pointerInHero = e.pointerType === "mouse";
         }}
         onPointerLeave={() => void (frame.pointerInHero = false)}
-        className="relative h-[480px] overflow-hidden rounded-xl border border-glass-edge bg-bg"
+        className="relative isolate h-[480px] overflow-hidden rounded-xl border border-glass-edge bg-bg"
       >
         <div aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
           {seen ? (

@@ -143,6 +143,9 @@ export default async function SitesPage() {
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {Object.entries(JOB_LABEL).map(([job, label]) => {
             const run = runs.find((r) => r.job === job);
+            const detail = (run?.detail ?? {}) as { note?: unknown; sites?: unknown; failed?: unknown };
+            const note = typeof detail.note === "string" ? detail.note : null;
+            const counts = typeof detail.sites === "number" ? `${detail.sites} checked${typeof detail.failed === "number" && detail.failed ? `, ${detail.failed} failed` : ""}` : null;
             return (
               <li key={job} className="rounded-xs border border-line px-3 py-2">
                 <p className="text-[13px] text-ink">{label}</p>
@@ -151,11 +154,13 @@ export default async function SitesPage() {
                     <>
                       <span className={run.ok === false ? "text-danger" : run.ok ? "text-ok" : "text-ink-dim"}>{run.ok === false ? "Failed" : run.ok ? "OK" : "Running"}</span>
                       {` · ${ago(run.started_at)}`}
+                      {counts ? ` · ${counts}` : null}
                     </>
                   ) : (
                     "Not run yet"
                   )}
                 </p>
+                {note ? <p className="mt-1 text-[12px] text-warn">{`Skipped: ${note}`}</p> : null}
               </li>
             );
           })}

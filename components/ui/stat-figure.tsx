@@ -28,13 +28,13 @@ export function StatFigure({ label, value, format = "int", previous, source, siz
     <figure
       tabIndex={0}
       aria-describedby={sourceId}
-      className={cn("panel panel-interactive group flex flex-col gap-3 p-5 outline-offset-[-1px]", className)}
+      className={cn("panel panel-interactive group flex flex-col gap-3 p-5 hover:z-20 focus:z-20", className)}
     >
       <figcaption className="label">{label}</figcaption>
       {value == null ? (
         <p className="tabular text-[15px] text-ink-dim">No data yet</p>
       ) : (
-        <p className={cn("tabular leading-none tracking-tight text-ink", size === "hero" ? "text-hero font-semibold" : "text-[32px] font-semibold")}>
+        <p className={cn("tabular leading-none tracking-tight", format === "eur" ? "text-gold" : "text-ink", size === "hero" ? "text-hero font-medium" : "text-[32px] font-medium")}>
           <CountUp value={value} format={format} />
         </p>
       )}
@@ -45,7 +45,7 @@ export function StatFigure({ label, value, format = "int", previous, source, siz
       <p
         id={sourceId}
         role="tooltip"
-        className="tabular pointer-events-none absolute top-full left-0 z-10 mt-px w-max max-w-full border border-line-hi bg-surface-2 px-2 py-1 text-[11px] text-ink-dim opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100"
+        className="tabular pointer-events-none absolute top-full left-0 z-10 mt-1.5 w-max max-w-full rounded-xs border border-glass-edge-hi bg-glass-solid px-2.5 py-1.5 text-[11px] text-ink-dim opacity-0 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.9)] transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus:opacity-100"
       >
         Source: {source}
       </p>

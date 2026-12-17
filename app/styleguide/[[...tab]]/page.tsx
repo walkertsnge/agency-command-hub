@@ -1,7 +1,33 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Hero } from "@/components/command-center/hero";
-import { RevealPanel } from "@/components/command-center/panels";
+import { EngineDemo } from "@/components/command-center/engine-demo";
+import { focusDetails } from "@/components/command-center/bento/details";
+import { FocusLayer } from "@/components/command-center/focus";
+import {
+  EXAMPLE_ACTIVITY,
+  EXAMPLE_CC,
+  EXAMPLE_BUILDS,
+  EXAMPLE_GATES,
+  EXAMPLE_HEALTH,
+  EXAMPLE_NOW,
+  EXAMPLE_OUTREACH,
+  EXAMPLE_PIPELINE,
+  EXAMPLE_PLAN,
+  EXAMPLE_REVENUE,
+  EXAMPLE_REVENUE_EMPTY,
+  EXAMPLE_SCENE,
+  EXAMPLE_TODAY,
+} from "./engine-examples";
+import {
+  ActivityTicker,
+  BuildsPanel,
+  HealthPanel,
+  MissionStrip,
+  OutreachPanel,
+  PipelinePanel,
+  RevenuePanel,
+  TodayPanel,
+} from "@/components/command-center/bento/panels";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,6 +47,7 @@ const SECTIONS = [
   ["type", "Typography"],
   ["buttons", "Buttons"],
   ["fields", "Inputs and selects"],
+  ["glass", "Glass and HUD"],
   ["status", "Status pills"],
   ["figures", "Stat figures"],
   ["table", "Table"],
@@ -28,31 +55,60 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
-  ["scene", "3D hero"],
+  ["scene", "The core and panels"],
+  ["panels", "Empty panels"],
 ] as const;
 
-// Example points for the 3D hero demo: generic labels, not clients.
-const EXAMPLE_ORBIT = (["lead", "lead", "demo_built", "contacted", "contacted", "sitdown_booked", "proposal_sent", "proposal_sent", "won", "building", "live", "parked"] as const).map((stage, i) => ({
-  slug: `example-${i + 1}`,
-  name: `Example client ${i + 1}`,
-  stage,
-  nextAction: "Example next action",
-  nextDue: null,
-}));
-
+// Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
-  ["--bg", "#07080A", "Deep rock: canvas"],
-  ["--surface", "#0D0F12", "Panels"],
-  ["--surface-2", "#13161A", "Raised, hover"],
-  ["--line", "#1F242B", "Hairlines"],
-  ["--line-hi", "#2E353E", "Hairline on hover"],
-  ["--ink", "#E7EAEE", "Primary text"],
-  ["--ink-dim", "#8A929D", "Secondary text"],
-  ["--ink-faint", "#555D68", "Decoration and disabled only"],
-  ["--signal", "#4CE0F5", "The accent: interactive and focus"],
-  ["--ok", "#3DDC97", "Status: ok"],
-  ["--warn", "#F2B43C", "Status: warning"],
-  ["--danger", "#FF5A4E", "Status: critical"],
+  ["--bg", "#060505", "Warm black: the void around the core"],
+  ["--bg-deep", "#000000", "Vignette edges, focus-mode backdrop"],
+  ["--glass", "rgb(20 17 13 / 0.56)", "Panel fill (always over something)"],
+  ["--glass-2", "rgb(30 25 19 / 0.64)", "Raised: hover, popovers, docked panel"],
+  ["--glass-solid", "#14110D", "Fallback without backdrop-filter, or perf tier low"],
+  ["--glass-edge", "rgb(255 226 178 / 0.10)", "1px panel border"],
+  ["--glass-edge-hi", "rgb(255 226 178 / 0.22)", "Border on hover and focus"],
+  ["--glass-sheen", "rgb(255 236 204 / 0.06)", "Top inner highlight, cursor sheen"],
+  ["--line", "rgb(255 226 178 / 0.08)", "Hairlines inside panels"],
+  ["--line-hi", "rgb(255 226 178 / 0.18)", "Hairline on hover, control borders"],
+  ["--ink", "#F4EEE4", "Primary text (17.6:1)"],
+  ["--ink-dim", "#A49C90", "Secondary text (7.5:1)"],
+  ["--ink-faint", "#5F584E", "Decoration and disabled only"],
+  ["--amber", "#F5A623", "The one accent: interactive, focus, active, progress"],
+  ["--amber-soft", "rgb(245 166 35 / 0.14)", "Selected fills, hover washes"],
+  ["--amber-glow", "rgb(245 166 35 / 0.45)", "Glow on active elements only"],
+  ["--gold", "#E9C47A", "Money only: MRR, collected, euro figures"],
+  ["--ember", "#C2410C", "Underglow in the core and fog floor; never text"],
+  ["--ok", "#4FD69C", "● Healthy, Live, Paid"],
+  ["--warn", "#FF7A3D", "▲ Due soon, Degraded (always hatched)"],
+  ["--danger", "#FF4D5E", "■ Overdue, Down, Unpaid"],
+] as const;
+
+// Scene-only colours: they give the 3D its depth and never appear in DOM UI, so they are listed, not drawn.
+const SCENE_TOKENS = [
+  ["--veil", "#1B1430", "Fog tint, shadow tint inside the scene"],
+  ["--rune", "#6E5BC9", "Orbital glyph lines at 10–25% opacity"],
+] as const;
+
+const SHAPE = [
+  ["--r-panel", "20px", "Panels, drawers, palette"],
+  ["--r-inner", "12px", "Cards inside panels"],
+  ["--r-control", "10px", "Buttons, inputs, menu items"],
+  ["--r-pill", "999px", "Pills, chips, indicators"],
+] as const;
+
+const MOTION = [
+  ["--dur-hover", "160ms", "Colour, border, sheen"],
+  ["--dur-ui", "240ms", "Menus, drawers, chips"],
+  ["--dur-panel", "520ms", "Panel entry"],
+  ["--dur-focus", "1100ms", "Camera flight, sheet dock"],
+  ["--dur-breath", "2.5–6s", "Orb breathing (computed from today’s activity)"],
+  ["--stagger", "60ms", "Per step of --i"],
+  ["--ease-out", "cubic-bezier(.2,.7,.2,1)", "Default"],
+  ["--ease-expo", "cubic-bezier(.16,1,.3,1)", "Arrivals, camera"],
+  ["--ease-in-out", "cubic-bezier(.65,0,.35,1)", "Scroll-linked scaling"],
+  ["--ease-glass", "cubic-bezier(.32,.72,0,1)", "Sheet dock and panel lift"],
+  ["Spring", "380 / 36 / 0.9", "Sheet dock, indicators (Motion)"],
 ] as const;
 
 function Section({ id, title, children, note }: { id: string; title: string; children: ReactNode; note?: ReactNode }) {
@@ -77,7 +133,7 @@ function State({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // Forced visual states, so hover and focus can be reviewed without a mouse.
-const forcedFocus = "outline outline-1 outline-offset-2 outline-signal";
+const forcedFocus = "outline-2 outline-offset-3 outline-amber";
 
 export default async function StyleguidePage({ params }: PageProps<"/styleguide/[[...tab]]">) {
   const { tab } = await params;
@@ -99,34 +155,105 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
         </nav>
 
         <main id="content" className="min-w-0 flex-1">
-          <PageHeader eyebrow="M1 · Design system" title="The cave" description="Every base component in every state. Hard edges, hairlines, one accent, monumental numbers." />
+          <PageHeader
+            eyebrow="Design system"
+            title="The Engine"
+            description="Every token and component in every state. Warm black, frosted glass, one amber accent, gold for money."
+          />
 
-          <Section id="tokens" title="Tokens" note="Status colours appear only on status. --ink-faint fails text contrast, so it is reserved for decoration and disabled controls.">
-            <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-4">
+          <Section
+            id="tokens"
+            title="Tokens"
+            note="Status colours appear only on status. --ink-faint fails text contrast, so it is reserved for decoration and disabled controls."
+          >
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {TOKENS.map(([name, hex, use]) => (
-                <li key={name} className="bg-surface p-3">
-                  <span aria-hidden className="mb-3 block h-12 border border-line-hi" style={{ background: hex }} />
+                <li key={name} className="glass p-3">
+                  <span
+                    aria-hidden
+                    className="mb-3 block h-12 rounded-lg border border-line-hi"
+                    style={{ background: `linear-gradient(${hex}, ${hex}), var(--bg)` }}
+                  />
                   <p className="tabular text-[13px] text-ink">{name}</p>
                   <p className="tabular text-[12px] text-ink-dim">{hex}</p>
                   <p className="text-[12px] text-ink-dim">{use}</p>
                 </li>
               ))}
             </ul>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {SCENE_TOKENS.map(([name, hex, use]) => (
+                <li key={name} className="rounded-lg border border-dashed border-line-hi p-3">
+                  <p className="tabular text-[13px] text-ink">
+                    {name} <span className="text-ink-dim">{hex}</span>
+                  </p>
+                  <p className="text-[12px] text-ink-dim">3D scene only: {use}. Never drawn in the DOM.</p>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 text-[15px] font-medium">Shape</h3>
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {SHAPE.map(([name, value, use]) => (
+                <li key={name} className="flex flex-col gap-2">
+                  <span aria-hidden className="block h-16 border border-glass-edge-hi bg-glass" style={{ borderRadius: value }} />
+                  <p className="tabular text-[13px] text-ink">
+                    {name} <span className="text-ink-dim">{value}</span>
+                  </p>
+                  <p className="text-[12px] text-ink-dim">{use}</p>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 text-[15px] font-medium">Motion</h3>
+            <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+              {MOTION.map(([name, value, use]) => (
+                <div key={name} className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 border-t border-line pt-2">
+                  <dt className="tabular text-[13px] text-ink">{name}</dt>
+                  <dd className="text-[13px] text-ink-dim">
+                    <span className="tabular text-ink">{value}</span> · {use}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Section>
 
-          <Section id="type" title="Typography" note="Space Grotesk for headings, Inter for body and UI, JetBrains Mono for numbers, IDs and timestamps.">
-            <div className="flex flex-col gap-4">
-              <p className="tabular text-hero leading-none font-semibold">€1,340</p>
-              <p className="text-[32px] font-medium" style={{ fontFamily: "var(--font-space-grotesk)" }}>
-                Heading: Space Grotesk 500
-              </p>
-              <p className="text-[15px]">Body 15px: Inter 400. Sold in English, face to face, to expat-owned businesses.</p>
-              <p className="label">Label 12px, sentence case</p>
-              <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0x4ce0f5</p>
+          <Section
+            id="type"
+            title="Typography"
+            note="Geist for headings and UI, Geist Mono for every number, ID, date and timestamp, Inter for body text. Euro figures are gold."
+          >
+            <div className="flex flex-col gap-5">
+              <div>
+                <p className="tabular text-readout leading-none font-medium tracking-[-0.02em] text-gold">€1,340</p>
+                <p className="label mt-1">Hero readout: Geist Mono 500, clamp(40px, 5vw, 72px), on the core overlay</p>
+              </div>
+              <div>
+                <p className="page-title">Page title</p>
+                <p className="label mt-1">Geist 600, clamp(30px, 3.6vw, 48px), line-height 1.05, tracking −0.025em</p>
+              </div>
+              <div>
+                <p className="tabular text-hero leading-none font-medium">42</p>
+                <p className="label mt-1">Panel hero figure: Geist Mono 500, clamp(36px, 3.2vw, 52px)</p>
+              </div>
+              <div>
+                <p className="text-[15px] font-medium" style={{ fontFamily: "var(--font-geist)" }}>
+                  Panel title
+                </p>
+                <p className="label mt-1">Geist 500, 15px, sentence case</p>
+              </div>
+              <p className="max-w-[70ch] text-[15px]">Body 15px/1.55: Inter 400. Sold in English, face to face, to expat-owned businesses.</p>
+              <p className="label">Label: Inter 500, 12px, sentence case</p>
+              <div>
+                <p className="hud-label">Node tag · day 23 · ring tick</p>
+                <p className="label mt-1">HUD micro-label: Geist Mono 500, 10.5px, tracked capitals. Only on the 3D overlay</p>
+              </div>
+              <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0xf5a623</p>
             </div>
           </Section>
 
-          <Section id="buttons" title="Buttons" note="2px radius. The large size is thumb-sized for use on a phone.">
+          <Section
+            id="buttons"
+            title="Buttons"
+            note="10px radius. Amber marks the primary action. The large size is thumb-sized for use on a phone; every control is at least 44px on touch screens."
+          >
             <div className="flex flex-col gap-8">
               {(["primary", "secondary", "ghost", "danger"] as const).map((v) => (
                 <div key={v} className="flex flex-wrap items-end gap-6">
@@ -137,7 +264,13 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                     <Button
                       variant={v}
                       className={
-                        v === "primary" ? "bg-signal/20" : v === "secondary" ? "border-ink-dim bg-surface-2" : v === "ghost" ? "bg-surface-2 text-ink" : "bg-danger/20"
+                        v === "primary"
+                          ? "bg-amber/25"
+                          : v === "secondary"
+                            ? "border-amber/50 bg-glass-2"
+                            : v === "ghost"
+                              ? "bg-amber-soft text-ink"
+                              : "bg-danger/20"
                       }
                     >
                       Approve
@@ -180,14 +313,60 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             <div className="grid max-w-4xl gap-6 sm:grid-cols-2">
               <Input label="Default" placeholder="Business name" />
               <Input label="With hint" hint="As it appears on their sign." placeholder="Business name" />
-              <Input label="Focused" defaultValue="Costa Pools" className="[&_input]:border-signal" />
+              <Input label="Focused" defaultValue="Costa Pools" className="[&_input]:border-amber" />
               <Input label="Invalid" defaultValue="not-an-email" error="Enter a valid email address." />
               <Input label="Disabled" defaultValue="Locked after sign-off" disabled />
               <Textarea label="Textarea" hint="What they refuse to do, in their words." />
-              <Select label="Select" defaultValue="core" options={[{ value: "launch", label: "Launch · €790 + €99/mo" }, { value: "core", label: "Core · €1,490 + €149/mo" }]} />
-              <Select label="Select, placeholder" defaultValue="" placeholder="Choose a track" options={[{ value: "A", label: "Track A · walk-ins" }, { value: "B", label: "Track B · sniper" }]} />
-              <Select label="Select, invalid" defaultValue="" placeholder="Choose a package" error="Pick a package before moving to Won." options={[{ value: "core", label: "Core" }]} />
+              <Select
+                label="Select"
+                defaultValue="core"
+                options={[
+                  { value: "launch", label: "Launch · €790 + €99/mo" },
+                  { value: "core", label: "Core · €1,490 + €149/mo" },
+                ]}
+              />
+              <Select
+                label="Select, placeholder"
+                defaultValue=""
+                placeholder="Choose a track"
+                options={[
+                  { value: "A", label: "Track A · walk-ins" },
+                  { value: "B", label: "Track B · sniper" },
+                ]}
+              />
+              <Select
+                label="Select, invalid"
+                defaultValue=""
+                placeholder="Choose a package"
+                error="Pick a package before moving to Won."
+                options={[{ value: "core", label: "Core" }]}
+              />
               <Select label="Select, disabled" defaultValue="core" disabled options={[{ value: "core", label: "Core" }]} />
+            </div>
+          </Section>
+
+          <Section id="glass" title="Glass and HUD" note="Glass is always over something. Raised glass is for hover, popovers and the docked focus sheet. HUD labels are mono, uppercase, tracked. Status glyphs carry a word; gates are diamonds; in progress is hatched.">
+            <div className="relative grid gap-4 rounded-xl p-6 sm:grid-cols-2" style={{ background: "radial-gradient(60% 80% at 30% 40%, rgb(194 65 12 / 0.35), transparent 70%), var(--bg)" }}>
+              <div className="glass p-5">
+                <p className="hud-label">.glass</p>
+                <p className="mt-2 text-ink-dim">Panel fill, 1px edge, 28px blur (12px on perf tier low).</p>
+              </div>
+              <div className="glass-raised p-5">
+                <p className="hud-label">.glass-raised</p>
+                <p className="mt-2 text-ink-dim">Hover, popovers, the focus sheet.</p>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-6 text-[14px]">
+              <span className="text-ok">● Healthy</span>
+              <span className="text-warn">▲ Due soon</span>
+              <span className="text-danger">■ Overdue</span>
+              <span className="text-amber">◆ Gate</span>
+              <span className="hatch-amber inline-block h-3 w-16 rounded-pill" aria-hidden />
+              <span className="text-ink-dim">In progress (hatched)</span>
+              <span className="hud-label">Esc or Back to leave</span>
+              <span className="rounded-control border border-line-hi px-3 py-1.5 text-ink" style={{ outline: "2px solid var(--amber)", outlineOffset: 3 }}>
+                Focus ring
+              </span>
             </div>
           </Section>
 
@@ -284,7 +463,11 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             </div>
           </Section>
 
-          <Section id="overlays" title="Drawer, toast, palette" note="Drawers and the palette use the native modal dialog: focus is trapped and returned. Toasts pause on hover or focus.">
+          <Section
+            id="overlays"
+            title="Drawer, toast, palette"
+            note="Drawers and the palette use the native modal dialog: focus is trapped and returned. Toasts pause on hover or focus."
+          >
             <div className="flex flex-col gap-6">
               <DrawerDemo />
               <ToastDemo />
@@ -304,24 +487,50 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             note="Boot sequence under 1.2 s on the first load of a session, skippable with any key or click. Route changes slide 8px and fade. With reduced motion on, none of this runs and numbers do not count up."
           >
             <ReplayBoot />
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <RevealPanel i={0} title="Panel reveal" meta="--i: 0">
-                <p className="text-[14px] text-ink-dim">Slides 8px and unmasks top to bottom behind a 1px scan line, 560 ms. Hover for the corner ticks.</p>
-              </RevealPanel>
-              <RevealPanel i={2} title="Staggered" meta="--i: 2">
-                <p className="text-[14px] text-ink-dim">Each panel waits 70 ms per step of --i, plus 750 ms while the boot sequence plays.</p>
-              </RevealPanel>
-            </div>
+            <p className="mt-6 max-w-[70ch] text-[14px] text-ink-dim">
+              Panels rise 32px, fade in and scale from 0.98 as they scroll into view, 60 ms apart in reading order (scroll-driven, with an on-load fallback). On
+              a mouse, a hovered panel lifts 2px, its shadow deepens and a sheen follows the cursor. See them in Panels below.
+            </p>
           </Section>
 
           <Section
             id="scene"
-            title="3D hero"
-            note="The Command Center hero with example points (not business data). Move the cursor: the camera eases toward it, a cold light follows across the monoliths and the nearest ones rise. Hover a point for its label. The core's glow tracks MRR progress; the ring arcs are the plan phases."
+            title="The core and its panels"
+            note="The Command Center's engine and bento with example data (generic names, package prices; not business data). Move the cursor over the engine: the orb's iris follows. Hover a panel, or a row in Today, Builds or Client health, and its part of the engine lights while the rest falls back. Focus ↗ docks the panel as a sheet and flies the camera to its dataset; Esc, Back, the close button or a click on the scene leave."
           >
-            <Hero clients={EXAMPLE_ORBIT} mrrProgress={0.3} ring={["done", "current", "future"]} today={0.45} className="border border-line">
-              <div className="h-[440px]" />
-            </Hero>
+            <div id="engine-root">
+              <FocusLayer details={focusDetails(EXAMPLE_CC)}>
+                <EngineDemo scene={EXAMPLE_SCENE} />
+                <div className="mt-6">
+                  <div className="bento">
+                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
+                    <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
+                    <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
+                    <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
+                    <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
+                    <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
+                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
+                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+                  </div>
+                </div>
+              </FocusLayer>
+            </div>
+          </Section>
+
+          <Section
+            id="panels"
+            title="Panels with no rows"
+            note="What each panel says before there is anything to show. No panel ever fills the gap with a sample."
+          >
+            <div className="bento">
+              <MissionStrip plan={{ set: false }} gates={[]} />
+              <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
+              <TodayPanel today={{ items: [], all: [], goals: [], editSla: [], signedIn: true }} now={EXAMPLE_NOW} />
+              <PipelinePanel stages={EXAMPLE_PIPELINE.map((p) => ({ ...p, count: 0, stale: 0, valueCents: 0 }))} />
+              <OutreachPanel outreach={null} />
+              <BuildsPanel builds={[]} />
+              <HealthPanel health={[]} now={EXAMPLE_NOW} anchor={false} />
+            </div>
           </Section>
         </main>
       </div>

@@ -25,7 +25,7 @@ export function UploadButton({
   return (
     <label
       className={cn(
-        "relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-xs border border-line-hi px-4 text-[14px] text-ink transition-colors hover:border-ink-dim has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+        "relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-xs border border-line-hi px-4 text-[14px] text-ink transition-colors hover:border-ink-dim has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
         busy && "cursor-wait opacity-70",
         className,
       )}

@@ -2,40 +2,45 @@ import type { Stage } from "@/lib/pipeline";
 
 /** Mirrors the CSS tokens in app/globals.css: WebGL cannot read CSS variables. */
 export const SCENE = {
-  bg: "#07080a",
-  rock: "#262b33",
-  ground: "#08090b",
-  core: "#0f1317",
-  signal: "#4ce0f5",
-  ok: "#3ddc97",
-  dim: "#8a929d",
-  faint: "#3a414b",
-  proposal: "#2e9bb0",
-  ink: "#e7eaee",
+  bg: "#060505", deep: "#000000", veil: "#1b1430", rune: "#6e5bc9",
+  rock: "#16130f", ground: "#070605",
+  amber: "#f5a623", gold: "#e9c47a", ember: "#c2410c",
+  ink: "#f4eee4", dim: "#a49c90", faint: "#5f584e",
+  ok: "#4fd69c", warn: "#ff7a3d", danger: "#ff4d5e",
 } as const;
 
+/** How a client node is drawn: its colour, its opacity, and whether it is a hollow ring (parked). */
+export type NodeLook = { color: string; opacity: number; hollow: boolean };
+
 /**
- * Client points in the hero, by pipeline stage. One accent: prospects are grey, a sent proposal
- * is a dimmed signal, won and building are full signal, live retainers are "ok" green.
+ * Client nodes by stage (A2). Prospects are dim; sit-down and proposal are amber at 60%; won and building
+ * are full amber; live retainers are gold (money); parked is a faint hollow ring with no stream. Lost is not drawn.
  */
-export const STAGE_COLOR: Record<Stage, string> = {
-  lead: SCENE.dim,
-  demo_built: SCENE.dim,
-  contacted: SCENE.dim,
-  sitdown_booked: SCENE.dim,
-  proposal_sent: SCENE.proposal,
-  won: SCENE.signal,
-  building: SCENE.signal,
-  live: SCENE.ok,
-  parked: SCENE.faint,
-  lost: SCENE.faint,
+export const STAGE_LOOK: Record<Exclude<Stage, "lost">, NodeLook> = {
+  lead: { color: SCENE.dim, opacity: 1, hollow: false },
+  demo_built: { color: SCENE.dim, opacity: 1, hollow: false },
+  contacted: { color: SCENE.dim, opacity: 1, hollow: false },
+  sitdown_booked: { color: SCENE.amber, opacity: 0.6, hollow: false },
+  proposal_sent: { color: SCENE.amber, opacity: 0.6, hollow: false },
+  won: { color: SCENE.amber, opacity: 1, hollow: false },
+  building: { color: SCENE.amber, opacity: 1, hollow: false },
+  live: { color: SCENE.gold, opacity: 1, hollow: false },
+  parked: { color: SCENE.faint, opacity: 1, hollow: true },
 };
 
+/** Flat colour per stage, for places that cannot show opacity (lost falls back to faint). */
+export const STAGE_COLOR: Record<Stage, string> = {
+  ...Object.fromEntries(Object.entries(STAGE_LOOK).map(([k, v]) => [k, v.color])),
+  lost: SCENE.faint,
+} as Record<Stage, string>;
+
+/** The legend in the Command Center's top-right corner. Each entry has a word, never colour alone. */
 export const LEGEND = [
-  { label: "Prospect", color: SCENE.dim },
-  { label: "Proposal", color: SCENE.proposal },
-  { label: "Won or building", color: SCENE.signal },
-  { label: "Live", color: SCENE.ok },
+  { label: "Prospect", color: SCENE.dim, opacity: 1, hollow: false },
+  { label: "Sit-down or proposal", color: SCENE.amber, opacity: 0.6, hollow: false },
+  { label: "Won or building", color: SCENE.amber, opacity: 1, hollow: false },
+  { label: "Live", color: SCENE.gold, opacity: 1, hollow: false },
+  { label: "Parked", color: SCENE.faint, opacity: 1, hollow: true },
 ] as const;
 
 export type RingState = "done" | "current" | "future";

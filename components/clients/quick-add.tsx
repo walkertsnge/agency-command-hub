@@ -96,8 +96,8 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
               <label
                 key={id}
                 className={cn(
-                  "flex h-12 cursor-pointer items-center justify-center rounded-xs border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
-                  track === id ? "border-signal bg-signal/10 text-ink" : "border-line-hi text-ink-dim hover:text-ink",
+                  "flex h-12 cursor-pointer items-center justify-center rounded-xs border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
+                  track === id ? "border-amber bg-amber/10 text-ink" : "border-line-hi text-ink-dim hover:text-ink",
                 )}
               >
                 <input type="radio" name="track" value={id} checked={track === id} onChange={() => setTrack(id)} className="sr-only" />
@@ -115,10 +115,10 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
           <Button type="submit" variant="primary" size="lg" loading={pending}>
             Add lead
           </Button>
-          <button type="submit" name="another" value="1" className="h-10 rounded-xs text-[13px] text-ink-dim hover:text-signal" disabled={pending}>
+          <button type="submit" name="another" value="1" className="h-10 rounded-xs text-[13px] text-ink-dim hover:text-amber" disabled={pending}>
             Add and start another
           </button>
-          <Link href="/pipeline" onClick={onClose} className="self-center rounded-xs text-[12px] text-ink-dim hover:text-signal">
+          <Link href="/pipeline" onClick={onClose} className="self-center rounded-xs text-[12px] text-ink-dim hover:text-amber">
             Open the pipeline
           </Link>
         </div>

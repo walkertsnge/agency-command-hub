@@ -62,7 +62,7 @@ export function IntakeLinkButton({ clientId, variant = "secondary", size = "sm" 
                   href={whatsappLink(link.whatsapp, message)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center rounded-xs border border-signal/60 bg-signal/10 px-4 text-[14px] text-signal hover:bg-signal/20"
+                  className="inline-flex h-10 items-center rounded-xs border border-amber/60 bg-amber/10 px-4 text-[14px] text-amber hover:bg-amber/20"
                 >
                   Open WhatsApp
                 </a>

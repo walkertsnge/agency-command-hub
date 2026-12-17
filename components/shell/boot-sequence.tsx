@@ -63,7 +63,7 @@ export function BootSequence() {
       </svg>
       <div className="boot-scanlines absolute inset-0 opacity-0" />
       <div className="boot-scan absolute inset-x-0 top-0 h-[10%]" />
-      <p className="tabular absolute bottom-6 left-6 text-[11px] tracking-[0.2em] text-ink-dim">COMMAND HUB · PRESS ANY KEY</p>
+      <p className="label absolute bottom-6 left-6">Command Hub · press any key to skip</p>
     </div>
   );
 }

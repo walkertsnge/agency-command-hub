@@ -39,3 +39,26 @@ export function parsePhases(json: unknown): PlanPhase[] {
       !!p && typeof p === "object" && typeof p.name === "string" && Number.isInteger(p.start_day) && Number.isInteger(p.end_day) && Array.isArray(p.gate),
   );
 }
+
+/** Minutes Madrid is ahead of UTC at `now` (60 in winter, 120 in summer). */
+function madridOffsetMinutes(now: number) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(now);
+  const n = (t: string) => +parts.find((p) => p.type === t)!.value;
+  const asUtc = Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second"));
+  return Math.round((asUtc - Math.floor(now / 1000) * 1000) / 60_000);
+}
+
+/** 00:00 today in Madrid, as an ISO instant (for "since midnight" queries). */
+export function madridMidnightIso(now = Date.now()) {
+  const d = madridDate(now);
+  const utcMidnight = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  return new Date(utcMidnight - madridOffsetMinutes(utcMidnight + 12 * 3_600_000) * 60_000).toISOString();
+}
+
+/** Monday of this week in Madrid, YYYY-MM-DD (goals_weekly.week_start). */
+export function madridWeekStart(now = Date.now()) {
+  const d = madridDate(now);
+  const t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const dow = (new Date(t).getUTCDay() + 6) % 7; // Monday 0
+  return new Date(t - dow * DAY).toISOString().slice(0, 10);
+}

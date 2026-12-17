@@ -33,7 +33,7 @@ export function ClientHeader({ client, holder, packages }: { client: ClientRow; 
     <header className="mb-6 border-b border-line pb-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="tabular mb-2 text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+          <p className="label mb-2">
             {VERTICAL_LABEL[client.vertical as Vertical] ?? client.vertical}
             {client.town ? ` · ${client.town}` : ""} · Track {client.track}
           </p>

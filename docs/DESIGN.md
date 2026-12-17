@@ -1,101 +1,158 @@
-# Design system: "the cave"
+# Design system: "The Engine"
 
-This is the visual spec for the hub. It extends section 4 of the build prompt and is the reference for every screen still to come (M3–M11). When this file and older text disagree, this file wins. Code is the source of truth for values: `app/globals.css` (tokens, motion, reveal), `components/command-center/palette.ts` (3D colours).
+This is the visual spec for the hub. It replaces "the cave". When this file and older text disagree, this file wins. Code is the source of truth for values: `app/globals.css` (tokens, glass, motion, bento map), `components/command-center/palette.ts` (3D colours and node looks), `components/command-center/engine-store.ts` (datasets and focus state). Every token and component below is shown live in `/styleguide`.
 
-**The feel in one line:** a private operations room under a building. Dark rock, hairline structure, one cold light, numbers set like instruments. It must feel built, not themed: no logos, no bat shapes, no borrowed marks, no gradients for decoration.
+**The feel in one line:** a warm-black chamber with one engine at its centre. The core is a reactor with an aware orb; every client orbits it, and value flows inward as light. Glass panels float over it, and each panel is a lens on part of the engine. It must feel built, not themed: no logos, no arc-reactor or helmet shapes, no film or comic references, no decorative gradients.
+
+## 0. Principles that never bend
+
+1. **Real data only.** Every figure comes from a real row or a named integration and names its source on hover. With nothing to show, a panel says "No data yet" (or what is missing). Never a sample number, a fake MRR, a placeholder stream or an invented activity row. In the 3D scene: no node without a client, no stream without a stage that earns one, no spark without a logged door.
+2. **Numbers first, 3D second.** The page HTML carries every figure. The canvas loads afterwards (`next/dynamic`, `ssr: false`), never blocks a number, and the page is interactive in under 2.5 s. If WebGL is missing or the scene throws, a still backdrop stays and nothing else changes.
+3. **Every colour has a word.** Status colours always come with a glyph (● ok, ▲ warn, ■ danger) and a word. The canvas is `aria-hidden`; everything it shows is also text.
+4. **Accessible by default.** Visible focus everywhere, 44px touch targets, reduced motion honoured everywhere (section 6), a keyboard path for everything the mouse can do.
+5. **Cloudflare free plan.** The scene is client-only; nothing in it needs a server.
 
 ## 1. Tokens
 
 ### Colour
-| Token | Hex | Use |
+| Token | Value | Use |
 |---|---|---|
-| `--bg` | `#07080A` | Canvas, deep rock |
-| `--surface` | `#0D0F12` | Panels |
-| `--surface-2` | `#13161A` | Raised, hover, tooltips |
-| `--line` | `#1F242B` | Hairlines, dividers, empty bars |
-| `--line-hi` | `#2E353E` | Hairline on hover, control borders |
-| `--ink` | `#E7EAEE` | Primary text |
-| `--ink-dim` | `#8A929D` | Secondary text (6.3:1 on `--bg`) |
-| `--ink-faint` | `#555D68` | Decoration and disabled only. Fails text contrast: never for words a person must read |
-| `--signal` | `#4CE0F5` | The only accent: interactive, focus, progress, "won" |
-| `--ok` / `--warn` / `--danger` | `#3DDC97` / `#F2B43C` / `#FF5A4E` | Status only, always with a label |
+| `--bg` | `#060505` | Warm black: the void around the core |
+| `--bg-deep` | `#000000` | Vignette edges |
+| `--glass` | `rgb(20 17 13 / .56)` | Panel fill (always over something) |
+| `--glass-2` | `rgb(30 25 19 / .64)` | Raised: hover, popovers, the docked focus sheet |
+| `--glass-solid` | `#14110D` | Fallback without `backdrop-filter` |
+| `--glass-edge` / `--glass-edge-hi` | warm 10% / 22% | 1px panel border; border on hover and focus |
+| `--glass-sheen` | warm 6% | Top inner highlight and the cursor sheen |
+| `--line` / `--line-hi` | warm 8% / 18% | Hairlines inside panels; control borders |
+| `--ink` / `--ink-dim` / `--ink-faint` | `#F4EEE4` / `#A49C90` / `#5F584E` | Text 17.6:1, secondary 7.5:1; faint is decoration and disabled only |
+| `--amber` | `#F5A623` | **The one accent**: interactive, focus, active, selected, progress |
+| `--amber-soft` / `--amber-glow` | 14% / 45% | Selected fills and hover washes; glow on active elements only |
+| `--gold` | `#E9C47A` | **Money only**: MRR, collected, euro figures, live retainers, revenue streams |
+| `--ember` | `#C2410C` | Underglow in the core and the fog floor; never text |
+| `--ok` / `--warn` / `--danger` | `#4FD69C` / `#FF7A3D` / `#FF4D5E` | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
+| `--veil` / `--rune` | `#1B1430` / `#6E5BC9` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM.** No purple anywhere else |
 
-Rules: one accent. Status colours never decorate. A colour that carries meaning always has a word beside it.
+No cyan. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero ember fallback, the halo.
 
 ### Type
-Space Grotesk 500/700 for headings, Inter 400/500 for body and UI, JetBrains Mono 400/600 with tabular numerals for every number, ID, date and timestamp.
+Geist (headings, UI), Geist Mono (every number, ID, date, timestamp, HUD label), Inter (body text). Figures use tabular numerals. HUD labels (`.hud-label`) are Geist Mono 10.5px, 500, uppercase, tracked 0.14em.
 
-| Role | Size | Notes |
+### Shape, glass and texture
+| Token | Value | Use |
 |---|---|---|
-| Page title (Command Center hero) | `clamp(34px, 4.4vw, 56px)`, 700, line-height 1.02, tracking −0.02em | One per page |
-| Page title (other pages) | 32px, 500 | `PageHeader` |
-| Panel title | 16px, 500 | Sentence case |
-| Body | 15px Inter | Max ~70 characters a line |
-| Label | 12px, `--ink-dim` | Sentence case; no tracked capitals |
-| Hero figure | `clamp(56px, 4.5vw, 72px)` mono 600 | `StatFigure size="hero"` |
+| `--r-panel` | 20px | Panels, drawers, palette, focus sheet |
+| `--r-inner` | 12px | Cards inside panels |
+| `--r-control` | 10px | Buttons, inputs, menu items |
+| `--r-pill` | 999px | Pills, chips, indicators |
 
-### Shape and space
-Radius 2px on controls, 0 on panels. 1px hairlines instead of shadows. 8px dot grid on the canvas, 12 exposed column rules from 1280px. Gutters: 16px between panels, 20px inside a panel, 32px around the page on desktop.
+- **Glass** (`.glass`, `.glass-raised`, `.panel`): `--glass` fill, 1px `--glass-edge`, `backdrop-filter: blur(var(--blur, 28px)) saturate(1.35)`, an inner top highlight and a long soft drop shadow. `--blur` is 12px on perf tier low; `--glass-solid` where backdrop-filter is unsupported. A cursor sheen (radial, `--glass-sheen`) follows the pointer on hover. Part B's `panel-sheen.webp` sits inside at 5%.
+- **Grain**: one static layer at 3.5%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
+- **Dot grid**: 8px dots in `--line-hi` (`body::before`), masked so it shows only toward the viewport edges; the centre belongs to the core.
+- **Glyphs**: status is ● ▲ ■ with a word; gates and milestones are diamonds; "in progress" is a diagonal hatch.
+- **Focus ring**: 2px `--amber` outline, 3px offset, on every focusable element (checked in e2e).
 
 ### Motion
 | Token | Value | Used for |
 |---|---|---|
-| `--dur-hover` | 160ms | Colour and border changes on hover |
-| `--dur-ui` | 240ms | Drawers, palette, corner ticks, indicators |
-| `--dur-panel` | 560ms | Panel reveal |
-| `--stagger` | 70ms | Per step of `--i` |
-| `--ease-out` | `cubic-bezier(.2,.7,.2,1)` | Default UI ease |
-| `--ease-expo` | `cubic-bezier(.16,1,.3,1)` | Arrivals: panels, cards, indicators |
-| `--ease-in-out` | `cubic-bezier(.65,0,.35,1)` | Scans and sweeps |
-| Spring (Motion) | stiffness 520, damping 42 | Tab and rail indicators; cards use 420/38 |
+| `--dur-hover` | 160ms | Colour, border, sheen |
+| `--dur-ui` | 240ms | Menus, drawers, chips |
+| `--dur-panel` | 520ms | Panel entry |
+| `--dur-focus` | 1100ms | Camera flight and sheet dock |
+| `--stagger` | 60ms | Per step of `--i` |
+| `--ease-out` | `cubic-bezier(.2,.7,.2,1)` | Default |
+| `--ease-expo` | `cubic-bezier(.16,1,.3,1)` | Arrivals, camera |
+| `--ease-in-out` | `cubic-bezier(.65,0,.35,1)` | Scroll-linked scaling |
+| `--ease-glass` | `cubic-bezier(.32,.72,0,1)` | Sheet dock, panel lift |
 
-## 2. Motion rules
+Never animate `filter` or `backdrop-filter`. Scrims fade by opacity over a static blur. Layout changes go through Motion's layout system only. The boot sequence is kept (under 1.1 s, first load of a session, any key skips it) and hands off to the core: the orb fades from 0 to idle over 900ms.
 
-1. **Boot** (exists): under 1.1 s, first load of a session, any key or click skips it. While it plays, `--boot-delay: 750ms` holds every reveal until the overlay lifts.
-2. **Panel reveal**: add `reveal` and `--i` to any panel (or use `RevealPanel`). It slides 8px, unmasks top to bottom and a 1px signal scan line runs down it. CSS only, so it plays from the server HTML without waiting for hydration. Stagger in reading order: hero title 0, figures 2–5, panels 6 and up.
-3. **Progress fills** (`plan-fill`): bars grow from zero 240ms after their panel resolves.
-4. **Count-up** (exists): figures count up only during the boot sequence; otherwise they render final.
-5. **Route change** (exists): content slides 8px and fades, 220ms.
-6. **Hover**: hairline lifts to `--line-hi`; two signal corner ticks (top-left, bottom-right) slide 3px into place. Use `panel-interactive` on anything clickable that is a panel.
-7. **Scroll to unlock** (Command Center bands): each band's title rises and its hairline draws as it enters the viewport, then its panels slide up and unmask in turn (`--i` staggers them by 6% of the scroll range). The hero fades to 25% as it scrolls away. Built with CSS scroll-driven animations (`animation-timeline: view()`); browsers without them fall back to the on-load reveal.
-8. **Indicators glide**: the active tab underline and the rail's active bar share a Motion `layoutId` and spring to the new item.
-9. **Pipeline cards**: a moved card glides to its new column (`layoutId` = client id) and its edge flashes signal once (`card-landed`, 700ms).
-10. **Reduced motion**: no boot, no reveal, no count-up, no glide, a single still frame of the 3D scene. The global rule in `globals.css` plus `MotionConfig reducedMotion="user"` handle this; any new keyframe animation must be added to the reduced-motion block.
+## 2. The Command Center: one continuous space
 
-Never animate an element that has a CSS filter or blur on it. Never animate layout properties (width, height, top) except through Motion's layout system.
+The page is a single scene. The canvas is fixed behind everything (portalled to `<body>`, `-z-[2]`); the still backdrop sits under it (`-z-[3]`); grain and dot grid sit at `-z-[1]` above it and below the glass.
 
-## 3. The 3D hero (Command Center)
+**Scroll (`--p`, 0 → 1 over the first viewport):** the core scales 1 → 0.62, lifts −18vh and the camera dollies in 8%; bloom eases 1 → 0.55; the hero title and readout fade (title by p 0.4, readout by 0.5). Past the hero the scene drops into **ambient mode** (30 fps cap, DPR 1). One scroll listener writes `--p`; nothing else listens to scroll.
 
-Built with React Three Fiber, loaded with `next/dynamic` and `ssr: false` so the figures render first. Files: `components/command-center/hero.tsx` (wrapper), `hero-scene.tsx` (scene), `palette.ts` (colours).
+**The bento** (12 columns ≥1280px, 6 columns ≥768px, 1 column on phones):
 
-| Element | Spec | Data |
+| Row | ≥1280px | 6 columns | Phone |
+|---|---|---|---|
+| 1 | Mission strip 12 | 6 | first |
+| 2 | Revenue 5 · Today 4 · Pipeline 3 (min 360px) | Revenue 6, Today 6, Pipeline 3 + Outreach 3 | Today second |
+| 3 | Outreach 3 · Builds 4 · Client health 5 (min 320px) | Builds 6, Health 6 | in order |
+| 4 | Activity ticker 12 | 6 | last |
+
+Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order (scroll-driven, with an on-load fallback). Each panel header: an 18px line icon (`--ink-dim`, amber on hover; Part B icons replace the set), the title, and on the right a **Focus ↗** button (shown on hover or keyboard focus, always on touch screens).
+
+**Panel hover (pointer: fine):** lifts 2px, the shadow deepens, the border goes `--glass-edge-hi`, the icon goes amber, the sheen follows the cursor. A 3D tilt (≤2.5°) was specified "only if all seven panels hold 60 fps"; it was dropped because that could not be proven on target hardware, and the lift reads well without it.
+
+## 3. The core
+
+| Part | Spec | Data |
 |---|---|---|
-| Field | ~560 instanced boxes on a 1.5-unit grid, clearing of radius 5.4 around the core, taller toward the back | Static, seeded |
-| Light | One cold directional light low and in front ("lit from below"), a faint signal rim from behind, fog `0.04` | — |
-| Cursor light | Signal point light sits on the surface under the cursor (monolith top or face, else the ground), 1.1 units above it; monoliths within 3.2 units rise up to 0.9. Pointer position is measured against the hero element, never `offsetX` | Pointer |
-| Camera | Eases toward the cursor, max 6° yaw and 3° pitch, damping 0.045. Touch: slow auto-orbit | Pointer |
-| Core | Faceted icosahedron; emissive and its light scale with MRR progress | `mrr / day-90 target`, dark until M4 |
-| Ring | One arc per plan phase: done solid, current pulsing, future dashed grey. A white tick marks today | `plan` table |
-| Points | One per client (Lost excluded), orbiting; colour by stage (grey prospect, dim signal proposal, signal won/building, green live). Hover shows name, stage and next action; click opens the client | `clients` |
+| Orb | Shader sphere. Brightness 0.25 + 0.75 × MRR progress (0.25 while MRR is unknown, 15% dormant). Breathing period 6 s, down to 2.5 s with today's activity; a double beat on a critical alert. An iris looks at the cursor (≤0.35 rad), at the hovered dataset, or wanders slowly | `subscriptions`, `plan.targets`, `activity`, alerts |
+| Halo | Additive sprite that scales with brightness (Part B `core-halo.png`, else a canvas radial) | MRR |
+| Shell | Open cage of dark-brass ribs with an amber fresnel rim, counter-rotating 0.02 rad/s (half when attentive); the rim pulses on each activity event. Part B `core-shell.glb` crossfades in over 0.8 s after the first frame; `matcap-brass.png` stands in on perf tier low | activity |
+| Phase rings | One arc per plan phase: done solid, current bright, future dashed. A tick marks today; diamonds mark gates | `plan` |
+| Orbits | Four shells at r 3.0 / 4.2 / 5.6 / 7.2: live → won/building → sit-down/proposal → prospects and parked. Closer = closer to paying. Clients are sorted by stage within a shell | `clients.stage` |
+| Nodes | One per client (lost excluded). Prospect `--ink-dim`; sit-down and proposal amber 60%; won and building amber; live gold; parked a faint hollow ring | `clients` |
+| Streams | Particles flowing from each paying or committed client into the orb along a lifted, twisted curve. Live: gold comets, count and speed by monthly value. Won/building: amber, steady. Sit-down/proposal: thin amber bursts of 3. Prospects, parked and lost: none. Speed uses the package price until payments sync, and the legend says so | `subscriptions`, `packages` |
+| Dust, floor, sky | Slow dust; basalt monoliths lit from below that rise near the cursor; a sky dome fading veil → bg | pointer only |
+| Shockwave | One ring per new activity row (Supabase Realtime, with a 60 s poll as backup); the touched client's node flashes | `activity` |
+| Post | Bloom (threshold .6, intensity .9, mipmap blur), Noise .035, Vignette .75; depth of field only in focus | — |
 
-Performance: DPR clamped to 1.5, rendering capped at 60 fps by an invalidate driver, stopped when the hero is off screen or the tab is hidden, bloom and grain dropped below 45 fps (`PerformanceMonitor`). If WebGL is missing or the scene throws, the static CSS backdrop stays and the page works.
+**States:** idle; attentive (cursor in the hero, or a panel hovered or focused); pulse (new activity); alert (a critical site alert: double beat); dormant (no plan set or no clients yet: 15% brightness); ignition (MRR crosses 25/50/75/100% of the day-90 target: one flare, once per device, with a caption).
 
-## 4. Layout per screen
+## 4. Panels and the core are linked
 
-| Screen | Layout |
-|---|---|
-| Command Center (`/`) | The 3D scene is the centerpiece: a full-bleed hero (title and day top-left, legend top-right, a "Scroll for metrics" cue at the bottom, nothing over the middle). Below it, three bands unlock as you scroll: **Metrics** (the four figures), **Progress** (plan tracker 8 + alerts 4), **Context** (next steps 7 + activity 5). One column under 1280px |
-| Pipeline | Horizontal board, 272px columns, Won/Building/Live headings in signal. Table view on its own URL |
-| Client workspace | Header with facts row and quick actions, link tabs with the gliding underline, content panels in a 12-column grid |
-| Sites (M3) | Dense table; status as pills (`ok`/`warn`/`danger` with words); a 30-day uptime strip per row drawn as 30 hairline cells |
-| Revenue (M4) | Hero figure row like the Command Center but without 3D; MRR over time as a single signal line on hairline gridlines; build vs retainer as stacked bars in `--ink-dim` and `--signal` |
-| Goals (M5) | Big +1 buttons (48px) for doors, conversations, sit-downs; each target as a bar with a 1px target marker |
-| Approvals | Append-only table, newest first; diff shown in mono with `--ok` and `--danger` text markers |
+`engine-store` holds `{ hovered, focused, hoveredClient }`.
 
-## 5. Graphics language
+**Hover a panel** (or a row in Today, Builds or Client health): its dataset goes to 100% with +40% emissive, everything else falls to 30%, and the iris turns to the dataset's centroid. Leaving restores it over 320ms.
 
-All graphics are drawn from the same parts: hairlines, 1px signal ticks, small squares (never circles) for status, diamonds for gates and milestones, diagonal hatching for "in progress", mono labels. No illustrations, stock photos or icons fonts. Charts follow the same rules: hairline axes, no fills except one signal series, labels in mono 12px, "No data yet" rather than an empty chart.
+| Dataset | Lights | Overlay | Focus camera |
+|---|---|---|---|
+| 90-day mission | Phase rings | Today tick enlarged, gate diamonds | Front, tilted 25° down, distance 7 |
+| Revenue | Orb, halo, gold streams; won/building at 50% | — | Close, distance 4.5 |
+| Today | Due and overdue clients | Rotating 1px HUD brackets, ▲/■ tags | Fit their bounding sphere |
+| Pipeline | Outer two shells and their nodes | Stage arcs with mono count labels | Top-down 60°, distance 12 |
+| Outreach | — | One spark per door walked this week, from the far edge to the prospect shell; conversations and sit-downs leave longer trails | Wide, distance 14 |
+| Builds | Middle shell (won/building) | Checklist progress arc per node | Fit the middle shell |
+| Client health | Inner shell (live) | 30-segment uptime ring, ▲/■ alert markers | Distance 6 |
+| Activity | Clients touched in the last 24 h | Each pulses once, in sequence | No camera move |
 
-## 6. Accessibility
+**Focus** (Focus ↗, Enter or Space): the other panels fade and drop 16px over 320ms; the panel grows (a shared Motion `layoutId`) into a sheet docked right, 420px wide, full height minus 32px, `.glass-raised`, titled "Focused: Revenue" with a close button and the dataset's full detail. The core reframes to the left of the sheet (`setViewOffset`) and the camera flies there over 1.1 s (damped, the same path back). Everything outside the dataset drops to 8%; on perf tier high a depth of field focuses on the dataset (bokeh 0 → 4). Up to 12 HUD labels (top 12 by value) name nodes, with 1px leader lines. Drag or wheel orbits ±20°. Page scroll is locked and the rest of the page is `inert`.
 
-Focus is always visible (1px signal outline, 2px offset). Every colour has a word. The 3D canvas is decorative (`aria-hidden`); everything it shows is available as text elsewhere. Targets are at least 44px on touch. Reduced motion is honoured everywhere.
+**Leaving focus:** Esc, the close button, a click on the empty scene, or Back. Focus pushes `?focus=<dataset>` (which also deep-links), so Back leaves it; the other exits remove the parameter in place rather than going back, because an asynchronous Back can race Next's own router traversal. A leaving sheet and scrim are inert at once, so another panel can be focused straight away. Keyboard focus returns to the panel's Focus button. The scrim over the scene is a transparent click-catcher: a DOM blur over the canvas would hide the dive, so the blur comes from the depth of field instead.
+
+## 5. Performance and loading
+
+- **Load order:** data → panels (server HTML) → canvas (dynamic, client only) → Part B assets (one HEAD request each; the GLB only after the first frame).
+- **Tiers** (`PerformanceMonitor`, mirrored on `<html data-perf>`):
+
+| | High | Low | Ambient (past the hero) | Tab hidden |
+|---|---|---|---|---|
+| FPS cap | 60 | 45 | 30 | stopped |
+| DPR | ≤1.5 | 1 | 1 | — |
+| Bloom | full | half resolution | 0.55 | — |
+| DoF in focus | yes | no | — | — |
+| Stream particles | all | 50% | as tier | — |
+| Glass blur | 28px | 12px | as tier | — |
+| Floor monoliths | 420 | 180 (basalt matcap if present) | as tier | — |
+
+- **Fallbacks:** WebGL missing or the scene throws → `hero-fallback.webp`, else a CSS ember glow at 18%. Every Part B file is optional (see `docs/ENGINE-ASSETS.md`); deleting `public/theme/` leaves a complete page: procedural shell, canvas halo, line icons, no empty-state art, SVG grain.
+
+## 6. Reduced motion
+
+No boot sequence, no panel entry, no breathing (the orb holds mid-breath), no moving streams (they stay as static dotted paths), no camera flight (the camera snaps and the sheet crossfades), no tilt, no ignition flare. The scene renders a frame and stops unless something changes. The global rule in `globals.css` plus `MotionConfig reducedMotion="user"` handle the DOM; every new keyframe must be added to the reduced-motion block.
+
+## 7. Other screens
+
+Every other screen uses the same parts: glass panels on the warm-black canvas, hairlines, mono figures, amber for interaction, gold for money, status glyphs with words, and `EmptyState` (with optional Part B art) instead of an empty chart. Charts: hairline axes, one gold or amber series, mono 12px labels, "No data yet" rather than an empty chart. The sign-in page sits on its own backdrop (Part B `login-backdrop.webp`, else a dim ember glow).
+
+## 8. Accessibility checklist
+
+- Focus always visible (2px amber); focus is never lost when a sheet, drawer or palette closes.
+- Panels are `article`s labelled by their title; Focus buttons read "Focus Revenue"; the focus sheet is a labelled dialog.
+- Touch targets ≥44px; the Focus button is always visible on touch screens.
+- axe (WCAG A/AA) runs in e2e on `/styleguide` and, when signed in, on the Command Center.
+- Text contrast: `--ink` 17.6:1, `--ink-dim` 7.5:1; `--ink-faint` is never used for text that must be read.

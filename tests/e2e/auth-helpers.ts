@@ -28,3 +28,13 @@ export async function signInAs(page: Page, email: string) {
     if (attempt === 4) throw new Error(`Could not sign in as ${email}`);
   }
 }
+
+/** Makes WebGL unavailable on the page, so the engine shows its still fallback (A12) and costs no GPU time. */
+export async function withoutWebGL(page: Page) {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith("webgl") ? null : (get as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+    } as typeof get;
+  });
+}

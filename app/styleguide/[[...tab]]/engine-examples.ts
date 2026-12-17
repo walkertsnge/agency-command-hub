@@ -1,0 +1,237 @@
+import type { SceneData } from "@/components/command-center/scene-data";
+import type { LiveActivity } from "@/components/command-center/use-activity";
+import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
+import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
+
+/*
+ * Example data for the styleguide's panels only: generic names, package prices and made-up counts, so every state
+ * of every panel can be reviewed without signing in. Never imported by the Command Center.
+ */
+
+const NOW = Date.parse("2026-12-14T10:00:00Z");
+const iso = (hoursFromNow: number) => new Date(NOW + hoursFromNow * 3_600_000).toISOString();
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+export const EXAMPLE_NOW = NOW;
+
+export const EXAMPLE_PLAN: PlanState = {
+  set: true,
+  startDate: "2026-11-23",
+  day: 22,
+  current: 0,
+  progress: 22 / 24,
+  phases: [
+    { key: "p1", name: "Prove the offer", start_day: 1, end_day: 24, focus: "", gate: [] },
+    { key: "p2", name: "Build the engine", start_day: 25, end_day: 60, focus: "", gate: [] },
+    { key: "p3", name: "Compound", start_day: 61, end_day: 90, focus: "", gate: [] },
+  ],
+};
+
+export const EXAMPLE_GATES: GateCheck[] = [
+  { key: "g1", label: "5 demo sites live", metric: "demo_sites_live", target: 5, value: 5, met: true, source: "example" },
+  { key: "g2", label: "3 clients paying", metric: "clients_paying", target: 3, value: 1, met: false, source: "example" },
+  { key: "g3", label: "Agreement signed", metric: "manual", target: 1, value: null, met: null, source: "example" },
+];
+
+export const EXAMPLE_REVENUE: Revenue = {
+  mrrCents: 29800,
+  targetCents: 134000,
+  mrrByWeek: [0, 9900, 9900, 29800],
+  collected: { buildCents: 149000, retainerCents: 29800 },
+  reserveCents: 73300,
+  pipelineCents: 377000,
+  coreMonthlyCents: 14900,
+  weeksLeft: 9.7,
+};
+
+export const EXAMPLE_REVENUE_EMPTY: Revenue = { ...EXAMPLE_REVENUE, mrrCents: null, mrrByWeek: [], collected: null, reserveCents: null };
+
+export const EXAMPLE_TODAY: CommandCenterData["today"] = {
+  signedIn: true,
+  goals: [
+    { id: id(101), text: "Walk 20 doors on the high street", done: true },
+    { id: id(102), text: "Send two proposals", done: false },
+  ],
+  editSla: [{ id: id(201), slug: "example-live", name: "Example client 11", request: "Swap the hero photo", dueAt: iso(5), hoursLeft: 5 }],
+  items: [
+    { id: id(6), slug: "example-6", name: "Example client 6", action: "Confirm the sit-down time", due: iso(-30), dueState: "overdue", holder: "Partner One" },
+    { id: id(7), slug: "example-7", name: "Example client 7", action: "Send the proposal", due: iso(4), dueState: "today", holder: "Partner Two" },
+    { id: id(4), slug: "example-4", name: "Example client 4", action: "Follow-up touch 2 of 3", due: iso(50), dueState: null, holder: "Partner One" },
+  ],
+  all: [],
+};
+EXAMPLE_TODAY.all = EXAMPLE_TODAY.items;
+
+const counts: [Stage, number, number][] = [
+  ["lead", 14, 0],
+  ["demo_built", 6, 1],
+  ["contacted", 5, 0],
+  ["sitdown_booked", 2, 0],
+  ["proposal_sent", 2, 1],
+  ["won", 1, 0],
+  ["building", 1, 0],
+  ["live", 2, 0],
+];
+export const EXAMPLE_PIPELINE: PipelineStage[] = counts.map(([stage, count, stale]) => ({
+  stage,
+  label: STAGE_LABEL[stage],
+  count,
+  stale,
+  valueCents: stage === "sitdown_booked" || stage === "proposal_sent" ? count * 94250 : 0,
+}));
+
+const two = (label: string, metric: string, a: [number, number], b: [number, number]): OutreachMetric => ({
+  metric,
+  label,
+  actual: a[0] + b[0],
+  target: a[1] + b[1],
+  byUser: [
+    { userId: id(901), name: "Partner One", actual: a[0], target: a[1] },
+    { userId: id(902), name: "Partner Two", actual: b[0], target: b[1] },
+  ],
+});
+export const EXAMPLE_OUTREACH: OutreachMetric[] = [
+  two("Doors", "doors", [34, 50], [27, 50]),
+  two("Demo sites", "demo_sites", [2, 3], [1, 2]),
+  two("Conversations", "conversations", [9, 12], [7, 13]),
+  two("Sit-downs", "sitdowns", [2, 4], [1, 4]),
+  two("Deals", "deals_closed", [0, 1], [1, 0]),
+];
+
+export const EXAMPLE_BUILDS: BuildRow[] = [
+  { id: id(8), slug: "example-8", name: "Example client 8", stage: "won", checklistPct: 0.08, stages: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], deposit: "requested" },
+  {
+    id: id(9),
+    slug: "example-9",
+    name: "Example client 9",
+    stage: "building",
+    checklistPct: 0.62,
+    stages: [1, 1, 1, 1, 1, 1, 0.5, 0.25, 0, 0, 0],
+    deposit: "paid",
+  },
+];
+
+export const EXAMPLE_HEALTH: HealthRow[] = [
+  {
+    siteId: id(301),
+    clientId: id(10),
+    slug: "example-10",
+    name: "Example client 10",
+    domain: "example.es",
+    uptimePct: 99.98,
+    uptimeStatus: "up",
+    lastDeployAt: iso(-52),
+    lastDeployStatus: "success",
+    pagespeed: 96,
+    edits: [],
+    alerts: [],
+  },
+  {
+    siteId: id(302),
+    clientId: id(11),
+    slug: "example-11",
+    name: "Example client 11",
+    domain: "example.com",
+    uptimePct: 99.4,
+    uptimeStatus: "up",
+    lastDeployAt: iso(-3),
+    lastDeployStatus: "success",
+    pagespeed: 81,
+    edits: [{ id: id(201), dueAt: iso(5) }],
+    alerts: [{ severity: "warn", message: "SSL certificate renews in 9 days" }],
+  },
+];
+
+export const EXAMPLE_ACTIVITY: LiveActivity[] = [
+  {
+    id: id(401),
+    kind: "stage_change",
+    payload: { from: "proposal_sent", to: "won" },
+    actor: null,
+    at: iso(-1),
+    clientId: id(8),
+    clientName: "Example client 8",
+  },
+  { id: id(402), kind: "touch", payload: { channel: "in_person" }, actor: null, at: iso(-2), clientId: id(4), clientName: "Example client 4" },
+  {
+    id: id(403),
+    kind: "next_action_done",
+    payload: { action: "Send the demo link" },
+    actor: null,
+    at: iso(-4),
+    clientId: id(2),
+    clientName: "Example client 2",
+  },
+  { id: id(404), kind: "client_created", payload: { stage: "lead" }, actor: null, at: iso(-6), clientId: id(1), clientName: "Example client 1" },
+];
+
+// The engine demo's clients: the same example clients the panels above list, so rows and nodes line up.
+const EXAMPLE_STAGES = [
+  "lead",
+  "lead",
+  "demo_built",
+  "contacted",
+  "contacted",
+  "sitdown_booked",
+  "proposal_sent",
+  "won",
+  "building",
+  "live",
+  "live",
+  "proposal_sent",
+  "parked",
+] as const;
+const TOUCHED: Record<number, number> = { 0: -6, 1: -4, 3: -2, 7: -1 };
+export const EXAMPLE_SCENE: SceneData = {
+  clients: EXAMPLE_STAGES.map((stage, i) => ({
+    id: id(i + 1),
+    slug: `example-${i + 1}`,
+    name: `Example client ${i + 1}`,
+    stage,
+    nextAction: "Example next action",
+    nextDue: null,
+    due: i === 5 ? "overdue" : i === 6 ? "today" : null,
+    monthlyCents: i % 2 ? 14900 : 9900,
+    buildCents: i % 2 ? 149000 : 79000,
+    valueSource: "package",
+    packageName: i % 2 ? "Core" : "Launch",
+    checklistPct: stage === "building" ? 0.62 : stage === "won" ? 0.08 : null,
+    uptimePct: i === 9 ? 99.98 : i === 10 ? 99.4 : null,
+    alert: i === 10 ? "warn" : null,
+    touchedAt: i in TOUCHED ? iso(TOUCHED[i]) : null,
+  })),
+  mrrCents: 29800,
+  mrrTargetCents: 134000,
+  ring: ["current", "future", "future"],
+  gates: [24 / 90, 60 / 90, 1],
+  today: 22 / 90,
+  activityToday: 4,
+  latestActivityAt: null,
+  alertHigh: false,
+  dormant: false,
+  outreach: { doors: 61, conversations: 16, sitdowns: 3 },
+};
+
+/** Everything the focus sheet needs, assembled from the examples above. */
+export const EXAMPLE_CC: CommandCenterData = {
+  now: NOW,
+  scene: EXAMPLE_SCENE,
+  plan: EXAMPLE_PLAN,
+  activeClients: 4,
+  gateChecks: EXAMPLE_GATES,
+  hasClients: true,
+  revenue: EXAMPLE_REVENUE,
+  today: EXAMPLE_TODAY,
+  pipeline: EXAMPLE_PIPELINE,
+  outreach: EXAMPLE_OUTREACH,
+  outreachDefaults: {},
+  members: [
+    { id: id(901), name: "Partner One" },
+    { id: id(902), name: "Partner Two" },
+  ],
+  builds: EXAMPLE_BUILDS,
+  health: EXAMPLE_HEALTH,
+  activity: EXAMPLE_ACTIVITY,
+  names: { [id(901)]: "Partner One", [id(902)]: "Partner Two" },
+  clientNames: Object.fromEntries(EXAMPLE_SCENE.clients.map((c) => [c.id, c.name])),
+};

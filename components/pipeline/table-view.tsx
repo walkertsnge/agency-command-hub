@@ -67,7 +67,7 @@ export function PipelineTable({ cards }: { cards: PipelineCard[] }) {
           {rows.map((c) => (
             <Tr key={c.id} interactive>
               <Td>
-                <Link href={`/clients/${c.slug}`} className="rounded-xs text-ink hover:text-signal">
+                <Link href={`/clients/${c.slug}`} className="rounded-xs text-ink hover:text-amber">
                   {c.business_name}
                 </Link>
               </Td>

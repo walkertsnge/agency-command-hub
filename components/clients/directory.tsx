@@ -36,7 +36,7 @@ export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
               router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
             }}
             placeholder="Name, town or phone"
-            className="h-10 w-72 max-w-full rounded-xs border border-line-hi bg-bg px-3 text-[15px] text-ink placeholder:text-ink-dim hover:border-ink-dim focus-visible:border-signal"
+            className="h-10 w-72 max-w-full rounded-xs border border-line-hi bg-bg px-3 text-[15px] text-ink placeholder:text-ink-dim hover:border-ink-dim focus-visible:border-amber"
           />
         </label>
         <p className="tabular ml-auto text-[13px] text-ink-dim" aria-live="polite">
@@ -59,7 +59,7 @@ export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
           {rows.map((c) => (
             <Tr key={c.id} interactive>
               <Td>
-                <Link href={`/clients/${c.slug}`} className="rounded-xs font-medium text-ink hover:text-signal">
+                <Link href={`/clients/${c.slug}`} className="rounded-xs font-medium text-ink hover:text-amber">
                   {c.business_name}
                 </Link>
               </Td>
@@ -71,13 +71,13 @@ export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
               <Td className="text-ink-dim">{c.holder?.name}</Td>
               <Td className="whitespace-nowrap text-[13px]">
                 {c.whatsapp ? (
-                  <a href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer" className="rounded-xs text-ink-dim hover:text-signal">
+                  <a href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer" className="rounded-xs text-ink-dim hover:text-amber">
                     WhatsApp
                   </a>
                 ) : null}
                 {c.whatsapp && c.phone ? <span className="text-ink-faint"> · </span> : null}
                 {c.phone ? (
-                  <a href={`tel:${c.phone}`} className="tabular rounded-xs text-ink-dim hover:text-signal">
+                  <a href={`tel:${c.phone}`} className="tabular rounded-xs text-ink-dim hover:text-amber">
                     {c.phone}
                   </a>
                 ) : null}

@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 const tabClass = (active: boolean) =>
   cn(
-    "relative -mb-px h-10 px-3 text-[14px] whitespace-nowrap transition-colors duration-150",
+    "relative -mb-px h-11 rounded-t-xs px-3 text-[14px] whitespace-nowrap transition-colors duration-(--dur-hover)",
     active ? "text-ink" : "text-ink-dim hover:text-ink",
   );
 
@@ -16,7 +16,7 @@ export type TabItem = { id: string; label: string; content: ReactNode; disabled?
 
 /** The active-tab underline. Shared layoutId: it glides from the old tab to the new one. */
 function Indicator({ id }: { id: string }) {
-  return <motion.span aria-hidden layoutId={id} transition={{ type: "spring", stiffness: 520, damping: 42 }} className="absolute inset-x-0 bottom-0 h-px bg-signal" />;
+  return <motion.span aria-hidden layoutId={id} transition={{ type: "spring", stiffness: 380, damping: 36, mass: 0.9 }} className="absolute inset-x-2 -bottom-px h-0.5 rounded-pill bg-amber shadow-[0_0_10px_0_var(--amber-glow)]" />;
 }
 
 /** In-page tabs (ARIA tablist): arrow keys move between tabs, Home/End jump to the ends. */

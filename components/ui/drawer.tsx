@@ -46,15 +46,15 @@ export function Drawer({ open, onClose, title, description, children, footer, si
       }}
       style={{ width }}
       className={cn(
-        "drawer m-0 h-dvh max-h-dvh max-w-full border-line bg-surface p-0 text-ink",
-        side === "right" ? "ml-auto border-l" : "mr-auto border-r",
+        "drawer glass-raised fixed m-0 my-4 h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-1rem)] p-0 text-ink",
+        side === "right" ? "mr-2 ml-auto sm:mr-4" : "mr-auto ml-2 sm:ml-4",
       )}
       data-side={side}
     >
       <div className="flex h-full flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
-            <h2 id={titleId} className="text-lg">
+            <h2 id={titleId} className="text-lg font-medium">
               {title}
             </h2>
             {description ? (
@@ -63,7 +63,7 @@ export function Drawer({ open, onClose, title, description, children, footer, si
               </p>
             ) : null}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-xs text-ink-dim hover:bg-surface-2 hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-xs text-ink-dim hover:bg-amber-soft hover:text-ink sm:size-9">
             <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
               <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.2" />
             </svg>

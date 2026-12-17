@@ -17,7 +17,7 @@ export function useToast() {
 }
 
 const bar: Record<Tone, string> = {
-  info: "bg-signal",
+  info: "bg-amber",
   ok: "bg-ok",
   warn: "bg-warn",
   danger: "bg-danger",
@@ -87,14 +87,14 @@ function ToastCard({ toast, onDismiss }: { toast: Toast & { durationMs: number }
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative flex gap-3 border border-line-hi bg-surface-2 py-3 pr-3 pl-4"
+      className="glass-raised flex gap-3 overflow-hidden rounded-lg py-3 pr-3 pl-4"
     >
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-0.5", bar[toast.tone])} />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-ink">{toast.title}</p>
         {toast.body ? <p className="mt-0.5 text-[13px] text-ink-dim">{toast.body}</p> : null}
       </div>
-      <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="grid size-6 shrink-0 place-items-center rounded-xs text-ink-dim hover:bg-surface hover:text-ink">
+      <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="grid size-6 shrink-0 place-items-center rounded-xs text-ink-dim hover:bg-glass-solid hover:text-ink">
         <svg aria-hidden viewBox="0 0 10 10" className="size-2">
           <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.2" />
         </svg>

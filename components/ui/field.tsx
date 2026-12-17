@@ -2,8 +2,8 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xs border bg-bg px-3 text-ink placeholder:text-ink-dim/70 " +
-  "transition-colors duration-150 focus:border-signal focus:outline-none " +
+  "w-full rounded-xs border bg-bg-deep/40 px-3 text-ink placeholder:text-ink-dim/70 " +
+  "transition-colors duration-150 focus:border-amber focus:outline-none " +
   "disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint";
 
 type FieldShellProps = {
@@ -58,7 +58,7 @@ export function Input({ label, hint, error, id, className, ...props }: InputProp
         id={fieldId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(fieldId, error, hint)}
-        className={cn(control, "h-10", error ? "border-danger" : "border-line")}
+        className={cn(control, "h-10", error ? "border-danger" : "border-line-hi")}
         {...props}
       />
     </FieldShell>
@@ -82,7 +82,7 @@ export function Textarea({ label, hint, error, id, className, rows = 4, ...props
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(fieldId, error, hint)}
-        className={cn(control, "py-2", error ? "border-danger" : "border-line")}
+        className={cn(control, "py-2", error ? "border-danger" : "border-line-hi")}
         {...props}
       />
     </FieldShell>
@@ -109,7 +109,7 @@ export function Select({ label, hint, error, id, className, options, placeholder
           id={fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, hint)}
-          className={cn(control, "h-10 appearance-none pr-9", error ? "border-danger" : "border-line")}
+          className={cn(control, "h-10 appearance-none pr-9", error ? "border-danger" : "border-line-hi")}
           {...props}
         >
           {placeholder ? (

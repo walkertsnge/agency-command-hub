@@ -5,9 +5,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "border-signal bg-signal/10 text-signal hover:bg-signal/20",
-  secondary: "border-line-hi bg-surface text-ink hover:border-ink-dim hover:bg-surface-2",
-  ghost: "border-transparent bg-transparent text-ink-dim hover:bg-surface-2 hover:text-ink",
+  primary: "border-amber bg-amber-soft text-amber hover:bg-amber/25",
+  secondary: "border-glass-edge-hi bg-glass text-ink hover:border-amber/50 hover:bg-glass-2",
+  ghost: "border-transparent bg-transparent text-ink-dim hover:bg-amber-soft hover:text-ink",
   danger: "border-danger/70 bg-danger/10 text-danger hover:bg-danger/20",
 };
 
@@ -30,8 +30,8 @@ export function Button({ variant = "secondary", size = "md", loading = false, cl
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xs border font-medium whitespace-nowrap",
-        "transition-colors duration-150 ease-out",
+        "inline-flex pointer-coarse:min-h-11 items-center justify-center gap-2 rounded-xs border font-medium whitespace-nowrap",
+        "transition-[color,background-color,border-color,box-shadow] duration-(--dur-hover) ease-out",
         "disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-ink-faint",
         variants[variant],
         sizes[size],
@@ -47,6 +47,6 @@ export function Button({ variant = "secondary", size = "md", loading = false, cl
 
 function Spinner() {
   return (
-    <span aria-hidden className="size-3 animate-spin border border-current border-t-transparent motion-reduce:animate-none" />
+    <span aria-hidden className="size-3 animate-spin rounded-full border border-current border-t-transparent motion-reduce:animate-none" />
   );
 }

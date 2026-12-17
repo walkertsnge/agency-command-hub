@@ -1,11 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
-import { hydrated } from "./auth-helpers";
 import { expect, test } from "@playwright/test";
+import { hydrated, withoutWebGL } from "./auth-helpers";
+
+// The UI checks here do not exercise the 3D scene, and software WebGL on a small CI runner starves the page
+// (timeouts in unrelated tests). Every page in this file runs without WebGL, which also covers the fallback.
+test.beforeEach(({ page }) => withoutWebGL(page));
 
 test.describe("styleguide", () => {
   test("has no WCAG A/AA violations (axe)", async ({ page }) => {
     await page.goto("/styleguide");
-    await expect(page.getByRole("heading", { level: 1, name: "The cave" })).toBeVisible();
+    await hydrated(page);
+    await expect(page.getByRole("heading", { level: 1, name: "The Engine" })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
   });
@@ -13,6 +18,7 @@ test.describe("styleguide", () => {
   test("every focusable element shows a visible focus ring", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard check runs on desktop");
     await page.goto("/styleguide");
+    await hydrated(page);
     const missing: string[] = [];
     for (let i = 0; i < 60; i++) {
       await page.keyboard.press("Tab");
@@ -32,6 +38,7 @@ test.describe("styleguide", () => {
 
   test("tabs move with arrow keys", async ({ page }) => {
     await page.goto("/styleguide");
+    await hydrated(page);
     const tablist = page.getByRole("tablist", { name: "Example in-page tabs" });
     await tablist.getByRole("tab", { name: "Overview" }).focus();
     await page.keyboard.press("ArrowRight");
@@ -48,6 +55,7 @@ test.describe("styleguide", () => {
 
   test("drawer traps focus, closes on Escape and returns focus", async ({ page }) => {
     await page.goto("/styleguide");
+    await hydrated(page);
     const opener = page.getByRole("button", { name: "Open drawer" });
     await opener.click();
     const drawer = page.getByRole("dialog", { name: "Quick add lead" });
@@ -75,7 +83,41 @@ test.describe("styleguide", () => {
 
   test("toasts are announced", async ({ page }) => {
     await page.goto("/styleguide");
+    await hydrated(page);
     await page.getByRole("button", { name: "Success toast" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Payment recorded" })).toBeVisible();
+  });
+});
+
+test.describe("engine focus mode", () => {
+  // The logic under test (URL, Esc, Back, focus return) lives in the DOM.
+  test.use({ reducedMotion: "reduce" });
+  test("Focus docks the panel as a sheet; Esc and Back leave and return focus", async ({ page }) => {
+    await page.goto("/styleguide");
+    await hydrated(page);
+    const revenue = page.locator("#engine-root [data-panel=revenue]");
+    const focusRevenue = revenue.getByRole("button", { name: "Focus Revenue" });
+    await focusRevenue.click();
+    const sheet = page.getByRole("dialog", { name: "Focused: Revenue" });
+    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(/\?focus=revenue$/);
+    await expect(sheet.getByRole("button", { name: "Close Revenue focus" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page).not.toHaveURL(/focus=/);
+    await expect(focusRevenue).toBeFocused();
+
+    await page.locator("#engine-root [data-panel=builds]").getByRole("button", { name: "Focus Builds" }).click();
+    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeVisible();
+    // Back as the browser button does it; page.goBack() would also wait for a load event that a same-document
+    // traversal never fires on a busy dev server.
+    await page.evaluate(() => history.back());
+    await expect(page).not.toHaveURL(/focus=/);
+    await expect(page.getByRole("dialog", { name: "Focused: Builds" })).toBeHidden({ timeout: 10_000 });
+  });
+
+  test("?focus= opens that panel's sheet on load", async ({ page }) => {
+    await page.goto("/styleguide?focus=health");
+    await expect(page.getByRole("dialog", { name: "Focused: Client health" })).toBeVisible();
   });
 });

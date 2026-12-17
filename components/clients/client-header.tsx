@@ -24,7 +24,9 @@ function Fact({ label, children, testId }: { label: string; children: React.Reac
   );
 }
 
-export function ClientHeader({ client, holder, packages }: { client: ClientRow; holder: string | null; packages: PackageOption[] }) {
+export type BuildSummary = { pct: number | null; liveUrl: string | null; repoUrl: string | null };
+
+export function ClientHeader({ client, holder, packages, build }: { client: ClientRow; holder: string | null; packages: PackageOption[]; build: BuildSummary }) {
   const [moving, setMoving] = useState(false);
   const pkg = client.packages;
   const mrr = pkg && client.stage === "live" ? pkg.monthly_cents : null;
@@ -47,13 +49,20 @@ export function ClientHeader({ client, holder, packages }: { client: ClientRow; 
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 xl:grid-cols-7">
         <Fact label="Stage" testId="client-stage">
           <StatusPill status={stageTone(client.stage)}>{STAGE_LABEL[client.stage]}</StatusPill>
         </Fact>
         <Fact label="Package">{pkg ? `${pkg.name} · ${formatEur(pkg.build_cents)}` : <span className="text-ink-dim">None yet</span>}</Fact>
         <Fact label="MRR">
           <span className="tabular">{mrr != null ? formatEur(mrr) : <span className="text-ink-dim">–</span>}</span>
+        </Fact>
+        <Fact label="Build" testId="client-build">
+          {build.pct != null ? (
+            <a href={`/clients/${client.slug}/build`} className="tabular hover:text-signal">{`${build.pct}%`}</a>
+          ) : (
+            <span className="text-ink-dim">No site yet</span>
+          )}
         </Fact>
         <Fact label="Holder">{holder ?? <span className="text-ink-dim">Unassigned</span>}</Fact>
         <Fact label="SEPA mandate">
@@ -87,6 +96,16 @@ export function ClientHeader({ client, holder, packages }: { client: ClientRow; 
         {client.email ? (
           <a href={`mailto:${client.email}`} className={quick}>
             Email
+          </a>
+        ) : null}
+        {build.liveUrl ? (
+          <a href={build.liveUrl} target="_blank" rel="noreferrer" className={quick}>
+            Open live site
+          </a>
+        ) : null}
+        {build.repoUrl ? (
+          <a href={build.repoUrl} target="_blank" rel="noreferrer" className={quick}>
+            Open repo
           </a>
         ) : null}
         {client.website ? (

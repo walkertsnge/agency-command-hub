@@ -35,10 +35,28 @@ jobs:
       - name: Start Supabase
         run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
 
-      - name: RLS tests
+      # The monitor Edge Functions, served against the local stack with a throwaway shared secret.
+      - name: Serve Edge Functions
+        run: |
+          echo "CRON_SECRET=ci-only-cron-secret" > "$RUNNER_TEMP/functions.env"
+          nohup npx supabase functions serve --env-file "$RUNNER_TEMP/functions.env" > "$RUNNER_TEMP/functions.log" 2>&1 &
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/monitor-uptime || true)
+            if [ "$code" = "401" ]; then echo "functions ready"; exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/functions.log"; exit 1
+
+      - name: Database and Edge Function tests
         env:
           SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          FUNCTIONS_URL: http://127.0.0.1:54321/functions/v1
+          CRON_SECRET: ci-only-cron-secret
         run: npx vitest run --project db
+
+      - name: Edge Functions log
+        if: failure()
+        run: cat "$RUNNER_TEMP/functions.log" || true
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

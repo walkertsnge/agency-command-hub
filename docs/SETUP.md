@@ -35,8 +35,12 @@ Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then
 | `SUPABASE_SERVICE_ROLE_KEY` | Same page → **secret** key. Server and tests only, never `NEXT_PUBLIC_` |
 | `SUPABASE_DB_URL` | Database → Connect → session pooler URI. Only for running the RLS tests against a real database |
 | `E2E_OWNER_EMAIL`, `E2E_PARTNER_EMAIL` | The two team addresses, so Playwright can sign in as each role |
-| `CRON_SECRET`, `TOKEN_ENCRYPTION_KEY` | Generate with `openssl rand -base64 32` |
-| Stripe, Cloudflare, UptimeRobot, PageSpeed, GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (M3, M4, Phase 2) |
+| `CRON_SECRET`, `TOKEN_ENCRYPTION_KEY` | Generate with `openssl rand -base64 32`. `CRON_SECRET` goes in three places with the same value: `.dev.vars`/`wrangler secret put` (the hub's "Run PageSpeed now" buttons), `supabase secrets set` (the functions check it) and Vault (pg_cron sends it). See §4a |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom. **Read-only** permissions: Account · Cloudflare Pages · Read; Account · Registrar: Domains · Read (only if domains are on Cloudflare Registrar); Account · Account Analytics · Read; Zone · Zone · Read; Zone · SSL and Certificates · Read. Account resources: this account only; zone resources: all zones in it |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → any zone's Overview → API → Account ID (also in the URL after `dash.cloudflare.com/`) |
+| `UPTIMEROBOT_API_KEY` | UptimeRobot → Integrations & API → API → Main API key (read-only key also works). Optional: without it the uptime job checks each live URL itself |
+| `PAGESPEED_API_KEY` | Google Cloud console → APIs & Services → enable PageSpeed Insights API → Credentials → API key, restricted to that API. Optional but avoids the anonymous quota |
+| Stripe, GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (M4, Phase 2) |
 
 ## 4. Supabase project
 
@@ -69,6 +73,34 @@ After that, each person signs in at `/login` with a magic link, and their profil
 
 Every change is a new file in `supabase/migrations`. Apply it with `npx supabase db push` (link the project first with `npx supabase link --project-ref vockfoslybwmbytjhulj`). After any schema change, regenerate types with `npm run db:types`; this needs `SUPABASE_ACCESS_TOKEN` from `npx supabase login`.
 
+## 4a. Scheduled monitor jobs (M3)
+
+No job runs on the Worker. `pg_cron` calls four Edge Functions through `pg_net`, sending `CRON_SECRET` in an `x-cron-secret` header (never the service key, which would sit readable in `net.http_request_queue`):
+
+| Function | Schedule | Does |
+|---|---|---|
+| `monitor-uptime` | every 5 min | UptimeRobot status and 30-day %, else a HEAD/GET check of the live URL, retried once after 20 s. Down → critical `site_down` alert |
+| `monitor-deploys` | every 10 min | Latest production and preview deployment per Pages project. Failed build → `deploy_failed` alert |
+| `monitor-daily` | 04:15 UTC | Custom domain, SSL expiry (zones on this account, else "SSL unknown"), Registrar expiry, Web Analytics visits |
+| `monitor-pagespeed` | Mondays 04:30 UTC | Mobile performance score for production sites (also on demand from the Sites tab) |
+
+Alerts come from a trigger on `sites` (`private.evaluate_site_alerts`), so a check only records what it saw. Each run is logged in `job_runs` (kept 30 days) and shown under `/sites`.
+
+One-time setup on the hosted project (each step needs the owner's go-ahead):
+
+1. `npx supabase secrets set CRON_SECRET=… CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… UPTIMEROBOT_API_KEY=… PAGESPEED_API_KEY=…` (type them in your own terminal, never in chat).
+2. `npx supabase functions deploy monitor-uptime monitor-deploys monitor-daily monitor-pagespeed` (JWT verification is off for these in `supabase/config.jsonc`; they check the secret themselves).
+3. In the SQL editor, store the two values pg_cron needs in Vault:
+   ```sql
+   select vault.create_secret('https://vockfoslybwmbytjhulj.supabase.co', 'project_url');
+   select vault.create_secret('<the same CRON_SECRET>', 'cron_secret');
+   ```
+   Until both exist, `private.invoke_job` does nothing, so the cron jobs are harmless before setup.
+
+Locally: `npx supabase functions serve --env-file supabase/functions/.env` (git-ignored) with the same variables.
+
+**Web Analytics:** Cloudflare's RUM GraphQL dataset (`rumPageloadEventsAdaptiveGroups`) is not in the public docs, so the daily job treats it as best effort: if the query fails, visits stay "No data yet". It will be confirmed against the real token. No API exposes the "exclude EU visitors" setting either, so the build checklist step "Web Analytics set to Enable globally" is the control.
+
 ## 5. Run
 
 | Command | What it does |
@@ -86,7 +118,8 @@ Every change is a new file in `supabase/migrations`. Apply it with `npx supabase
 
 1. Type check, lint, unit tests.
 2. Starts a local Supabase stack in Docker (all migrations applied), then runs the RLS tests. These include the `approval_log` UPDATE/DELETE rejection.
-3. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2 acceptance flow.
+3. Serves the monitor Edge Functions against that stack with a throwaway `CRON_SECRET` and checks the M3 downtime path end to end: a production site whose URL refuses connections gets a critical `site_down` alert from one `monitor-uptime` run.
+4. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2 and M3 acceptance flows.
 
 CI never touches the hosted database.
 

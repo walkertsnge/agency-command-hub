@@ -33,23 +33,27 @@ const docSchema = z.object({
   mime: z.string().max(120).optional(),
 });
 
-export async function registerDocument(input: z.input<typeof docSchema>): Promise<ActionResult> {
+export async function registerDocument(input: z.input<typeof docSchema>): Promise<ActionResult<{ id: string }>> {
   const parsed = docSchema.safeParse(input);
   if (!parsed.success || !ownPath(parsed.data.clientId).safeParse(parsed.data.path).success) return { ok: false, error: "Check the file details" };
   const { profile, supabase } = await session();
   const d = parsed.data;
-  const { error } = await supabase.from("documents").insert({
-    client_id: d.clientId,
-    path: d.path,
-    title: d.title,
-    category: d.category,
-    size_bytes: d.size,
-    mime_type: d.mime ?? null,
-    uploaded_by: profile.id,
-  });
-  if (error) return { ok: false, error: "Could not record the file." };
+  const { data, error } = await supabase
+    .from("documents")
+    .insert({
+      client_id: d.clientId,
+      path: d.path,
+      title: d.title,
+      category: d.category,
+      size_bytes: d.size,
+      mime_type: d.mime ?? null,
+      uploaded_by: profile.id,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, error: "Could not record the file." };
   revalidatePath(`/clients/${await slugOf(supabase, d.clientId)}`, "layout");
-  return { ok: true, data: undefined };
+  return { ok: true, data: { id: data.id } };
 }
 
 /** A signed URL valid for 60 seconds: files are never public. */

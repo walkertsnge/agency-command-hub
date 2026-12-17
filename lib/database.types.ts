@@ -827,6 +827,13 @@ export type Database = {
         }
         Relationships: []
       }
+      job_runs: {
+        Row: { detail: Json; finished_at: string | null; id: string; job: string; ok: boolean | null; started_at: string }
+        ComputedFields: never
+        Insert: { detail?: Json; finished_at?: string | null; id?: string; job: string; ok?: boolean | null; started_at?: string }
+        Update: { detail?: Json; finished_at?: string | null; id?: string; job?: string; ok?: boolean | null; started_at?: string }
+        Relationships: []
+      }
       monthly_reports: {
         Row: {
           client_id: string
@@ -1133,91 +1140,127 @@ export type Database = {
       sites: {
         Row: {
           analytics_excludes_eu: boolean | null
+          analytics_site_tag: string | null
+          analytics_top_pages: Json | null
+          brief_generated_at: string | null
+          brief_md: string | null
           client_id: string
           created_at: string
-          domain: string | null
+          deploys: Json
+          design_decision: string | null
+          design_notes: string | null
           domain_auto_renew: boolean | null
           domain_expires_at: string | null
+          domain: string | null
           id: string
           kind: Database["public"]["Enums"]["site_kind"]
+          label: string | null
           last_deploy_at: string | null
           last_deploy_commit: string | null
           last_deploy_status: string | null
+          monitor_errors: Json
           pagespeed_at: string | null
           pagespeed_mobile: number | null
           preview_url: string | null
           prod_url: string | null
           production_branch: string | null
-          provider: string
           provider_project_id: string | null
+          provider: string
           repo_url: string | null
           ssl_expires_at: string | null
           ssl_status: string | null
           status: string
           updated_at: string
+          uptime_checked_at: string | null
+          uptime_detail: string | null
           uptime_monitor_id: string | null
           uptime_pct_30d: number | null
           uptime_status: string | null
           visits_30d: number | null
+          zone_id: string | null
         }
         ComputedFields: never
         Insert: {
           analytics_excludes_eu?: boolean | null
+          analytics_site_tag?: string | null
+          analytics_top_pages?: Json | null
+          brief_generated_at?: string | null
+          brief_md?: string | null
           client_id: string
           created_at?: string
-          domain?: string | null
+          deploys?: Json
+          design_decision?: string | null
+          design_notes?: string | null
           domain_auto_renew?: boolean | null
           domain_expires_at?: string | null
+          domain?: string | null
           id?: string
           kind: Database["public"]["Enums"]["site_kind"]
+          label?: string | null
           last_deploy_at?: string | null
           last_deploy_commit?: string | null
           last_deploy_status?: string | null
+          monitor_errors?: Json
           pagespeed_at?: string | null
           pagespeed_mobile?: number | null
           preview_url?: string | null
           prod_url?: string | null
           production_branch?: string | null
-          provider?: string
           provider_project_id?: string | null
+          provider?: string
           repo_url?: string | null
           ssl_expires_at?: string | null
           ssl_status?: string | null
           status?: string
           updated_at?: string
+          uptime_checked_at?: string | null
+          uptime_detail?: string | null
           uptime_monitor_id?: string | null
           uptime_pct_30d?: number | null
           uptime_status?: string | null
           visits_30d?: number | null
+          zone_id?: string | null
         }
         Update: {
           analytics_excludes_eu?: boolean | null
+          analytics_site_tag?: string | null
+          analytics_top_pages?: Json | null
+          brief_generated_at?: string | null
+          brief_md?: string | null
           client_id?: string
           created_at?: string
-          domain?: string | null
+          deploys?: Json
+          design_decision?: string | null
+          design_notes?: string | null
           domain_auto_renew?: boolean | null
           domain_expires_at?: string | null
+          domain?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["site_kind"]
+          label?: string | null
           last_deploy_at?: string | null
           last_deploy_commit?: string | null
           last_deploy_status?: string | null
+          monitor_errors?: Json
           pagespeed_at?: string | null
           pagespeed_mobile?: number | null
           preview_url?: string | null
           prod_url?: string | null
           production_branch?: string | null
-          provider?: string
           provider_project_id?: string | null
+          provider?: string
           repo_url?: string | null
           ssl_expires_at?: string | null
           ssl_status?: string | null
           status?: string
           updated_at?: string
+          uptime_checked_at?: string | null
+          uptime_detail?: string | null
           uptime_monitor_id?: string | null
           uptime_pct_30d?: number | null
           uptime_status?: string | null
           visits_30d?: number | null
+          zone_id?: string | null
         }
         Relationships: [
           {
@@ -1347,9 +1390,15 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      site_progress: {
+        Row: { client_id: string | null; done: number | null; pct: number | null; site_id: string | null; total: number | null }
+        Relationships: []
+      }
     }
     Functions: {
+      monitor_job_error: { Args: { p_error: string | null; p_job: string; p_site: string }; Returns: undefined }
+      monitor_record_deploys: { Args: { p_preview: Json; p_production: Json; p_site: string }; Returns: undefined }
+      monitor_record_uptime: { Args: { p_detail: string | null; p_site: string; p_up: boolean; p_uptime_pct?: number }; Returns: undefined }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {
         Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }

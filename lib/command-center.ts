@@ -2,6 +2,7 @@ import "server-only";
 import type { SceneClient, SceneData } from "@/components/command-center/scene-data";
 import type { RingState } from "@/components/command-center/palette";
 import { getProfile } from "@/lib/auth/session";
+import { taxReserve } from "@/lib/money";
 import { listMembers, listPackages, listPipeline } from "@/lib/clients/queries";
 import { daysSince, STAGE_LABEL, type DepositStatus, type Stage } from "@/lib/pipeline";
 import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseIndex, phaseProgress, planDay, PLAN_DAYS, type PlanPhase } from "@/lib/plan";
@@ -144,9 +145,8 @@ export async function getCommandCenter() {
         retainerCents: pays.filter((p) => p.kind === "retainer").reduce((n, p) => n + p.amount_cents, 0),
       }
     : null;
-  const reserveCents = anyPayments
-    ? Math.round(pays.reduce((n, p) => n + p.amount_cents, 0) * 0.41) - (reserveQ.data ?? []).reduce((n, r) => n + r.amount_cents, 0)
-    : null;
+  // All-time on both sides: `pays` is this month only.
+  const reserveCents = taxReserve(allPays, reserveQ.data ?? []);
   const pipelineCents = cards.filter((c) => OPEN.includes(c.stage)).reduce((sum, c) => sum + (c.package?.build_cents ?? 0), 0);
   const core = packages.find((p) => p.key === "core");
   const revenue: Revenue = {

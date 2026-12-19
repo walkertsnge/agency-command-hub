@@ -35,10 +35,10 @@ jobs:
       - name: Start Supabase
         run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
 
-      # The monitor Edge Functions, served against the local stack with a throwaway shared secret.
+      # The Edge Functions, served against the local stack with throwaway secrets.
       - name: Serve Edge Functions
         run: |
-          echo "CRON_SECRET=ci-only-cron-secret" > "$RUNNER_TEMP/functions.env"
+          printf 'CRON_SECRET=ci-only-cron-secret\nSTRIPE_WEBHOOK_SECRET=whsec_ci_only\n' > "$RUNNER_TEMP/functions.env"
           nohup npx supabase functions serve --env-file "$RUNNER_TEMP/functions.env" > "$RUNNER_TEMP/functions.log" 2>&1 &
           for i in $(seq 1 90); do
             code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/monitor-uptime || true)
@@ -52,6 +52,7 @@ jobs:
           SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
           FUNCTIONS_URL: http://127.0.0.1:54321/functions/v1
           CRON_SECRET: ci-only-cron-secret
+          STRIPE_WEBHOOK_SECRET: whsec_ci_only
         run: npx vitest run --project db
 
       - name: Edge Functions log

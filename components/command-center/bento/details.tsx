@@ -88,7 +88,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
     revenue: (
       <div className="flex flex-col gap-4">
         <dl>
-          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions (M4)" />
+          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
           <Row k="Day-90 target" v={r.targetCents == null ? none : formatEur(r.targetCents)} source="plan targets" />
           <Row k="To go" v={r.mrrCents == null || r.targetCents == null ? none : formatEur(Math.max(0, r.targetCents - r.mrrCents))} />
           <Row k="Weeks left" v={r.weeksLeft == null ? none : r.weeksLeft.toFixed(1)} source="plan start date" />
@@ -96,8 +96,8 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
         </dl>
         <Section title="Collected this month">
           <dl>
-            <Row k="Builds" v={r.collected ? formatEur(r.collected.buildCents) : none} source="payments this month (M4)" />
-            <Row k="Retainers" v={r.collected ? formatEur(r.collected.retainerCents) : none} source="payments this month (M4)" />
+            <Row k="Builds" v={r.collected ? formatEur(r.collected.buildCents) : none} source="payments this month" />
+            <Row k="Retainers" v={r.collected ? formatEur(r.collected.retainerCents) : none} source="payments this month" />
             <Row k="Tax reserve to set aside" v={r.reserveCents == null ? none : formatEur(r.reserveCents)} source="payments × (21% IVA + 20% IRPF) − reserve transfers" />
           </dl>
           <p className="mt-1 text-[12px] text-ink-faint">The reserve is a guide, not tax advice.</p>
@@ -113,7 +113,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
               ))}
             </ol>
           ) : (
-            <p className="text-[14px] text-ink-dim">No data yet: weeks fill in once subscriptions sync (M4).</p>
+            <p className="text-[14px] text-ink-dim">No data yet: weeks fill in once subscriptions sync.</p>
           )}
         </Section>
       </div>

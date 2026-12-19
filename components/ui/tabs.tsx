@@ -16,7 +16,7 @@ export type TabItem = { id: string; label: string; content: ReactNode; disabled?
 
 /** The active-tab underline. Shared layoutId: it glides from the old tab to the new one. */
 function Indicator({ id }: { id: string }) {
-  return <motion.span aria-hidden layoutId={id} transition={{ type: "spring", stiffness: 380, damping: 36, mass: 0.9 }} className="absolute inset-x-2 -bottom-px h-0.5 rounded-pill bg-amber shadow-[0_0_10px_0_var(--amber-glow)]" />;
+  return <motion.span aria-hidden layoutId={id} transition={{ type: "spring", stiffness: 380, damping: 36, mass: 0.9 }} className="absolute inset-x-2 bottom-px h-0.5 rounded-pill bg-amber shadow-[0_0_10px_0_var(--amber-glow)]" />;
 }
 
 /** In-page tabs (ARIA tablist): arrow keys move between tabs, Home/End jump to the ends. */
@@ -42,7 +42,7 @@ export function Tabs({ items, defaultTab, label }: { items: TabItem[]; defaultTa
 
   return (
     <div>
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
         {items.map((t) => {
           const selected = t.id === active;
           return (
@@ -90,7 +90,7 @@ export type TabLink = { href: string; label: string; exact?: boolean };
 export function TabNav({ items, label }: { items: TabLink[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
+    <nav aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
       {items.map((t) => {
         const active = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
         return (

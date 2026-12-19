@@ -40,7 +40,8 @@ Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → any zone's Overview → API → Account ID (also in the URL after `dash.cloudflare.com/`) |
 | `UPTIMEROBOT_API_KEY` | UptimeRobot → Integrations & API → API → Main API key (read-only key also works). Optional: without it the uptime job checks each live URL itself |
 | `PAGESPEED_API_KEY` | Google Cloud console → APIs & Services → enable PageSpeed Insights API → Credentials → API key, restricted to that API. Optional but avoids the anonymous quota |
-| Stripe, GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (M4, Phase 2) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ALLOW_LIVE` | Stripe dashboard, see §4b. Edge Function secrets only: the hub never reads them |
+| GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (Phase 2) |
 
 ## 4. Supabase project
 
@@ -101,6 +102,32 @@ Locally: `npx supabase functions serve --env-file supabase/functions/.env` (git-
 
 **Web Analytics:** Cloudflare's RUM GraphQL dataset (`rumPageloadEventsAdaptiveGroups`) is not in the public docs, so the daily job treats it as best effort: if the query fails, visits stay "No data yet". It will be confirmed against the real token. No API exposes the "exclude EU visitors" setting either, so the build checklist step "Web Analytics set to Enable globally" is the control.
 
+## 4b. Stripe (M4, test mode)
+
+Stripe is called only from Supabase Edge Functions:
+
+| Function | Called by | Does |
+|---|---|---|
+| `stripe-webhook` | Stripe | Checks the signature, stores the event once by its ID, then books it |
+| `stripe-checkout` | The proposal page | Opens the deposit payment or the SEPA direct debit for an accepted proposal |
+| `stripe-reconcile` | pg_cron, daily 03:45 UTC | Books any event of the last three days that the webhook missed |
+
+A second cron job (`stripe-pending`, every 5 minutes) retries stored events that failed. A live key or a live event is refused unless `STRIPE_ALLOW_LIVE` is `true`.
+
+One-time setup. Do every step with the dashboard in **test mode**:
+
+1. **Payment methods:** Settings → Payments → Payment methods. Turn on Cards and SEPA Direct Debit.
+2. **Key:** Developers → API keys → Create restricted key. Give it Customers: Write, Checkout Sessions: Write and Events: Read, and leave the rest at None. If Stripe rejects a call, the `stripe-checkout` log names the missing permission.
+3. **Webhook:** Developers → Webhooks → add a destination for your own account.
+   - Payload: **Snapshot** (not Thin). API version: `2026-12-16.endive`, or the latest offered.
+   - Events: `payment_intent.succeeded`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `mandate.updated`.
+   - Endpoint URL: `https://vockfoslybwmbytjhulj.supabase.co/functions/v1/stripe-webhook`
+4. **Secrets:** Supabase dashboard → Edge Functions → Secrets. Add `STRIPE_SECRET_KEY` (`rk_test_…`) and `STRIPE_WEBHOOK_SECRET` (`whsec_…`, shown on the webhook's page). Never paste them in chat.
+
+No products or prices are needed: each checkout carries the proposal's own prices, IVA included.
+
+**Factura numbers** are typed in by hand from Holded or Quipu, on `/revenue` or the client's Money tab.
+
 ## 5. Run
 
 | Command | What it does |
@@ -119,7 +146,8 @@ Locally: `npx supabase functions serve --env-file supabase/functions/.env` (git-
 1. Type check, lint, unit tests.
 2. Starts a local Supabase stack in Docker (all migrations applied), then runs the RLS tests. These include the `approval_log` UPDATE/DELETE rejection.
 3. Serves the monitor Edge Functions against that stack with a throwaway `CRON_SECRET` and checks the M3 downtime path end to end: a production site whose URL refuses connections gets a critical `site_down` alert from one `monitor-uptime` run.
-4. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2 and M3 acceptance flows.
+4. Sends a signed Stripe event twice to the served `stripe-webhook` function (throwaway signing secret) and checks it is booked once. Nothing calls Stripe.
+5. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2, M3 and M4 acceptance flows.
 
 CI never touches the hosted database.
 

@@ -471,7 +471,12 @@
     "monitor-uptime": { "verify_jwt": false },
     "monitor-deploys": { "verify_jwt": false },
     "monitor-daily": { "verify_jwt": false },
-    "monitor-pagespeed": { "verify_jwt": false }
+    "monitor-pagespeed": { "verify_jwt": false },
+    // M4. Stripe signs its webhooks, the checkout function checks the proposal token, and the
+    // reconcile job checks CRON_SECRET: none of them has a user JWT.
+    "stripe-webhook": { "verify_jwt": false },
+    "stripe-checkout": { "verify_jwt": false },
+    "stripe-reconcile": { "verify_jwt": false }
   },
 
   "analytics": {

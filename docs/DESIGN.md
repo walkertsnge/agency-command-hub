@@ -147,7 +147,7 @@ No boot sequence, no panel entry, no breathing (the orb holds mid-breath), no mo
 
 ## 7. Other screens
 
-Every other screen uses the same parts: glass panels on the warm-black canvas, hairlines, mono figures, amber for interaction, gold for money, status glyphs with words, and `EmptyState` (with optional Part B art) instead of an empty chart. Charts: hairline axes, one gold or amber series, mono 12px labels, "No data yet" rather than an empty chart. The sign-in page sits on its own backdrop (Part B `login-backdrop.webp`, else a dim ember glow).
+Every other screen uses the same parts: glass panels on the warm-black canvas, hairlines, mono figures, amber for interaction, gold for money, status glyphs with words, and `EmptyState` (with optional Part B art) instead of an empty chart. Charts: hairline axes, one gold series, or two as `--chart-build` and `--chart-retainer` with a legend and a table view, mono 12px axis labels, "No data yet" rather than an empty chart. The sign-in page sits on its own backdrop (Part B `login-backdrop.webp`, else a dim ember glow).
 
 ## 8. Accessibility checklist
 

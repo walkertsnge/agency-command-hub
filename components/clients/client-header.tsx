@@ -26,10 +26,9 @@ function Fact({ label, children, testId }: { label: string; children: React.Reac
 
 export type BuildSummary = { pct: number | null; liveUrl: string | null; repoUrl: string | null };
 
-export function ClientHeader({ client, holder, packages, build }: { client: ClientRow; holder: string | null; packages: PackageOption[]; build: BuildSummary }) {
+export function ClientHeader({ client, holder, packages, build, mrrCents }: { client: ClientRow; holder: string | null; packages: PackageOption[]; build: BuildSummary; mrrCents: number | null }) {
   const [moving, setMoving] = useState(false);
   const pkg = client.packages;
-  const mrr = pkg && client.stage === "live" ? pkg.monthly_cents : null;
 
   return (
     <header className="mb-6 border-b border-line pb-5">
@@ -55,7 +54,7 @@ export function ClientHeader({ client, holder, packages, build }: { client: Clie
         </Fact>
         <Fact label="Package">{pkg ? `${pkg.name} · ${formatEur(pkg.build_cents)}` : <span className="text-ink-dim">None yet</span>}</Fact>
         <Fact label="MRR">
-          <span className="tabular">{mrr != null ? formatEur(mrr) : <span className="text-ink-dim">–</span>}</span>
+          <span className="tabular">{mrrCents != null ? formatEur(mrrCents) : <span className="text-ink-dim">–</span>}</span>
         </Fact>
         <Fact label="Build" testId="client-build">
           {build.pct != null ? (

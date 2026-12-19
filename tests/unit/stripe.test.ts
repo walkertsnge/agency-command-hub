@@ -50,7 +50,7 @@ describe("sessionParams", () => {
     const p = sessionParams("retainer", proposal(), "cus_1", NOW);
     expect(p).toMatchObject({
       mode: "subscription",
-      payment_method_types: ["sepa_debit"],
+      allowed_payment_method_types: ["sepa_debit"],
       line_items: [{ price_data: { unit_amount: 18_029, recurring: { interval: "month" } } }],
       subscription_data: { trial_end: Date.parse("2027-02-01T09:00:00Z") / 1000, metadata: { min_term_months: "12" } },
     });
@@ -75,8 +75,8 @@ describe("openCheckout", () => {
   it("creates the customer and one session, and remembers both", async () => {
     const f = fakes({ proposals: [proposal()], clients: [client] });
     expect(await openCheckout(f.db, f.stripe, TOKEN, "deposit", NOW)).toEqual({ status: "open", url: "https://checkout.stripe.com/new" });
-    expect(f.customers).toHaveBeenCalledWith({ name: "Sol Pools", metadata: { client_id: "client-1" } }, { idempotencyKey: "customer-client-1" });
-    expect(f.create).toHaveBeenCalledWith(expect.objectContaining({ customer: "cus_new" }), { idempotencyKey: "prop-1-deposit-first" });
+    expect(f.customers).toHaveBeenCalledWith({ name: "Sol Pools", metadata: { client_id: "client-1" } }, { idempotencyKey: `customer-client-1-${NOW / 60_000}` });
+    expect(f.create).toHaveBeenCalledWith(expect.objectContaining({ customer: "cus_new" }), { idempotencyKey: `prop-1-deposit-first-${NOW / 60_000}` });
     expect(f.update).toHaveBeenCalledWith("clients", "client-1", { stripe_customer_id: "cus_new" });
     expect(f.update).toHaveBeenCalledWith("proposals", "prop-1", { checkout: { deposit: { id: "cs_new" } } });
   });
@@ -89,7 +89,7 @@ describe("openCheckout", () => {
 
     const expired = fakes({ proposals: [p], clients: [{ ...client, stripe_customer_id: "cus_1" }] }, { status: "expired" });
     await openCheckout(expired.db, expired.stripe, TOKEN, "deposit", NOW);
-    expect(expired.create).toHaveBeenCalledWith(expect.objectContaining({ customer: "cus_1" }), { idempotencyKey: "prop-1-deposit-cs_old" });
+    expect(expired.create).toHaveBeenCalledWith(expect.objectContaining({ customer: "cus_1" }), { idempotencyKey: `prop-1-deposit-cs_old-${NOW / 60_000}` });
     expect(expired.customers).not.toHaveBeenCalled();
   });
 
@@ -106,6 +106,14 @@ describe("openCheckout", () => {
   it("lets the client try again after a failed payment", async () => {
     const f = fakes({ proposals: [proposal({ checkout: { deposit: { id: "cs_old" } } })], clients: [client], alerts: [{ id: "a" }] }, { status: "complete" });
     expect((await openCheckout(f.db, f.stripe, TOKEN, "deposit", NOW)).status).toBe("open");
+  });
+
+  it("opens one page for a double click, but asks Stripe afresh a minute later", async () => {
+    const f = fakes({ proposals: [proposal()], clients: [{ ...client, stripe_customer_id: "cus_1" }] });
+    for (const at of [NOW, NOW + 2_000, NOW + 60_000]) await openCheckout(f.db, f.stripe, TOKEN, "retainer", at);
+    const [first, again, later] = f.create.mock.calls.map((c) => (c as unknown[])[1]);
+    expect(again).toEqual(first);
+    expect(later).not.toEqual(first);
   });
 
   it("offers nothing for an unaccepted proposal, a bad token, or a balance before the deposit", async () => {

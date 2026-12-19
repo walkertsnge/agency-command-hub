@@ -138,7 +138,7 @@ export function sessionParams(kind: CheckoutKind, p: ProposalRow, customer: stri
     return {
       ...base,
       mode: "subscription",
-      payment_method_types: ["sepa_debit"],
+      allowed_payment_method_types: ["sepa_debit"],
       line_items: [{ quantity: 1, price_data: { ...price(withIva(p.monthly_cents), `${pkg}: monthly retainer`), recurring: { interval: "month" } } }],
       subscription_data: { metadata, description: `${pkg}: monthly retainer`, ...(trialEnd ? { trial_end: trialEnd } : {}) },
     };
@@ -190,18 +190,21 @@ export async function openCheckout(db: Pick<Db, "select" | "update">, stripe: St
     if (session.status === "complete" && !failed) return { status: "done" }; // paid; the webhook is on its way
   }
 
+  // One request per minute, so a double click opens one page. Not longer: Stripe replays a failed
+  // answer for the same key for a day, which would lock the client out after the cause is fixed.
+  const minute = Math.floor(now / 60_000);
   const [client] = await db.select<ClientRow>(`clients?id=eq.${p.client_id}&select=id,business_name,email,stripe_customer_id`);
   let customer = client.stripe_customer_id;
   if (!customer) {
     const created = await stripe.customers.create(
       { name: client.business_name, ...(client.email ? { email: client.email } : {}), metadata: { client_id: client.id } },
-      { idempotencyKey: `customer-${client.id}` },
+      { idempotencyKey: `customer-${client.id}-${minute}` },
     );
     customer = created.id;
     await db.update("clients", client.id, { stripe_customer_id: customer });
   }
 
-  const session = await stripe.checkout.sessions.create(sessionParams(kind, p, customer, now), { idempotencyKey: `${p.id}-${kind}-${previous ?? "first"}` });
+  const session = await stripe.checkout.sessions.create(sessionParams(kind, p, customer, now), { idempotencyKey: `${p.id}-${kind}-${previous ?? "first"}-${minute}` });
   await db.update("proposals", p.id, { checkout: { ...p.checkout, [kind]: { id: session.id } } });
   if (!session.url) throw new Error("Stripe returned no checkout page");
   return { status: "open", url: session.url };

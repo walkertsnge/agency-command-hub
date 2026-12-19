@@ -365,6 +365,13 @@ export type Database = {
             foreignKeyName: "checklist_items_site_id_fkey"
             columns: ["site_id"]
             isOneToOne: false
+            referencedRelation: "site_progress"
+            referencedColumns: ["site_id"]
+          },
+          {
+            foreignKeyName: "checklist_items_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
             referencedRelation: "sites"
             referencedColumns: ["id"]
           },
@@ -677,6 +684,13 @@ export type Database = {
             foreignKeyName: "edit_requests_site_id_fkey"
             columns: ["site_id"]
             isOneToOne: false
+            referencedRelation: "site_progress"
+            referencedColumns: ["site_id"]
+          },
+          {
+            foreignKeyName: "edit_requests_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
             referencedRelation: "sites"
             referencedColumns: ["id"]
           },
@@ -828,10 +842,31 @@ export type Database = {
         Relationships: []
       }
       job_runs: {
-        Row: { detail: Json; finished_at: string | null; id: string; job: string; ok: boolean | null; started_at: string }
+        Row: {
+          detail: NonNullable<Json>
+          finished_at: string | null
+          id: string
+          job: string
+          ok: boolean | null
+          started_at: string
+        }
         ComputedFields: never
-        Insert: { detail?: Json; finished_at?: string | null; id?: string; job: string; ok?: boolean | null; started_at?: string }
-        Update: { detail?: Json; finished_at?: string | null; id?: string; job?: string; ok?: boolean | null; started_at?: string }
+        Insert: {
+          detail?: NonNullable<Json>
+          finished_at?: string | null
+          id?: string
+          job: string
+          ok?: boolean | null
+          started_at?: string
+        }
+        Update: {
+          detail?: NonNullable<Json>
+          finished_at?: string | null
+          id?: string
+          job?: string
+          ok?: boolean | null
+          started_at?: string
+        }
         Relationships: []
       }
       monthly_reports: {
@@ -978,17 +1013,17 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "payments_recorded_by_fkey"
-            columns: ["recorded_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "payments_proposal_id_fkey"
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -1196,26 +1231,26 @@ export type Database = {
           brief_md: string | null
           client_id: string
           created_at: string
-          deploys: Json
+          deploys: NonNullable<Json>
           design_decision: string | null
           design_notes: string | null
+          domain: string | null
           domain_auto_renew: boolean | null
           domain_expires_at: string | null
-          domain: string | null
           id: string
           kind: Database["public"]["Enums"]["site_kind"]
           label: string | null
           last_deploy_at: string | null
           last_deploy_commit: string | null
           last_deploy_status: string | null
-          monitor_errors: Json
+          monitor_errors: NonNullable<Json>
           pagespeed_at: string | null
           pagespeed_mobile: number | null
           preview_url: string | null
           prod_url: string | null
           production_branch: string | null
-          provider_project_id: string | null
           provider: string
+          provider_project_id: string | null
           repo_url: string | null
           ssl_expires_at: string | null
           ssl_status: string | null
@@ -1238,26 +1273,26 @@ export type Database = {
           brief_md?: string | null
           client_id: string
           created_at?: string
-          deploys?: Json
+          deploys?: NonNullable<Json>
           design_decision?: string | null
           design_notes?: string | null
+          domain?: string | null
           domain_auto_renew?: boolean | null
           domain_expires_at?: string | null
-          domain?: string | null
           id?: string
           kind: Database["public"]["Enums"]["site_kind"]
           label?: string | null
           last_deploy_at?: string | null
           last_deploy_commit?: string | null
           last_deploy_status?: string | null
-          monitor_errors?: Json
+          monitor_errors?: NonNullable<Json>
           pagespeed_at?: string | null
           pagespeed_mobile?: number | null
           preview_url?: string | null
           prod_url?: string | null
           production_branch?: string | null
-          provider_project_id?: string | null
           provider?: string
+          provider_project_id?: string | null
           repo_url?: string | null
           ssl_expires_at?: string | null
           ssl_status?: string | null
@@ -1279,26 +1314,26 @@ export type Database = {
           brief_md?: string | null
           client_id?: string
           created_at?: string
-          deploys?: Json
+          deploys?: NonNullable<Json>
           design_decision?: string | null
           design_notes?: string | null
+          domain?: string | null
           domain_auto_renew?: boolean | null
           domain_expires_at?: string | null
-          domain?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["site_kind"]
           label?: string | null
           last_deploy_at?: string | null
           last_deploy_commit?: string | null
           last_deploy_status?: string | null
-          monitor_errors?: Json
+          monitor_errors?: NonNullable<Json>
           pagespeed_at?: string | null
           pagespeed_mobile?: number | null
           preview_url?: string | null
           prod_url?: string | null
           production_branch?: string | null
-          provider_project_id?: string | null
           provider?: string
+          provider_project_id?: string | null
           repo_url?: string | null
           ssl_expires_at?: string | null
           ssl_status?: string | null
@@ -1466,20 +1501,26 @@ export type Database = {
     }
     Views: {
       site_progress: {
-        Row: { client_id: string | null; done: number | null; pct: number | null; site_id: string | null; total: number | null }
-        Relationships: []
+        Row: {
+          client_id: string | null
+          done: number | null
+          pct: number | null
+          site_id: string | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "sites_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Functions: {
-      monitor_job_error: { Args: { p_error: string | null; p_job: string; p_site: string }; Returns: undefined }
-      monitor_record_deploys: { Args: { p_preview: Json; p_production: Json; p_site: string }; Returns: undefined }
-      monitor_record_uptime: { Args: { p_detail: string | null; p_site: string; p_up: boolean; p_uptime_pct?: number }; Returns: undefined }
-      proposal_accept: { Args: { p_name: string; p_token: string }; Returns: boolean }
-      proposal_decline: { Args: { p_token: string }; Returns: boolean }
-      proposal_get: { Args: { p_token: string }; Returns: Json }
-      proposal_mark_viewed: { Args: { p_token: string }; Returns: undefined }
-      stripe_process_event: { Args: { p_event_id: string }; Returns: string }
-      stripe_store_event: { Args: { p_event: Json }; Returns: boolean }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {
         Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }
@@ -1498,6 +1539,32 @@ export type Database = {
         }
         Returns: boolean
       }
+      monitor_job_error: {
+        Args: { p_error: string; p_job: string; p_site: string }
+        Returns: undefined
+      }
+      monitor_record_deploys: {
+        Args: { p_preview: Json; p_production: Json; p_site: string }
+        Returns: undefined
+      }
+      monitor_record_uptime: {
+        Args: {
+          p_detail: string
+          p_site: string
+          p_up: boolean
+          p_uptime_pct?: number
+        }
+        Returns: undefined
+      }
+      proposal_accept: {
+        Args: { p_name: string; p_token: string }
+        Returns: boolean
+      }
+      proposal_decline: { Args: { p_token: string }; Returns: boolean }
+      proposal_get: { Args: { p_token: string }; Returns: Json }
+      proposal_mark_viewed: { Args: { p_token: string }; Returns: undefined }
+      stripe_process_event: { Args: { p_event_id: string }; Returns: string }
+      stripe_store_event: { Args: { p_event: Json }; Returns: boolean }
     }
     Enums: {
       alert_severity: "info" | "warn" | "critical"

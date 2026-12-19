@@ -73,7 +73,7 @@ test.describe.serial("M4: proposal, payments and revenue", () => {
     await expect(page.getByText("minimum term of 12 months")).toBeVisible();
 
     await page.getByRole("button", { name: "Accept proposal" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /name/i })).toBeVisible();
+    await expect(page.getByText("Write your full name to accept.")).toBeVisible();
     await page.getByLabel("Your full name").fill("Ana Ruiz");
     await page.getByRole("button", { name: "Accept proposal" }).click();
     await expect(page.getByTestId("next-steps")).toContainText("Two steps to get started");

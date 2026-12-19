@@ -6,6 +6,14 @@ type Item = { id: string; kind: string; payload: unknown; actor: string | null; 
 const p = (payload: unknown) => (payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {});
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
+/** Decisions also kept in the append-only approval log. */
+const APPROVAL: Record<string, string> = {
+  proposal_sent: "Proposal link opened for the client",
+  payment_recorded: "Payment recorded by hand, logged as an approval",
+  stage_won: "Won, confirmed by a person",
+  stage_lost: "Marked as lost",
+};
+
 export function describeActivity(kind: string, payload: unknown): string {
   const d = p(payload);
   switch (kind) {
@@ -24,13 +32,19 @@ export function describeActivity(kind: string, payload: unknown): string {
     case "payment":
       return `Payment recorded: ${formatEur(Number(d.amount_cents) || 0)} ${s(d.kind)}`;
     case "approval":
-      return `Approved: ${s(d.action_type).replaceAll("_", " ")}`;
+      return APPROVAL[s(d.action_type)] ?? `Approved: ${s(d.action_type).replaceAll("_", " ")}`;
+    case "proposal_accepted":
+      return `Proposal accepted by ${s(d.name)}`;
+    case "proposal_declined":
+      return "Proposal declined by the client";
     case "next_action_done":
       return `Done: ${s(d.action)}`;
     default:
       return kind.replaceAll("_", " ");
   }
 }
+
+const CLIENT_DID = ["intake_submitted", "proposal_accepted", "proposal_declined"];
 
 /** Newest first. Every value is client or user content, rendered as text only. */
 export function Timeline({ items, names }: { items: Item[]; names: Map<string, string> }) {
@@ -43,7 +57,7 @@ export function Timeline({ items, names }: { items: Item[]; names: Map<string, s
           <p className="text-[14px] break-words whitespace-pre-line text-ink">{describeActivity(i.kind, i.payload)}</p>
           <p className="tabular mt-0.5 text-[12px] text-ink-dim">
             {new Date(i.at).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}
-            {i.actor ? ` · ${names.get(i.actor) ?? "Someone"}` : i.kind === "intake_submitted" ? " · the client" : ""}
+            {i.actor ? ` · ${names.get(i.actor) ?? "Someone"}` : CLIENT_DID.includes(i.kind) ? " · the client" : ""}
           </p>
         </li>
       ))}

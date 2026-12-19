@@ -15,12 +15,14 @@ export type StatFigureProps = {
   /** Where the number comes from (a table, view or integration). Shown on hover and focus. */
   source: string;
   size?: "hero" | "md";
+  /** A line of context instead of the week-on-week change. */
+  note?: string;
   footer?: ReactNode;
   className?: string;
 };
 
 /** Monumental figure: mono, tabular numerals, with its source one hover or focus away. */
-export function StatFigure({ label, value, format = "int", previous, source, size = "hero", footer, className }: StatFigureProps) {
+export function StatFigure({ label, value, format = "int", previous, source, size = "hero", note, footer, className }: StatFigureProps) {
   const sourceId = useId();
   const delta = value == null ? null : formatDeltaPct(value, previous);
 
@@ -39,7 +41,7 @@ export function StatFigure({ label, value, format = "int", previous, source, siz
         </p>
       )}
       <div className="flex min-h-5 items-center justify-between gap-3 text-[12px] text-ink-dim">
-        <span className="tabular">{delta ? `${delta} vs last week` : value == null ? "" : "No comparison yet"}</span>
+        <span className={note ? undefined : "tabular"}>{note ?? (delta ? `${delta} vs last week` : value == null ? "" : "No comparison yet")}</span>
         {footer}
       </div>
       <p

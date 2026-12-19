@@ -3,6 +3,7 @@ import type { SceneClient, SceneData } from "@/components/command-center/scene-d
 import type { RingState } from "@/components/command-center/palette";
 import { getProfile } from "@/lib/auth/session";
 import { taxReserve } from "@/lib/money";
+import { MRR_STATUSES } from "@/lib/money-view";
 import { listMembers, listPackages, listPipeline } from "@/lib/clients/queries";
 import { daysSince, STAGE_LABEL, type DepositStatus, type Stage } from "@/lib/pipeline";
 import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseIndex, phaseProgress, planDay, PLAN_DAYS, type PlanPhase } from "@/lib/plan";
@@ -36,7 +37,7 @@ export type HealthRow = {
 };
 export type ActivityRow = { id: string; kind: string; payload: unknown; actor: string | null; at: string; clientId: string | null; clientName: string | null };
 export type Revenue = {
-  /** null until subscriptions sync (M4). */
+  /** null until the first subscription. */
   mrrCents: number | null;
   targetCents: number | null;
   /** End-of-week MRR for each week of the plan so far (only from subscription rows). */
@@ -120,9 +121,9 @@ export async function getCommandCenter() {
   const mrrTargetCents = num(targets.mrr_day90_cents);
   const weeklyDefaults = obj(targets.weekly);
 
-  // Money (M4): MRR only from subscription rows; with none, it is unknown, not zero.
+  // Money: MRR only from subscription rows; with none, it is unknown, not zero.
   const subs = subsQ.data ?? [];
-  const activeSubs = subs.filter((s) => s.status === "active" || s.status === "trialing" || s.status === "past_due");
+  const activeSubs = subs.filter((s) => MRR_STATUSES.includes(s.status));
   const mrrCents = subs.length ? activeSubs.reduce((sum, s) => sum + s.monthly_cents, 0) : null;
   const subByClient = new Map<string, number>();
   for (const s of activeSubs) if (s.client_id) subByClient.set(s.client_id, (subByClient.get(s.client_id) ?? 0) + s.monthly_cents);
@@ -132,7 +133,7 @@ export async function getCommandCenter() {
     const start = Date.parse(`${planState.startDate}T00:00:00Z`);
     for (let w = 1; w <= 13 && start + (w - 1) * 7 * DAY <= now; w++) {
       const end = Math.min(now, start + w * 7 * DAY);
-      mrrByWeek.push(subs.filter((s) => s.started_at && Date.parse(s.started_at) <= end && (!s.canceled_at || Date.parse(s.canceled_at) > end)).reduce((n, s) => n + s.monthly_cents, 0));
+      mrrByWeek.push(subs.filter((s) => (MRR_STATUSES.includes(s.status) || s.canceled_at) && s.started_at && Date.parse(s.started_at) <= end && (!s.canceled_at || Date.parse(s.canceled_at) > end)).reduce((n, s) => n + s.monthly_cents, 0));
     }
   }
   const pays = payQ.data ?? [];
@@ -287,11 +288,11 @@ export async function getCommandCenter() {
       case "active_clients":
         return { value: activeClients, source: "clients in Won, Building or Live" };
       case "clients_paying":
-        return { value: subs.length ? new Set(activeSubs.map((x) => x.client_id).filter(Boolean)).size : null, source: "clients with an active subscription (M4)" };
+        return { value: subs.length ? new Set(activeSubs.map((x) => x.client_id).filter(Boolean)).size : null, source: "clients with an active subscription" };
       case "collected_cents":
-        return { value: collectedAllCents, source: "payments, all time (M4)" };
+        return { value: collectedAllCents, source: "payments, all time" };
       case "mrr_cents":
-        return { value: mrrCents, source: "active subscriptions (M4)" };
+        return { value: mrrCents, source: "active subscriptions" };
       case "demo_sites_live":
         return { value: sites.filter((x) => x.kind === "demo" && x.status === "active" && (x.prod_url || x.preview_url || x.domain)).length, source: "demo sites with a live URL" };
       default:

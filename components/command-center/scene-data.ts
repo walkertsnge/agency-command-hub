@@ -14,7 +14,7 @@ export type SceneClient = {
   nextDue: string | null;
   /** "today" when the next action is due today (Madrid), "overdue" when it is past. */
   due: "today" | "overdue" | null;
-  /** Monthly retainer in cents: the package's tier until payments sync (M4), then the subscription. */
+  /** Monthly retainer in cents: the package's tier until it has a subscription, then that. */
   monthlyCents: number | null;
   /** Build fee in cents (the package's), used by Won/Building and proposal streams. */
   buildCents: number | null;

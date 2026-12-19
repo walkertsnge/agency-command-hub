@@ -195,10 +195,10 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
       <p className="label">MRR</p>
       {r.mrrCents == null ? (
         <>
-          <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title="Source: subscriptions, from M4">
+          <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title="Source: subscriptions">
             No data yet
           </p>
-          <p className="mt-1 text-[14px] text-ink-dim">Revenue arrives when Stripe syncs (M4).</p>
+          <p className="mt-1 text-[14px] text-ink-dim">Starts with the first retainer.</p>
           <p className="label mt-5">Open pipeline at package prices</p>
           <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title="Source: clients at sit-down or proposal, their package's build price">
             {formatEur(r.pipelineCents)}
@@ -230,7 +230,7 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
       ) : null}
       <dl className="mt-auto grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-line pt-3 text-[13px]">
         <dt className="text-ink-dim">Collected this month</dt>
-        <dd className="tabular text-right text-ink" title="Source: payments this month (M4)">
+        <dd className="tabular text-right text-ink" title="Source: payments this month">
           {r.collected ? `${formatEur(r.collected.buildCents)} build · ${formatEur(r.collected.retainerCents)} retainer` : "No data yet"}
         </dd>
         <dt className="text-ink-dim">Tax reserve</dt>

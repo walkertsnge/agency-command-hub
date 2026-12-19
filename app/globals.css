@@ -32,6 +32,10 @@
   --warn: #ff7a3d; /* ▲ Due soon, Degraded: always with ▲ and a word; fills use the diagonal hatch */
   --danger: #ff4d5e; /* ■ Overdue, Down, Unpaid */
 
+  /* Charts only: validated as a pair on the glass surface (contrast and colour blindness). */
+  --chart-retainer: #b8862b; /* recurring money: the gold family */
+  --chart-build: #3987e5; /* one-off build money */
+
   /* Shape */
   --r-panel: 20px;
   --r-inner: 12px; /* cards inside panels */

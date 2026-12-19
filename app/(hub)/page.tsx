@@ -52,7 +52,7 @@ export default async function CommandCenter() {
               ))}
             </ul>
             {scene.clients.some((c) => STREAMED.has(c.stage) && c.valueSource === "package") ? (
-              <p className="mt-2" title="Stream speed follows each client’s value: its package price until Stripe syncs (M4), then the subscription">
+              <p className="mt-2" title="Stream speed follows each client’s value: its package price until it has a subscription, then that">
                 Stream speed = package value until payments sync
               </p>
             ) : null}
@@ -65,7 +65,7 @@ export default async function CommandCenter() {
           {scene.dormant ? <p className="mb-3 text-[14px] text-ink">{cc.hasClients ? "Set the plan start date to wake the engine" : "Add your first lead to wake the engine"}</p> : null}
           <p className="hud-label">MRR toward the day-90 target</p>
           {scene.mrrCents == null ? (
-            <p className="tabular mt-1 text-[clamp(20px,2vw,28px)] text-ink-dim" title="Source: subscriptions, from M4">
+            <p className="tabular mt-1 text-[clamp(20px,2vw,28px)] text-ink-dim" title="Source: subscriptions">
               MRR: No data yet
             </p>
           ) : (

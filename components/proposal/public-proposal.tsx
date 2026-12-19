@@ -180,12 +180,12 @@ function NextSteps({ token, proposal: p, justPaid }: { token: string; proposal: 
         ]
       : []),
   ];
-  const finished = steps.every((s) => s.done);
+  const left = steps.filter((s) => !s.done).length;
 
   return (
     <section className="panel p-6" data-testid="next-steps">
-      <h2 className="text-[20px] text-ink">{finished ? "All set. We can start." : steps.length === 1 ? "One step to get started" : "Two steps to get started"}</h2>
-      <p className="mt-1 text-ink-dim">{finished ? "We will be in touch about the next step. You can keep this page for your records." : "Payments are handled by Stripe. We never see your card or bank details."}</p>
+      <h2 className="text-[20px] text-ink">{left === 0 ? "All set. We can start." : left === 1 ? "One step left" : "Two steps to get started"}</h2>
+      <p className="mt-1 text-ink-dim">{left === 0 ? "We will be in touch about the next step. You can keep this page for your records." : "Payments are handled by Stripe. We never see your card or bank details."}</p>
       <ol className="mt-5 flex flex-col divide-y divide-line">
         {steps.map((s) => (
           <li key={s.kind} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0">

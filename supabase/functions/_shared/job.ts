@@ -25,9 +25,12 @@ export function db(env: JobEnv, f: typeof fetch = fetch) {
       if (!res.ok) throw new Error(`select ${pathAndQuery.split("?")[0]}: HTTP ${res.status} ${await res.text()}`);
       return (await res.json()) as T[];
     },
-    async rpc(name: string, args: Record<string, unknown>) {
+    /** The function's result, or null when it returns nothing. */
+    async rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
       const res = await f(`${base}/rpc/${name}`, { method: "POST", headers, body: JSON.stringify(args) });
       if (!res.ok) throw new Error(`rpc ${name}: HTTP ${res.status} ${await res.text()}`);
+      const body = await res.text();
+      return body ? JSON.parse(body) : null;
     },
     async update(table: string, id: string, patch: Record<string, unknown>) {
       const res = await f(`${base}/${table}?id=eq.${encodeURIComponent(id)}`, {

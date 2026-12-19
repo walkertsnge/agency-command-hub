@@ -1,6 +1,7 @@
 // Deno-only: reads the function's environment. Secrets go in with `supabase secrets set`.
 import type { CloudflareConfig } from "./cloudflare.ts";
 import type { JobEnv } from "./job.ts";
+import { checkKey } from "./stripe.ts";
 
 function serviceKey() {
   // New-style secret keys first (SUPABASE_SECRET_KEYS is a JSON map), then the legacy variable.
@@ -22,3 +23,8 @@ export function cloudflareConfig(): CloudflareConfig | null {
   const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
   return token && accountId ? { token, accountId } : null;
 }
+
+export const allowLiveStripe = () => Deno.env.get("STRIPE_ALLOW_LIVE") === "true";
+
+/** The Stripe key, or null when not connected. Throws on a live key while live mode is off. */
+export const stripeKey = () => checkKey(Deno.env.get("STRIPE_SECRET_KEY"), allowLiveStripe());

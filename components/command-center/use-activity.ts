@@ -65,8 +65,9 @@ export function useActivityPulse(initial: LiveActivity[], clientNames: Record<st
       }
     };
 
+    // A name of its own each time: the same name would hand back the previous channel while it is still closing.
     const channel = supabase
-      .channel("engine-activity")
+      .channel(`engine-activity:${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity" }, (msg) => {
         realtimeLive = true;
         take([msg.new as Parameters<typeof take>[0][number]]);

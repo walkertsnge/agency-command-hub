@@ -31,13 +31,16 @@ export function AlertItem({ alert: a }: { alert: AlertRow }) {
   const [gone, setGone] = useState(false);
   const toast = useToast();
   const s = STATUS[a.severity];
-  const run = (action: () => Promise<ActionResult>, said: string) =>
+  // Hidden at once, so a click never seems to do nothing; it comes back when saving fails.
+  const run = (action: () => Promise<ActionResult>, said: string) => {
+    setGone(true);
     start(async () => {
       const res = await action().catch(() => ({ ok: false as const, error: "Could not save that. Are you signed in?" }));
-      if (!res.ok) return toast({ tone: "danger", title: res.error });
-      setGone(true);
-      toast({ tone: "ok", title: said });
+      if (res.ok) return toast({ tone: "ok", title: said });
+      setGone(false);
+      toast({ tone: "danger", title: res.error });
     });
+  };
   if (gone) return null;
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-2.5" data-severity={a.severity}>

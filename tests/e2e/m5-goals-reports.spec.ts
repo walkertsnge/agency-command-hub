@@ -173,5 +173,12 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     await expect(alert).toHaveCount(1);
     await alert.getByRole("button", { name: `Resolve: ${message}` }).click();
     await expect(alert).toHaveCount(0);
+    // Hidden at once on the page, so check that it was really saved.
+    await expect
+      .poll(async () => (await admin.from("alerts").select("resolved_at").eq("dedupe_key", `e2e:${run}`)).data?.every((a) => a.resolved_at), { timeout: 30_000 })
+      .toBe(true);
+    await page.reload();
+    await hydrated(page);
+    await expect(alert).toHaveCount(0);
   });
 });

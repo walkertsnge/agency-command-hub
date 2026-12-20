@@ -1,16 +1,17 @@
 /**
  * Renders the 28 rank badges from badge.js to public/ranks: NN.webp (640 px) and NN-s.webp (160 px), where NN is
  * the rank's position (01 = Bronze 1 … 28 = The Chosen Ones). The hub only ever loads these still images, so the
- * badges cost no 3D work on a page. Run `node scripts/rank-badges/render.cjs` after changing badge.js; it needs the
+ * badges cost no 3D work on a page. Run `node scripts/rank-badges/render.mjs` after changing badge.js; it needs the
  * Playwright browser the E2E tests use and takes a few minutes, because it draws without a graphics card.
  * `--sheet` also writes all of them side by side to the path that follows it.
  */
-const fs = require("node:fs");
-const http = require("node:http");
-const path = require("node:path");
-const { chromium } = require("@playwright/test");
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { chromium } from "@playwright/test";
 
-const ROOT = path.join(__dirname, "..", "..");
+const HERE = import.meta.dirname;
+const ROOT = path.join(HERE, "..", "..");
 const OUT = path.join(ROOT, "public", "ranks");
 const PAGE = `<!doctype html><meta charset=utf8><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <body style="margin:0;background:#060505;display:grid;grid-template-columns:repeat(9,200px);width:1800px"><script type="module">
@@ -28,7 +29,7 @@ document.body.dataset.ready = 1;
 const server = http.createServer((req, res) => {
   const url = req.url.split("?")[0];
   if (url === "/") return res.writeHead(200, { "content-type": "text/html" }).end(PAGE);
-  const file = url.startsWith("/three/") ? path.join(ROOT, "node_modules", path.normalize(url)) : path.join(__dirname, path.basename(url));
+  const file = url.startsWith("/three/") ? path.join(ROOT, "node_modules", path.normalize(url)) : path.join(HERE, path.basename(url));
   fs.readFile(file, (err, body) => (err ? res.writeHead(404).end() : res.writeHead(200, { "content-type": "text/javascript" }).end(body)));
 });
 

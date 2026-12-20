@@ -73,6 +73,7 @@ const v = {
 const DEG = Math.PI / 180;
 /** Where the camera goes for each dataset in focus (A10): elevation, distance (engine units), and what it looks at. */
 const FOCUS_VIEW: Partial<Record<DatasetKey, { elev: number; dist: number; fit?: boolean }>> = {
+  alerts: { elev: 30, dist: 6, fit: true },
   plan: { elev: 25, dist: 7 },
   revenue: { elev: 12, dist: 4.5 },
   today: { elev: 30, dist: 6, fit: true },

@@ -5,8 +5,9 @@ import { STATUS_GLYPH } from "@/components/ui/status-pill";
 import { cn } from "@/lib/cn";
 import type { CommandCenterData } from "@/lib/command-center";
 import { formatEur, formatInt } from "@/lib/format";
-import { PLAN_DAYS } from "@/lib/plan";
+import { rankName } from "@/lib/ranks";
 import type { DatasetKey } from "../engine-store";
+import { AlertItem } from "./alerts";
 import { DoneButton } from "./islands";
 
 /*
@@ -38,18 +39,28 @@ function Row({ k, v, source, className }: { k: ReactNode; v: ReactNode; source?:
 const none = <span className="text-ink-dim">No data yet</span>;
 
 export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNode> {
-  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, now } = cc;
+  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, now, alerts, rankHistory } = cc;
   const reached = pipeline.map((_, k) => pipeline.slice(k).reduce((n, s) => n + s.count, 0));
 
   return {
+    alerts: alerts.length ? (
+      <ul aria-label="All open alerts" className="-mt-2 flex flex-col">
+        {alerts.map((a) => (
+          <AlertItem key={a.id} alert={a} />
+        ))}
+      </ul>
+    ) : (
+      <p className="text-[14px] text-ink-dim">All clear.</p>
+    ),
+
     plan: plan.set ? (
       <div className="flex flex-col gap-4">
         <dl>
-          <Row k="Day" v={`${Math.max(0, Math.min(plan.day, PLAN_DAYS))} of ${PLAN_DAYS}`} source={`plan start date ${plan.startDate}`} />
+          <Row k="Day" v={`${Math.max(0, Math.min(plan.day, plan.days))} of ${plan.days}`} source={`plan start date ${plan.startDate}`} />
           <Row k="Started" v={plan.startDate} />
         </dl>
         {plan.phases.map((p, k) => {
-          const state = plan.day > p.end_day ? "done" : k === plan.current ? "current" : "ahead";
+          const state = k === plan.current ? "current" : (plan.current == null ? plan.day > p.end_day : k < plan.current) ? "done" : "ahead";
           return (
             <Section key={p.key} title={`Phase ${k + 1} · days ${p.start_day}–${p.end_day} · ${state}`}>
               <p className="text-[15px] text-ink">{p.name}</p>
@@ -78,7 +89,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       </div>
     ) : (
       <p className="text-[14px] text-ink-dim">
-        <Link href="/settings" className="rounded-xs text-amber hover:underline">
+        <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
           Set the plan start date
         </Link>{" "}
         to start the 90 days.
@@ -89,9 +100,10 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       <div className="flex flex-col gap-4">
         <dl>
           <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
-          <Row k="Day-90 target" v={r.targetCents == null ? none : formatEur(r.targetCents)} source="plan targets" />
-          <Row k="To go" v={r.mrrCents == null || r.targetCents == null ? none : formatEur(Math.max(0, r.targetCents - r.mrrCents))} />
-          <Row k="Weeks left" v={r.weeksLeft == null ? none : r.weeksLeft.toFixed(1)} source="plan start date" />
+          <Row k="Rank" v={rankName(r.rank.current)} source="MRR against the rank ladder" />
+          <Row k="Highest rank reached" v={rankName(rankHistory.best)} source="rank history" />
+          {r.rank.next ? <Row k={`To ${rankName(r.rank.next)}`} v={`${formatEur(r.rank.toGoCents)} a month`} source="rank ladder" /> : null}
+          <Row k="Active clients" v={formatInt(r.activeClients)} source="clients in Won, Building or Live" />
           <Row k="Open pipeline at package prices" v={<span className="text-gold">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
         </dl>
         <Section title="Collected this month">
@@ -210,9 +222,9 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       </div>
     ) : (
       <p className="text-[14px] text-ink-dim">
-        No targets this week.{" "}
+        Nothing logged this week.{" "}
         <Link href="/goals" className="rounded-xs text-amber hover:underline">
-          Set weekly targets in Goals
+          Log your first doors in Goals
         </Link>
         .
       </p>

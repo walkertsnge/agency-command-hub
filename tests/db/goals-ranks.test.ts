@@ -80,6 +80,22 @@ describe.skipIf(!DB_URL)("goals", () => {
       expect((await tryQuery(db, "select public.goal_add('doors', 5000)")).error).not.toBeNull();
     }));
 
+  it("new targets from Settings are shared out for the running week, by the owner only", () =>
+    inRollback(async (db) => {
+      const a = await createMember(db, "owner");
+      const b = await createMember(db, "partner");
+      const set = "select public.goals_set_targets('{\"doors\": 61}', '[\"Walk\"]')";
+      await actAs(db, b);
+      expect((await tryQuery(db, set)).error).not.toBeNull();
+      await db.query("select public.goal_add('doors', 4)");
+      await actAs(db, a);
+      await db.query(set);
+      const { rows } = await db.query(`select sum(target)::int as target, sum(actual) filter (where user_id = $1)::int as mine from public.goals_weekly where week_start = ${THIS_WEEK} and metric = 'doors'`, [b]);
+      expect(rows).toEqual([{ target: 61, mine: 4 }]);
+      const plan = await db.query("select targets -> 'weekly' ->> 'sitdowns' as kept, targets -> 'daily_defaults' as daily from public.plan");
+      expect(plan.rows[0]).toEqual({ kept: "8", daily: ["Walk"] });
+    }));
+
   it("gives each partner the daily goals once; a removed goal stays removed", () =>
     inRollback(async (db) => {
       const a = await createMember(db, "partner");

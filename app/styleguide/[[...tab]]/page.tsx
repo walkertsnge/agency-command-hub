@@ -5,6 +5,7 @@ import { focusDetails } from "@/components/command-center/bento/details";
 import { FocusLayer } from "@/components/command-center/focus";
 import {
   EXAMPLE_ACTIVITY,
+  EXAMPLE_ALERTS,
   EXAMPLE_CC,
   EXAMPLE_BUILDS,
   EXAMPLE_GATES,
@@ -20,6 +21,7 @@ import {
 } from "./engine-examples";
 import {
   ActivityTicker,
+  AlertsPanel,
   BuildsPanel,
   HealthPanel,
   MissionStrip,
@@ -503,14 +505,15 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                 <EngineDemo scene={EXAMPLE_SCENE} />
                 <div className="mt-6">
                   <div className="bento">
-                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
+                    <AlertsPanel alerts={EXAMPLE_ALERTS} i={0} anchor={false} />
                     <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
                     <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
                     <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
                     <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
                     <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
-                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
-                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} />
+                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={7} />
+                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={8} />
                   </div>
                 </div>
               </FocusLayer>
@@ -523,13 +526,14 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             note="What each panel says before there is anything to show. No panel ever fills the gap with a sample."
           >
             <div className="bento">
+              <AlertsPanel alerts={[]} anchor={false} />
               <MissionStrip plan={{ set: false }} gates={[]} />
               <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
               <TodayPanel today={{ items: [], all: [], goals: [], editSla: [], signedIn: true }} now={EXAMPLE_NOW} />
               <PipelinePanel stages={EXAMPLE_PIPELINE.map((p) => ({ ...p, count: 0, stale: 0, valueCents: 0 }))} />
               <OutreachPanel outreach={null} />
               <BuildsPanel builds={[]} />
-              <HealthPanel health={[]} now={EXAMPLE_NOW} anchor={false} />
+              <HealthPanel health={[]} now={EXAMPLE_NOW} />
             </div>
           </Section>
         </main>

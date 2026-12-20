@@ -30,6 +30,7 @@ export function clientKeys(c: SceneClient, now = Date.now()): DatasetKey[] {
   if (c.stage === "won" || c.stage === "building") keys.push("builds");
   if (c.stage === "sitdown_booked" || c.stage === "proposal_sent") keys.push("pipeline");
   if (c.stage === "lead" || c.stage === "demo_built" || c.stage === "contacted") keys.push("pipeline", "outreach");
+  if (c.alert) keys.push("alerts");
   if (c.due) keys.push("today");
   if (c.touchedAt && now - Date.parse(c.touchedAt) < DAY) keys.push("activity");
   return keys;

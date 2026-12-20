@@ -251,6 +251,41 @@ begin
 end;
 $$;
 
+-- New team targets and daily goals from Settings. The running week is shared out again at once; daily goals
+-- change from tomorrow.
+create function public.goals_set_targets(p_weekly jsonb, p_daily jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  week date := date_trunc('week', private.madrid_date(now()))::date;
+  m text;
+  who uuid;
+  open_target int;
+  missing int;
+  share int;
+begin
+  if not private.is_owner() then
+    raise exception 'Only the owner can change the targets' using errcode = '42501';
+  end if;
+  update public.plan set targets = targets || jsonb_build_object('weekly', coalesce(targets -> 'weekly', '{}') || p_weekly, 'daily_defaults', p_daily);
+  foreach m in array array['doors', 'demo_sites', 'conversations', 'sitdowns', 'deals_closed'] loop
+    continue when not p_weekly ? m;
+    open_target := (p_weekly ->> m)::int;
+    select count(*) into missing from public.profiles;
+    for who in select p.id from public.profiles p order by p.created_at, p.id loop
+      share := ceil(open_target::numeric / missing);
+      insert into public.goals_weekly (week_start, metric, user_id, target) values (week, m, who, share)
+      on conflict (week_start, metric, user_id) do update set target = excluded.target;
+      open_target := open_target - share;
+      missing := missing - 1;
+    end loop;
+  end loop;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- 4. Plan gates
 -- ---------------------------------------------------------------------------
@@ -791,7 +826,7 @@ begin
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);
   end loop;
-  foreach f in array array['goal_add(text, int)', 'goals_open()', 'plan_gates()', 'alert_resolve(uuid)', 'alert_snooze(uuid, timestamptz)'] loop
+  foreach f in array array['goal_add(text, int)', 'goals_open()', 'goals_set_targets(jsonb, jsonb)', 'plan_gates()', 'alert_resolve(uuid)', 'alert_snooze(uuid, timestamptz)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

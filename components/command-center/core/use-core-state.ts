@@ -7,14 +7,11 @@ import { engine, frame } from "../engine-store";
 import type { SceneData } from "../scene-data";
 
 /**
- * The orb's five states (A7). Dormant: no plan start date or no clients. Idle: the default. Attentive: the
+ * The orb's five states (A7). Dormant: no clients yet. Idle: the default. Attentive: the
  * pointer is over the hero or a panel is hovered. Pulse: an activity row just arrived. Alert: an unresolved
  * critical alert. Everything lerps (~600–900 ms); nothing snaps.
  */
 export type CoreMode = "dormant" | "idle" | "attentive" | "pulse" | "alert";
-
-export const MILESTONES = [0.25, 0.5, 0.75, 1] as const;
-const STORE_KEY = "engine.milestones";
 
 /** Mutable per-frame state shared by the core's layers; written by useCoreBrain, read in their useFrame. */
 export const core = {
@@ -28,7 +25,6 @@ export const core = {
   alert: 0,
   /** Ignition flourish, 0–1 (A7). */
   flare: 0,
-  flareText: null as string | null,
   /** Rib emissive pulse, 0–1, once per activity event. */
   shellPulse: 0,
   /** Shell rotation multiplier: half while attentive. */
@@ -49,36 +45,19 @@ export const ORB_CENTER = new THREE.Vector3();
 const damp = (cur: number, target: number, lambda: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
 const tmp = { ray: new THREE.Ray(), p: new THREE.Vector3(), cam: new THREE.Vector3(), want: new THREE.Vector3(), ndc: new THREE.Vector2(), rc: new THREE.Raycaster() };
 
-function crossedMilestones(): number[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
-export function mrrProgressOf(scene: SceneData) {
-  return scene.mrrCents != null && scene.mrrTargetCents ? Math.min(1, Math.max(0, scene.mrrCents / scene.mrrTargetCents)) : null;
-}
+export const mrrProgressOf = (scene: SceneData) => scene.rankProgress;
 
 /** Runs the state machine every frame. Mount once inside the canvas. */
 export function useCoreBrain(scene: SceneData, running: boolean, reduced: boolean) {
   const progress = mrrProgressOf(scene);
 
-  // Milestone ignition: once per device per milestone, stored in localStorage.
+  // Ignition: a new rank was reached (components/rank/rank-up.tsx fires it when its moment closes).
   useEffect(() => {
-    if (progress == null || reduced) return;
-    const done = crossedMilestones();
-    const next = MILESTONES.filter((m) => progress >= m && !done.includes(m));
-    if (!next.length) return;
-    const top = next[next.length - 1];
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify([...done, ...next]));
-    } catch {}
-    core.flare = 1;
-    core.flareText = `${Math.round(top * 100)}% of day-90 MRR`;
-    window.dispatchEvent(new CustomEvent("engine:ignition", { detail: core.flareText }));
-  }, [progress, reduced]);
+    if (reduced) return;
+    const on = () => void (core.flare = 1);
+    window.addEventListener("engine:ignition", on);
+    return () => window.removeEventListener("engine:ignition", on);
+  }, [reduced]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -99,7 +78,7 @@ export function useCoreBrain(scene: SceneData, running: boolean, reduced: boolea
     const attentive = frame.pointerInHero || hovered != null || focused != null;
     core.mode = scene.dormant ? "dormant" : scene.alertHigh ? "alert" : pulsing ? "pulse" : attentive ? "attentive" : "idle";
 
-    // Brightness: 0.25 + 0.75 × MRR progress; 0.25 while MRR is unknown; 15% when dormant. Fades in from 0 at boot.
+    // Brightness: 0.25 + 0.75 × the way to the next rank; 0.25 while MRR is unknown; 15% when dormant. Fades in from 0 at boot.
     const target = scene.dormant ? 0.15 : 0.25 + 0.75 * (progress ?? 0);
     core.intensity = damp(core.intensity, target, 3.5, dt);
     core.alert = damp(core.alert, scene.alertHigh ? 1 : 0, 3.5, dt);

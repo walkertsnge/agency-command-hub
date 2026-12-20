@@ -125,8 +125,8 @@ export function EngineRoot({
 }
 
 /**
- * Milestone flourish (A7): when MRR first crosses 25/50/75/100% of the day-90 target on this device, a mono
- * caption types in under the core while the orb flares. The scene fires the event; reduced motion never does.
+ * Ignition (A7): after a new rank's full-screen moment closes, a mono caption types in under the core while the orb
+ * flares. Reduced motion skips both.
  */
 export function IgnitionCaption() {
   const [text, setText] = useState<string | null>(null);

@@ -523,10 +523,10 @@ html[data-boot-hold] {
   grid-column: 1 / -1;
 }
 @media (max-width: 767px) {
-  .bento > [data-panel="plan"] {
+  .bento > [data-panel="today"] {
     order: -2;
   }
-  .bento > [data-panel="today"] {
+  .bento > [data-panel="alerts"] {
     order: -1;
   }
 }

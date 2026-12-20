@@ -1,6 +1,7 @@
 import type { SceneData } from "@/components/command-center/scene-data";
 import type { LiveActivity } from "@/components/command-center/use-activity";
-import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
+import type { AlertRow, BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, RankHistory, Revenue } from "@/lib/command-center";
+import { rankState, type Rank } from "@/lib/ranks";
 import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
 
 /*
@@ -18,6 +19,7 @@ export const EXAMPLE_PLAN: PlanState = {
   set: true,
   startDate: "2026-11-23",
   day: 22,
+  days: 90,
   current: 0,
   progress: 22 / 24,
   phases: [
@@ -33,18 +35,45 @@ export const EXAMPLE_GATES: GateCheck[] = [
   { key: "g3", label: "Agreement signed", metric: "manual", target: 1, value: null, met: null, source: "example" },
 ];
 
+const EXAMPLE_RANKS: Rank[] = [
+  { position: 1, tier: 0, name: "Bronze", level: 1, mrr_cents: 9900 },
+  { position: 2, tier: 0, name: "Bronze", level: 2, mrr_cents: 19800 },
+  { position: 3, tier: 0, name: "Bronze", level: 3, mrr_cents: 29700 },
+  { position: 4, tier: 1, name: "Silver", level: 1, mrr_cents: 44500 },
+];
+
 export const EXAMPLE_REVENUE: Revenue = {
   mrrCents: 29800,
-  targetCents: 134000,
+  rank: rankState(EXAMPLE_RANKS, 29800),
   mrrByWeek: [0, 9900, 9900, 29800],
   collected: { buildCents: 149000, retainerCents: 29800 },
+  collectedToDate: { buildCents: 228000, retainerCents: 39700 },
   reserveCents: 73300,
   pipelineCents: 377000,
+  activeClients: 4,
   coreMonthlyCents: 14900,
-  weeksLeft: 9.7,
+  lastWeek: { mrrCents: 9900, collectedCents: 88900, reserveCents: 36400, pipelineCents: 298000, activeClients: 3 },
 };
 
-export const EXAMPLE_REVENUE_EMPTY: Revenue = { ...EXAMPLE_REVENUE, mrrCents: null, mrrByWeek: [], collected: null, reserveCents: null };
+export const EXAMPLE_ALERTS: AlertRow[] = [
+  { id: id(301), rule: "edit_request", severity: "critical", message: "Example client 11: edit request is past 48 hours", link: null, clientId: id(11), createdAt: iso(-3) },
+  { id: id(302), rule: "follow_up_due", severity: "warn", message: "Example client 6: follow-up was due yesterday", link: null, clientId: id(6), createdAt: iso(-20) },
+  { id: id(303), rule: "plan_gate", severity: "info", message: "Gate 1 is in 2 days: 2 of 3 criteria open", link: null, clientId: null, createdAt: iso(-30) },
+];
+const EXAMPLE_HISTORY: RankHistory = { best: EXAMPLE_RANKS[2], last: null };
+
+export const EXAMPLE_REVENUE_EMPTY: Revenue = {
+  ...EXAMPLE_REVENUE,
+  mrrCents: null,
+  rank: rankState(EXAMPLE_RANKS, 0),
+  mrrByWeek: [],
+  collected: null,
+  collectedToDate: null,
+  reserveCents: null,
+  pipelineCents: 0,
+  activeClients: 0,
+  lastWeek: { mrrCents: null, collectedCents: null, reserveCents: null, pipelineCents: 0, activeClients: 0 },
+};
 
 export const EXAMPLE_TODAY: CommandCenterData["today"] = {
   signedIn: true,
@@ -201,7 +230,7 @@ export const EXAMPLE_SCENE: SceneData = {
     touchedAt: i in TOUCHED ? iso(TOUCHED[i]) : null,
   })),
   mrrCents: 29800,
-  mrrTargetCents: 134000,
+  rankProgress: EXAMPLE_REVENUE.rank.progress,
   ring: ["current", "future", "future"],
   gates: [24 / 90, 60 / 90, 1],
   today: 22 / 90,
@@ -217,7 +246,9 @@ export const EXAMPLE_CC: CommandCenterData = {
   now: NOW,
   scene: EXAMPLE_SCENE,
   plan: EXAMPLE_PLAN,
-  activeClients: 4,
+  rankHistory: EXAMPLE_HISTORY,
+  ranks: EXAMPLE_RANKS,
+  alerts: EXAMPLE_ALERTS,
   gateChecks: EXAMPLE_GATES,
   hasClients: true,
   revenue: EXAMPLE_REVENUE,

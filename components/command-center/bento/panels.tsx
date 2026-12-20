@@ -4,13 +4,15 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { STATUS_GLYPH } from "@/components/ui/status-pill";
 import { cn } from "@/lib/cn";
 import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
+import { RankBadge, RankBar } from "@/components/rank/badge";
 import { formatEur, formatInt } from "@/lib/format";
-import { PLAN_DAYS } from "@/lib/plan";
+import { clientsToGo, rankName } from "@/lib/ranks";
+import type { ReactNode } from "react";
 import { DoneButton, GoalCheck, OutreachBody } from "./islands";
 import { ClientRow, EnginePanel } from "./panel";
 
 /*
- * The bento (A9): seven glass panels and the activity ticker, each a lens on one dataset of the engine. Every
+ * The bento (A9): glass panels and the activity ticker, each a lens on one dataset of the engine. Every
  * figure comes from rows and carries its source in a title; with no rows a panel says so instead of guessing.
  */
 
@@ -43,44 +45,44 @@ function gateValueText(g: GateCheck) {
 // ---------------------------------------------------------------------------
 // Mission strip (plan)
 // ---------------------------------------------------------------------------
+/** The 90-day plan is a guideline: one quiet line here, the whole tracker on the Goals page. */
 export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: GateCheck[]; i?: number }) {
   if (!plan.set) {
     return (
-      <EnginePanel dataset="plan" title="90-day mission" i={i}>
+      <EnginePanel dataset="plan" title="90-day plan" i={i}>
         <p className="text-[14px] text-ink-dim">
-          <Link href="/settings" className="rounded-xs text-amber hover:underline">
+          <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
             Set the plan start date
           </Link>{" "}
-          to start the 90 days: the day count, phases and gates all run from it.
+          to use the 90-day plan as a guideline. Your rank does not depend on it.
         </p>
       </EnginePanel>
     );
   }
-  const { day, phases, current } = plan;
+  const { day, days, phases, current } = plan;
   const phase = current == null ? null : phases[current];
   const gateIn = phase ? phase.end_day - day : null;
-  const met = gates.filter((g) => g.met).length;
-  const today = Math.min(Math.max(day, 1), PLAN_DAYS);
+  const today = Math.min(Math.max(day, 1), days);
   return (
     <EnginePanel
       dataset="plan"
-      title="90-day mission"
+      title="90-day plan"
       i={i}
-      meta={phase ? `Phase ${current! + 1}, ${phase.name}` : day < 1 ? `Starts in ${1 - day} days` : "Plan complete"}
+      meta={phase ? `Phase ${current! + 1}, ${phase.name}` : day < 1 ? `Starts in ${1 - day} days` : "Every gate met"}
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <p className="tabular text-[22px] leading-none font-medium text-ink" title={`Source: plan start date ${plan.startDate}`}>
-          {day < 1 ? "Day 0" : `Day ${Math.min(day, PLAN_DAYS)}`} <span className="text-[13px] text-ink-dim">of {PLAN_DAYS}</span>
+          {day < 1 ? "Day 0" : `Day ${Math.min(day, days)}`} <span className="text-[13px] text-ink-dim">of {days}</span>
         </p>
         <div
           className="relative h-2.5 min-w-[200px] flex-1"
           role="img"
-          aria-label={`Day ${today} of ${PLAN_DAYS}${phase ? `, phase ${current! + 1} of ${phases.length}` : ""}`}
+          aria-label={`Day ${today} of ${days}${phase ? `, phase ${current! + 1} of ${phases.length}` : ""}`}
         >
           {phases.map((p, k) => {
-            const state = day > p.end_day ? "done" : k === current ? "current" : "future";
-            const left = ((p.start_day - 1) / PLAN_DAYS) * 100;
-            const width = ((p.end_day - p.start_day + 1) / PLAN_DAYS) * 100;
+            const state = k === current ? "current" : (current == null ? day > p.end_day : k < current) ? "done" : "future";
+            const left = ((p.start_day - 1) / days) * 100;
+            const width = ((p.end_day - p.start_day + 1) / days) * 100;
             return (
               <div
                 key={p.key}
@@ -95,7 +97,7 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
               </div>
             );
           })}
-          <span aria-hidden className="absolute -inset-y-1.5 w-px bg-ink" style={{ left: `${(today / PLAN_DAYS) * 100}%` }} />
+          <span aria-hidden className="absolute -inset-y-1.5 w-px bg-ink" style={{ left: `${(today / days) * 100}%` }} />
         </div>
         {gates.length ? (
           <ul aria-label={`Gate ${current! + 1} criteria`} className="flex flex-wrap gap-1.5">
@@ -119,19 +121,16 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
         ) : null}
         {gateIn != null ? (
           <p className="tabular text-[13px] text-ink-dim">
-            {gateIn <= 0 ? `Gate ${current! + 1} today` : `${gateIn} day${gateIn === 1 ? "" : "s"} to gate ${current! + 1}`}
+            {gateIn < 0 ? `Gate ${current! + 1} was due ${-gateIn} day${gateIn === -1 ? "" : "s"} ago` : gateIn === 0 ? `Gate ${current! + 1} today` : `${gateIn} day${gateIn === 1 ? "" : "s"} to gate ${current! + 1}`}
           </p>
         ) : null}
       </div>
-      {gateIn != null && gateIn <= 3 && gates.length > 0 && met < gates.length ? (
-        <p className="mt-3 text-[13px] text-warn">
-          <span aria-hidden>{STATUS_GLYPH.warn} </span>
-          Gate in {gateIn} day{gateIn === 1 ? "" : "s"}: {met} of {gates.length} met.{" "}
-          <Link href="/settings" className="rounded-xs underline">
-            Extend the phase?
-          </Link>
-        </p>
-      ) : null}
+      <p className="mt-3 text-[13px] text-ink-dim">
+        {gateIn != null && gateIn <= 3 && gates.some((g) => !g.met) ? `${gates.filter((g) => !g.met).length} of ${gates.length} criteria still open. ` : null}
+        <Link href="/goals#plan" className="rounded-xs text-amber hover:underline">
+          {gateIn != null && gateIn < 0 ? "Extend the phase?" : "Open the plan"}
+        </Link>
+      </p>
     </EnginePanel>
   );
 }
@@ -139,24 +138,6 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
 // ---------------------------------------------------------------------------
 // Revenue
 // ---------------------------------------------------------------------------
-function Arc({ value }: { value: number }) {
-  const v = Math.min(1, Math.max(0, value));
-  return (
-    <svg viewBox="0 0 120 66" className="w-[120px] shrink-0" aria-hidden>
-      <path d="M8 60a52 52 0 0 1 104 0" fill="none" stroke="var(--line-hi)" strokeWidth="6" strokeLinecap="round" />
-      <path
-        d="M8 60a52 52 0 0 1 104 0"
-        fill="none"
-        stroke="var(--gold)"
-        strokeWidth="6"
-        strokeLinecap="round"
-        pathLength={100}
-        strokeDasharray={`${v * 100} 100`}
-      />
-    </svg>
-  );
-}
-
 function Sparkline({ points }: { points: number[] }) {
   const max = Math.max(...points, 1);
   const d = points.map((p, k) => `${(k / (points.length - 1)) * 100},${30 - (p / max) * 28}`).join(" ");
@@ -173,70 +154,93 @@ function Sparkline({ points }: { points: number[] }) {
   );
 }
 
-/** "≈ 2 Core clients a week" to close the gap by day 90; null when it cannot be worked out. */
-function pace(r: Revenue) {
-  if (r.mrrCents == null || r.targetCents == null || !r.coreMonthlyCents || r.weeksLeft == null) return null;
-  const gap = r.targetCents - r.mrrCents;
-  if (gap <= 0) return "Target reached";
-  if (r.weeksLeft <= 0) return "The 90 days are over";
-  const perWeek = gap / r.coreMonthlyCents / r.weeksLeft;
-  if (perWeek >= 0.5) {
-    const n = Math.max(1, Math.round(perWeek));
-    return `≈ ${n} Core client${n === 1 ? "" : "s"} a week`;
-  }
-  return `≈ 1 Core client every ${Math.round(1 / perWeek)} weeks`;
+/** "+€149 vs last week". Nothing when there is no earlier figure to compare with. */
+export function VsLastWeek({ now, then, money = false, className }: { now: number | null; then: number | null; money?: boolean; className?: string }) {
+  if (now == null || then == null) return null;
+  const d = now - then;
+  const text = money ? formatEur(Math.abs(d)) : formatInt(Math.abs(d));
+  return (
+    <span className={cn("tabular text-[12px] text-ink-dim", className)} title="Change over the last 7 days">
+      {d === 0 ? "No change vs last week" : `${d > 0 ? "+" : "−"}${text} vs last week`}
+    </span>
+  );
 }
 
 export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: number }) {
-  const progress = r.mrrCents != null && r.targetCents ? r.mrrCents / r.targetCents : null;
-  const paceText = pace(r);
+  const { current, next, progress, toGoCents } = r.rank;
+  const more = clientsToGo(toGoCents, r.coreMonthlyCents);
+  const total = r.collectedToDate ? r.collectedToDate.buildCents + r.collectedToDate.retainerCents : null;
+  const rows: { k: string; v: ReactNode; then: ReactNode; source: string }[] = [
+    {
+      k: "Collected this month",
+      v: r.collected ? `${formatEur(r.collected.buildCents)} build · ${formatEur(r.collected.retainerCents)} retainer` : "No data yet",
+      then: null,
+      source: "Source: payments this month",
+    },
+    {
+      k: "Collected to date",
+      v: r.collectedToDate ? `${formatEur(r.collectedToDate.buildCents)} build · ${formatEur(r.collectedToDate.retainerCents)} retainer` : "No data yet",
+      then: <VsLastWeek now={total} then={r.lastWeek.collectedCents} money />,
+      source: "Source: payments, all time",
+    },
+    { k: "Active clients", v: formatInt(r.activeClients), then: <VsLastWeek now={r.activeClients} then={r.lastWeek.activeClients} />, source: "Source: clients in Won, Building or Live" },
+    {
+      k: "Open pipeline",
+      v: formatEur(r.pipelineCents),
+      then: <VsLastWeek now={r.pipelineCents} then={r.lastWeek.pipelineCents} money />,
+      source: "Source: clients at sit-down or proposal, their package's build price",
+    },
+    {
+      k: "Tax reserve",
+      v: r.reserveCents == null ? "No data yet" : `${formatEur(r.reserveCents)} to set aside`,
+      then: <VsLastWeek now={r.reserveCents} then={r.lastWeek.reserveCents} money />,
+      source: "Source: payments × (21% IVA + 20% IRPF) minus transfers to the reserve. A guide, not tax advice.",
+    },
+  ];
   return (
-    <EnginePanel dataset="revenue" title="Revenue" i={i} meta={r.targetCents ? `Day-90 target ${formatEur(r.targetCents)}` : undefined}>
-      <p className="label">MRR</p>
-      {r.mrrCents == null ? (
-        <>
-          <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title="Source: subscriptions">
-            No data yet
-          </p>
-          <p className="mt-1 text-[14px] text-ink-dim">Starts with the first retainer.</p>
-          <p className="label mt-5">Open pipeline at package prices</p>
-          <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title="Source: clients at sit-down or proposal, their package's build price">
-            {formatEur(r.pipelineCents)}
-          </p>
-        </>
-      ) : (
-        <div className="mt-1 flex items-end justify-between gap-4">
-          <p className="tabular text-hero leading-none font-medium text-gold" title="Source: active subscriptions">
-            {formatEur(r.mrrCents)}
-          </p>
-          {progress != null ? (
-            <div className="flex flex-col items-center" title={`${Math.round(progress * 100)}% of the day-90 target · Source: subscriptions and plan targets`}>
-              <Arc value={progress} />
-              <p className="tabular -mt-5 text-[15px] font-medium text-ink">{Math.round(progress * 100)}%</p>
-            </div>
-          ) : null}
+    <EnginePanel dataset="revenue" title="Revenue" i={i} meta={rankName(current)}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="label">MRR</p>
+          {r.mrrCents == null ? (
+            <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title="Source: subscriptions">
+              No data yet
+            </p>
+          ) : (
+            <>
+              <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title="Source: active subscriptions">
+                {formatEur(r.mrrCents)}
+              </p>
+              <VsLastWeek now={r.mrrCents} then={r.lastWeek.mrrCents} money className="mt-1.5 block" />
+            </>
+          )}
         </div>
-      )}
-      {r.mrrCents != null && r.targetCents ? (
-        <p className="tabular mt-3 text-[13px] text-ink-dim">
-          {r.targetCents > r.mrrCents ? `${formatEur(r.targetCents - r.mrrCents)} to go` : "At target"}
-          {paceText ? <span title="Gap ÷ Core monthly price ÷ weeks left in the plan"> · {paceText}</span> : null}
-        </p>
+        {next ?? current ? <RankBadge position={(current ?? next)!.position} size={72} dimmed={!current} className="-mt-3" /> : null}
+      </div>
+      {next ? (
+        <div className="mt-3" title="Source: subscriptions against the rank ladder">
+          <RankBar progress={progress} label={`Progress to ${rankName(next)}`} />
+          <p className="tabular mt-1.5 text-[13px] text-ink-dim">
+            <span className="text-ink">{formatEur(toGoCents)}</span> a month to {rankName(next)}
+            {more ? `: ${more} more Core client${more === 1 ? "" : "s"}` : ""}
+          </p>
+        </div>
       ) : null}
       {r.mrrByWeek.length >= 2 ? (
         <div className="mt-3">
           <Sparkline points={r.mrrByWeek} />
         </div>
       ) : null}
-      <dl className="mt-auto grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-line pt-3 text-[13px]">
-        <dt className="text-ink-dim">Collected this month</dt>
-        <dd className="tabular text-right text-ink" title="Source: payments this month">
-          {r.collected ? `${formatEur(r.collected.buildCents)} build · ${formatEur(r.collected.retainerCents)} retainer` : "No data yet"}
-        </dd>
-        <dt className="text-ink-dim">Tax reserve</dt>
-        <dd className="tabular text-right text-ink" title="Payments × (21% IVA + 20% IRPF) minus transfers to the reserve. A guide, not tax advice.">
-          {r.reserveCents == null ? "No data yet" : `${formatEur(r.reserveCents)} to set aside`}
-        </dd>
+      <dl className="mt-auto border-t border-line pt-2 text-[13px]">
+        {rows.map((x) => (
+          <div key={x.k} title={x.source} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
+            <dt className="text-ink-dim">{x.k}</dt>
+            <dd className="tabular text-right text-ink">
+              {x.v}
+              {x.then ? <span className="block">{x.then}</span> : null}
+            </dd>
+          </div>
+        ))}
       </dl>
       {r.reserveCents != null ? <p className="mt-1 text-right text-[12px] text-ink-faint">Guide, not tax advice</p> : null}
     </EnginePanel>
@@ -270,7 +274,7 @@ export function TodayPanel({ today, now, i = 2 }: { today: CommandCenterData["to
               {today.editSla.map((e) => (
                 <li key={e.id} className={cn("flex items-baseline gap-2 text-[13px]", e.hoursLeft < 0 ? "text-danger" : "text-warn")}>
                   <span aria-hidden>{e.hoursLeft < 0 ? STATUS_GLYPH.danger : STATUS_GLYPH.warn}</span>
-                  <Link href={`/clients/${e.slug}`} className="truncate rounded-xs text-ink hover:underline">
+                  <Link href={`/clients/${e.slug}/retainer`} className="truncate rounded-xs text-ink hover:underline">
                     {e.name}: {e.request}
                   </Link>
                   <span
@@ -391,10 +395,10 @@ export function OutreachPanel({ outreach, i = 4 }: { outreach: OutreachMetric[] 
       ) : (
         <EmptyState
           compact
-          title="No targets this week"
+          title="Nothing logged this week"
           action={
             <Link href="/goals" className="rounded-xs text-[14px] text-amber hover:underline">
-              Set weekly targets in Goals
+              Log your first doors in Goals
             </Link>
           }
         >
@@ -463,21 +467,20 @@ export function BuildsPanel({ builds, i = 5 }: { builds: BuildRow[]; i?: number 
 // Client health
 // ---------------------------------------------------------------------------
 function healthState(h: HealthRow, now: number): "ok" | "warn" | "danger" {
-  const down = h.uptimeStatus === "down" || h.lastDeployStatus === "error" || h.lastDeployStatus === "failed";
+  const down = h.uptimeStatus === "down" || h.lastDeployStatus === "failure";
   if (down || h.alerts.some((a) => a.severity === "critical") || h.edits.some((e) => Date.parse(e.dueAt) < now)) return "danger";
   if (h.alerts.some((a) => a.severity === "warn") || (h.uptimePct != null && h.uptimePct < 99) || h.edits.some((e) => Date.parse(e.dueAt) - now < 12 * HOUR))
     return "warn";
   return "ok";
 }
 
-export function HealthPanel({ health, now, i = 6, anchor = true }: { health: HealthRow[]; now: number; i?: number; anchor?: boolean }) {
+export function HealthPanel({ health, now, i = 6 }: { health: HealthRow[]; now: number; i?: number }) {
   const states = health.map((h) => healthState(h, now));
   const warn = states.filter((s) => s === "warn").length;
   const danger = states.filter((s) => s === "danger").length;
   return (
     <EnginePanel
       dataset="health"
-      anchorId={anchor ? "alerts" : undefined}
       title="Client health"
       i={i}
       meta={health.length ? `${health.length} live · ${warn} ${STATUS_GLYPH.warn} · ${danger} ${STATUS_GLYPH.danger}` : undefined}
@@ -543,4 +546,5 @@ export function HealthPanel({ health, now, i = 6, anchor = true }: { health: Hea
   );
 }
 
+export { AlertsPanel } from "./alerts";
 export { ActivityTicker } from "./islands";

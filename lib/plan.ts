@@ -19,12 +19,6 @@ export function planDay(startDate: string, now = Date.now()) {
   return Math.round((t - start) / DAY) + 1;
 }
 
-/** Index of the phase that contains `day`, or null outside the plan. */
-export function phaseIndex(phases: PlanPhase[], day: number) {
-  const i = phases.findIndex((p) => day >= p.start_day && day <= p.end_day);
-  return i === -1 ? null : i;
-}
-
 /** The plan's last day: 90 unless a phase was extended. */
 export function planLength(phases: PlanPhase[]) {
   return phases.reduce((n, p) => Math.max(n, p.end_day), 0) || PLAN_DAYS;

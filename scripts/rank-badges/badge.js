@@ -1,7 +1,7 @@
 /*
  * The rank badges, drawn in three.js: a shield with curved metal feathers, a cut gem and three level stones. Each of
  * the ten tiers has its own metal, shield outline, gem cut and colour; LEVEL says how much of it each level shows.
- * Only render.cjs uses this file. The shapes are our own designs.
+ * Only render.mjs uses this file. The shapes are our own designs.
  */
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -37,7 +37,7 @@ function blade({x,y,ang,len,w,curve=0,h=.16,z=0,root=.6}){const S=22,c=[];let px
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();strips.push(g.toNonIndexed())}
  return mergeGeometries(strips)}
 function cut(pts,z,h,cx=0,cy=0){const o=[],at=(p,k,zz)=>[cx+p[0]*k,cy+p[1]*k,zz],n=pts.length,mid=i=>{const a=pts[i],b=pts[(i+1)%n];return[(a[0]+b[0])/2,(a[1]+b[1])/2]};
- for(let i=0;i<n;i++){const a=at(pts[i],1,z),b=at(pts[(i+1)%n],1,z),m=at(mid(i),.78,z+h*.62),pm=at(mid((i+n-1)%n),.78,z+h*.62),ta=at(pts[i],.5,z+h),tb=at(pts[(i+1)%n],.5,z+h);
+ for(let i=0;i<n;i++){const a=at(pts[i],1,z),b=at(pts[(i+1)%n],1,z),m=at(mid(i),.78,z+h*.62),ta=at(pts[i],.5,z+h),tb=at(pts[(i+1)%n],.5,z+h);
   o.push(...a,...m,...b,...a,...ta,...m,...m,...ta,...tb,...m,...tb,...b,...ta,...[cx,cy,z+h*1.08],...tb)}return geo(o)}
 const ngon=(n,r,sy=1,rot=0)=>[...Array(n)].map((_,i)=>{const a=(rot-i*360/n)*D;return[Math.sin(-a)*-r*-1,Math.cos(a)*r*sy]});
 const star=(n,R,r,sy=1)=>[...Array(n*2)].map((_,i)=>{const a=i*180/n*D,q=i%2?r:R;return[Math.sin(a)*q,Math.cos(a)*q*sy]});

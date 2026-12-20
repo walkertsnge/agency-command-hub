@@ -8,6 +8,7 @@ export const OWNER_ONLY = [
   "manage_integrations",
   "manage_api_keys",
   "manage_packages",
+  "manage_plan",
   "delete_records",
 ] as const;
 export type OwnerCapability = (typeof OWNER_ONLY)[number];

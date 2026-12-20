@@ -1728,6 +1728,7 @@ export type Database = {
       digest_content: { Args: never; Returns: Json }
       digest_release: { Args: { p_user: string }; Returns: undefined }
       goal_add: { Args: { p_delta: number; p_metric: string }; Returns: number }
+      goals_set_targets: { Args: { p_daily: Json; p_weekly: Json }; Returns: undefined }
       goals_open: { Args: never; Returns: undefined }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {

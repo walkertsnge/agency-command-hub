@@ -1,5 +1,6 @@
 import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
 import { formatEur } from "@/lib/format";
+import { rankName } from "@/lib/ranks";
 
 type Item = { id: string; kind: string; payload: unknown; actor: string | null; at: string };
 
@@ -12,6 +13,7 @@ const APPROVAL: Record<string, string> = {
   payment_recorded: "Payment recorded by hand, logged as an approval",
   stage_won: "Won, confirmed by a person",
   stage_lost: "Marked as lost",
+  report_sent: "Monthly report marked as sent",
 };
 
 export function describeActivity(kind: string, payload: unknown): string {
@@ -39,6 +41,14 @@ export function describeActivity(kind: string, payload: unknown): string {
       return "Proposal declined by the client";
     case "next_action_done":
       return `Done: ${s(d.action)}`;
+    case "edit_request":
+      return `Edit asked by ${s(d.channel).replace("_", " ") || "message"}: ${s(d.request)}`;
+    case "edit_request_done":
+      return `Edit done${d.on_time === false ? " (past the 48 hours)" : ""}: ${s(d.request)}`;
+    case "rank_up":
+      return `New rank: ${rankName({ name: s(d.name), level: typeof d.level === "number" ? d.level : null })}`;
+    case "rank_down":
+      return s(d.name) ? `Rank down to ${rankName({ name: s(d.name), level: typeof d.level === "number" ? d.level : null })}` : "Rank lost";
     default:
       return kind.replaceAll("_", " ");
   }

@@ -647,3 +647,39 @@ html[data-boot-hold] {
   pointer-events: none;
   transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
 }
+
+/* ---------- Print: public pages (monthly report, proposal) as dark ink on white paper ---------- */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  :root {
+    --bg: #fff;
+    --bg-deep: #fff;
+    --glass: #fff;
+    --glass-2: #fff;
+    --glass-solid: #fff;
+    --glass-edge: #d9d4cb;
+    --line: #e7e2d9;
+    --line-hi: #d9d4cb;
+    --ink: #17140f;
+    --ink-dim: #5b554b;
+    --gold: #17140f;
+    --amber: #b26b00;
+    color-scheme: light;
+  }
+  body::before,
+  body::after {
+    display: none;
+  }
+  .panel {
+    box-shadow: none;
+    backdrop-filter: none;
+    break-inside: avoid;
+  }
+  .report {
+    max-width: none;
+    padding: 0;
+  }
+}

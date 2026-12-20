@@ -61,6 +61,9 @@ describe.skipIf(!DB_URL)("build checklist", () => {
       );
       const ok = await tryQuery(db, "update public.checklist_items set evidence_document_id = $2, done = true where site_id = $1 and key = 'signoff.written'", [site, rows[0].id]);
       expect(ok.error).toBeNull();
+      const log = await db.query("select approved, approved_by from public.approval_log where action_type = 'checklist_signoff'");
+      expect(log.rows).toHaveLength(1);
+      expect(log.rows[0].approved.evidence).toBeTruthy();
       const item = await db.query("select done, done_by, done_at from public.checklist_items where site_id = $1 and key = 'signoff.written'", [site]);
       expect(item.rows[0].done).toBe(true);
       expect(item.rows[0].done_by).toBe(owner);

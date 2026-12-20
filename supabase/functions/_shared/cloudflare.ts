@@ -251,6 +251,38 @@ export async function rumSummary(cfg: CloudflareConfig, siteTag: string, days = 
   }
 }
 
+export type MonthTraffic = { visits: number; topPages: { path: string; views: number }[]; referrers: { host: string; views: number }[] };
+
+/** Visits, top pages and referrers between two moments, for the monthly report. Null when Cloudflare has no answer. */
+export async function monthTraffic(cfg: CloudflareConfig, siteTag: string, from: Date, until: Date): Promise<MonthTraffic | null> {
+  const filter = "filter: { siteTag: $site, datetime_geq: $since, datetime_lt: $until }";
+  const query = `query ($account: string!, $site: string!, $since: Time!, $until: Time!) {
+    viewer { accounts(filter: { accountTag: $account }) {
+      total: rumPageloadEventsAdaptiveGroups(limit: 1, ${filter}) { count sum { visits } }
+      pages: rumPageloadEventsAdaptiveGroups(limit: 5, orderBy: [count_DESC], ${filter}) { count dimensions { requestPath } }
+      referrers: rumPageloadEventsAdaptiveGroups(limit: 5, orderBy: [sum_visits_DESC], ${filter}) { count sum { visits } dimensions { refererHost } }
+    } }
+  }`;
+  type Group = { count: number; sum?: { visits?: number }; dimensions?: { requestPath?: string; refererHost?: string } };
+  try {
+    const res = await (cfg.fetch ?? fetch)(`${CF_API}/graphql`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables: { account: cfg.accountId, site: siteTag, since: from.toISOString(), until: until.toISOString() } }),
+    });
+    const body = (await res.json()) as { data?: { viewer?: { accounts?: { total?: Group[]; pages?: Group[]; referrers?: Group[] }[] } }; errors?: unknown[] };
+    const acct = body.data?.viewer?.accounts?.[0];
+    if (!res.ok || body.errors?.length || !acct) return null;
+    return {
+      visits: acct.total?.[0]?.sum?.visits ?? 0,
+      topPages: (acct.pages ?? []).map((p) => ({ path: p.dimensions?.requestPath ?? "/", views: p.count })),
+      referrers: (acct.referrers ?? []).map((p) => ({ host: p.dimensions?.refererHost ?? "", views: p.sum?.visits ?? 0 })).filter((p) => p.views > 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Hostname of a URL or bare domain, lowercased; null if it cannot be parsed. */
 export function hostnameOf(value: string | null | undefined) {
   if (!value) return null;

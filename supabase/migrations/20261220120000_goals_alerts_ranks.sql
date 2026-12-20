@@ -484,6 +484,29 @@ begin
 end;
 $$;
 
+-- Checklist items that need proof (the client's written sign-off, legal pages) are decisions: they go in the
+-- approval log when a person ticks them. The other items stay out, or the log would be all ticks.
+create function private.log_checklist_signoff()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  who uuid := (select auth.uid());
+begin
+  if exists (select 1 from public.profiles p where p.id = who) then
+    insert into public.approval_log (action_type, client_id, approved, approved_by, result, result_ref)
+    select 'checklist_signoff', s.client_id, jsonb_strip_nulls(jsonb_build_object('item', new.label, 'evidence', coalesce(d.title, new.evidence_url))), who, 'done', 'checklist_items:' || new.id
+    from public.sites s left join public.documents d on d.id = new.evidence_document_id
+    where s.id = new.site_id;
+  end if;
+  return null;
+end;
+$$;
+create trigger checklist_items_signoff after update of done on public.checklist_items
+  for each row when (new.done and not old.done and new.requires_evidence) execute function private.log_checklist_signoff();
+
 -- ---------------------------------------------------------------------------
 -- 6. Alerts engine
 -- ---------------------------------------------------------------------------

@@ -8,5 +8,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Skip static assets and the public client pages, which need no session.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|intake/|proposal/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|intake/|proposal/|report/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)"],
 };

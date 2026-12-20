@@ -44,6 +44,8 @@ export const PACKAGE_SCOPE: Record<string, string[]> = {
   launch: ["Website designed and built for your business", "Enquiry form or WhatsApp button", ...RETAINER],
   core: ["5–7 pages", "Bilingual, English and Spanish", "Enquiry or booking form", "Google Business Profile set up", ...RETAINER],
   growth: ["Multi-language website", "Reservations or e-commerce", "Monthly ad creative", "Paid traffic managed", ...RETAINER],
+  page_care: ["One-page website designed and built for your business", "Enquiry form or WhatsApp button", "Hosting, SSL and uptime monitoring"],
+  page_only: ["One-page website designed and built for your business", "Enquiry form or WhatsApp button"],
   no_upfront: ["Website designed and built for your business", "Enquiry form or WhatsApp button", ...RETAINER],
 };
 
@@ -53,7 +55,7 @@ export function packageDraft(p: PackageLike) {
   return {
     items: [
       { label: `${p.name} website`, type: "build" as const, cents: p.build_cents },
-      { label: `${p.name} retainer`, type: "monthly" as const, cents: p.monthly_cents },
+      ...(p.monthly_cents ? [{ label: `${p.name} retainer`, type: "monthly" as const, cents: p.monthly_cents }] : []),
     ],
     scope: PACKAGE_SCOPE[p.key] ?? PACKAGE_SCOPE.launch,
     minTermMonths: p.min_term_months,

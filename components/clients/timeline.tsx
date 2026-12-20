@@ -14,6 +14,7 @@ const APPROVAL: Record<string, string> = {
   stage_won: "Won, confirmed by a person",
   stage_lost: "Marked as lost",
   report_sent: "Monthly report marked as sent",
+  checklist_signoff: "Checklist item signed off with proof",
 };
 
 export function describeActivity(kind: string, payload: unknown): string {

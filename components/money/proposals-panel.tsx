@@ -94,8 +94,9 @@ export function ProposalsPanel({ client, proposals, packages, whatsapp }: { clie
                   <p className="mt-1 text-[13px] text-ink-dim">{history(p)}</p>
                 </div>
                 <p className="tabular text-[14px] text-gold">
-                  {formatEur(p.buildCents)} + {formatEur(p.monthlyCents)}/mo
-                  <span className="block text-[12px] text-ink-dim">{`${formatEur(withIva(p.buildCents).totalCents)} + ${formatEur(withIva(p.monthlyCents).totalCents)}/mo with IVA`}</span>
+                  {formatEur(p.buildCents)}
+                  {p.monthlyCents ? ` + ${formatEur(p.monthlyCents)}/mo` : ""}
+                  <span className="block text-[12px] text-ink-dim">{`${formatEur(withIva(p.buildCents).totalCents)}${p.monthlyCents ? ` + ${formatEur(withIva(p.monthlyCents).totalCents)}/mo` : ""} with IVA`}</span>
                 </p>
               </div>
               <Actions

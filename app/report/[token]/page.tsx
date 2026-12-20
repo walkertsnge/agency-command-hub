@@ -77,7 +77,7 @@ function Report({ r }: { r: PublicReport }) {
           <ul className="flex flex-col gap-2.5">
             {work.map((w, i) => (
               <li key={i} className="flex gap-3 text-ink">
-                <span aria-hidden className="mt-[11px] h-px w-3 shrink-0 bg-amber" />
+                <span aria-hidden className="mt-[11px] w-3 shrink-0 border-t border-amber" />
                 {w}
               </li>
             ))}

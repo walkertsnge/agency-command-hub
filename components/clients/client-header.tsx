@@ -73,7 +73,7 @@ export function ClientHeader({ client, holder, packages, build, mrrCents }: { cl
           {client.next_action ? (
             <span className={cn(isOverdue(client.next_action_due) && "text-danger")}>
               {client.next_action}
-              {client.next_action_due ? <span className="tabular text-[12px]">{` · ${new Date(client.next_action_due).toLocaleDateString("en-IE", { day: "numeric", month: "short" })}`}</span> : null}
+              {client.next_action_due ? <span className="tabular text-[12px]">{` · ${new Date(client.next_action_due).toLocaleDateString("en-IE", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })}`}</span> : null}
             </span>
           ) : (
             <span className="text-ink-dim">None</span>

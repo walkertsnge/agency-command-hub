@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { getAssets, getClient, getIntake } from "@/lib/clients/queries";
 import { intakeDataSchema } from "@/lib/intake/schema";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" });
 
 export default async function IntakeTab({ params }: PageProps<"/clients/[slug]/intake">) {
   const { slug } = await params;

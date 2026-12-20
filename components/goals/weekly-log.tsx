@@ -71,7 +71,7 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
         <button
           type="button"
           onClick={() => add(1)}
-          aria-label={`Add one ${one}`}
+          aria-label={`+1 ${one}`}
           className={cn("flex-1 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber/25 active:bg-amber/35", big ? "h-16 text-[22px]" : "h-11 text-[16px]")}
         >
           +1
@@ -80,7 +80,7 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
           type="button"
           onClick={() => add(-1)}
           disabled={mine === 0}
-          aria-label={`Take one ${one} off`}
+          aria-label={`−1 ${one}`}
           className={cn("w-14 rounded-xs border border-line-hi text-[16px] text-ink-dim transition-colors hover:text-ink disabled:text-ink-faint", big ? "h-16" : "h-11")}
         >
           −1

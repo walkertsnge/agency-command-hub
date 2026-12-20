@@ -18,8 +18,14 @@ export async function hydrated(page: Page) {
  * can spend each other's links: try again with a fresh link when that happens.
  */
 export async function signInAs(page: Page, email: string, { rankUp = false } = {}) {
-  // Another test may have moved the rank: close its full-screen moment wherever it appears.
-  if (!rankUp) await page.addLocatorHandler(page.getByRole("dialog", { name: /^You reached/ }), (dialog) => dialog.getByRole("button", { name: "Continue" }).click());
+  // Another test may move the rank at any moment: keep its full-screen moment out of this one.
+  if (!rankUp)
+    await page.addInitScript(() => {
+      const show = HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal = function () {
+        if (this.getAttribute("aria-labelledby") !== "rank-up-title") show.call(this);
+      };
+    });
   const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
   for (let attempt = 1; ; attempt++) {
     const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });

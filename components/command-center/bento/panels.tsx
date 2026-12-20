@@ -51,7 +51,7 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
     return (
       <EnginePanel dataset="plan" title="90-day plan" i={i}>
         <p className="text-[14px] text-ink-dim">
-          <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
+          <Link href="/settings/plan" className="rounded-xs text-amber underline underline-offset-2">
             Set the plan start date
           </Link>{" "}
           to use the 90-day plan as a guideline. Your rank does not depend on it.
@@ -127,7 +127,7 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
       </div>
       <p className="mt-3 text-[13px] text-ink-dim">
         {gateIn != null && gateIn <= 3 && gates.some((g) => !g.met) ? `${gates.filter((g) => !g.met).length} of ${gates.length} criteria still open. ` : null}
-        <Link href="/goals#plan" className="rounded-xs text-amber hover:underline">
+        <Link href="/goals#plan" className="rounded-xs text-amber underline underline-offset-2">
           {gateIn != null && gateIn < 0 ? "Extend the phase?" : "Open the plan"}
         </Link>
       </p>

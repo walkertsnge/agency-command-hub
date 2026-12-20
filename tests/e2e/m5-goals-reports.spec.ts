@@ -94,7 +94,7 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     const doors = page.locator("[data-metric=doors]");
     const mine = doors.locator("[aria-live=polite]");
     const before = Number(await mine.textContent());
-    for (let i = 0; i < 3; i++) await doors.getByRole("button", { name: "Add one door" }).click();
+    for (let i = 0; i < 3; i++) await doors.getByRole("button", { name: "+1 door" }).click();
     await expect(mine).toHaveText(String(before + 3));
     await page.waitForLoadState("networkidle");
     await page.reload();

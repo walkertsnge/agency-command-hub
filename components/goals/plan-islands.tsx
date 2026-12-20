@@ -24,7 +24,7 @@ export function GateInput({ gateKey, label, target, value }: { gateKey: string; 
   if (target === 1)
     return (
       <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[13px] text-ink-dim pointer-coarse:min-h-11">
-        <input type="checkbox" aria-label={label} checked={v >= 1} disabled={pending} onChange={(e) => save(e.target.checked ? 1 : 0)} className="size-4 accent-[var(--amber)]" />
+        <input type="checkbox" aria-label={`Done: ${label}`} checked={v >= 1} disabled={pending} onChange={(e) => save(e.target.checked ? 1 : 0)} className="size-4 accent-[var(--amber)]" />
         Done
       </label>
     );

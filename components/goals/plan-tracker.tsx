@@ -47,14 +47,14 @@ export function PlanTracker({
             {canEdit ? (
               <>
                 {" · "}
-                <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
+                <Link href="/settings/plan" className="rounded-xs text-amber underline underline-offset-2">
                   Change
                 </Link>
               </>
             ) : null}
           </>
         ) : canEdit ? (
-          <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
+          <Link href="/settings/plan" className="rounded-xs text-amber underline underline-offset-2">
             Set the plan start date
           </Link>
         ) : (

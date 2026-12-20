@@ -135,14 +135,16 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 
 | | High | Low | Ambient (past the hero) | Tab hidden |
 |---|---|---|---|---|
-| FPS cap | 60 | 45 | 30 | stopped |
+| FPS cap | 60 | 60 | 30 | stopped |
 | DPR | ≤1.5 | 1 | 1 | — |
-| Bloom | full | half resolution | 0.55 | — |
+| Bloom, grain, vignette | yes | none | bloom 0.55 | — |
 | DoF in focus | yes | no | — | — |
 | Stream particles | all | 50% | as tier | — |
 | Glass blur | 28px | 12px | as tier | — |
 | Floor monoliths | 420 | 180 (basalt matcap if present) | as tier | — |
 
+- **Frames** are drawn with `advance()`. `invalidate()` from a `requestAnimationFrame` loop draws only every second refresh (30 fps at most).
+- **Measured 2026-12-20**, production build, i7-8665U with Intel UHD 620, on battery, 1440×900, waiting for each frame to finish: 58 to 68 fps at DPR 1 and 53 to 57 at DPR 1.5 with all effects. Chromium caps every page at 30 fps in energy saver mode (low battery), and the scene then drops to the low tier.
 - **Fallbacks:** WebGL missing or the scene throws → `hero-fallback.webp`, else a CSS ember glow at 18%. Every Part B file is optional (see `docs/ENGINE-ASSETS.md`); deleting `public/theme/` leaves a complete page: procedural shell, canvas halo, line icons, no empty-state art, SVG grain.
 
 ## 6. Reduced motion

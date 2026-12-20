@@ -153,7 +153,7 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
 
     await page.goto("/approvals");
     await hydrated(page);
-    await page.getByLabel("Client").selectOption(name);
+    await page.getByLabel("Client", { exact: true }).selectOption(name);
     const entry = page.getByTestId("approval");
     await expect(entry).toHaveCount(1);
     await expect(entry).toContainText("Monthly report sent");

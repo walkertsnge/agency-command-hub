@@ -41,6 +41,7 @@ Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then
 | `UPTIMEROBOT_API_KEY` | UptimeRobot → Integrations & API → API → Main API key (read-only key also works). Optional: without it the uptime job checks each live URL itself |
 | `PAGESPEED_API_KEY` | Google Cloud console → APIs & Services → enable PageSpeed Insights API → Credentials → API key, restricted to that API. Optional but avoids the anonymous quota |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ALLOW_LIVE` | Stripe dashboard, see §4b. Edge Function secrets only: the hub never reads them |
+| `RESEND_API_KEY`, `DIGEST_FROM`, `HUB_URL` | The morning digest, see §4c. Edge Function secrets only |
 | GitHub, Anthropic, Google, WhatsApp | Documented in the milestone that first uses each one (Phase 2) |
 
 ## 4. Supabase project
@@ -127,6 +128,23 @@ One-time setup. Do every step with the dashboard in **test mode**:
 No products or prices are needed: each checkout carries the proposal's own prices, IVA included.
 
 **Factura numbers** are typed in by hand from Holded or Quipu, on `/revenue` or the client's Money tab.
+
+## 4c. Goals, alerts, reports and the digest (M5)
+
+| Job | Schedule | Does |
+|---|---|---|
+| `alerts` (SQL, no function) | every 10 min | Opens the week and today's goals, creates reports and reviews, runs every alert rule. Alerts also run when a client, touch, edit request, report or the plan changes |
+| `monthly-reports` | 04:45 UTC | Adds visitors, top pages and referrers to reports that are still being written. Without a Web Analytics tag the report leaves them out |
+| `digest` | 08:30 Madrid, summer and winter | Emails each partner their rank, the open alerts and the next steps |
+
+`npx supabase functions deploy monthly-reports digest` (same `CRON_SECRET` as §4a). The rank thresholds are rows in `public.ranks`.
+
+**Digest email.** It goes through [Resend](https://resend.com) and only to the two partners. Until a key exists the job does nothing.
+
+1. Create an account, then API Keys → Create. Choose sending access only.
+2. Supabase dashboard → Edge Functions → Secrets: `RESEND_API_KEY`. Never paste it in chat.
+3. Without a verified domain, Resend delivers only to the account's own address. To reach both partners, verify the agency's domain in Resend and set `DIGEST_FROM`, for example `Command Hub <hub@your-domain>`.
+4. Once the hub is deployed, set `HUB_URL` so the email can link to it.
 
 ## 5. Run
 

@@ -60,6 +60,7 @@ export type Database = {
       }
       alerts: {
         Row: {
+          cleared_at: string | null
           client_id: string | null
           created_at: string
           dedupe_key: string
@@ -75,6 +76,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cleared_at?: string | null
           client_id?: string | null
           created_at?: string
           dedupe_key: string
@@ -89,6 +91,7 @@ export type Database = {
           snoozed_until?: string | null
         }
         Update: {
+          cleared_at?: string | null
           client_id?: string | null
           created_at?: string
           dedupe_key?: string
@@ -144,6 +147,7 @@ export type Database = {
           digest_time: string
           hero_mode: string
           id: boolean
+          report_day: number
           spline_scene_url: string | null
           updated_at: string
         }
@@ -153,6 +157,7 @@ export type Database = {
           digest_time?: string
           hero_mode?: string
           id?: boolean
+          report_day?: number
           spline_scene_url?: string | null
           updated_at?: string
         }
@@ -161,6 +166,7 @@ export type Database = {
           digest_time?: string
           hero_mode?: string
           id?: boolean
+          report_day?: number
           spline_scene_url?: string | null
           updated_at?: string
         }
@@ -875,11 +881,16 @@ export type Database = {
           created_at: string
           data: NonNullable<Json>
           due_on: string | null
+          form_enquiries: number | null
           id: string
           month: string
           owner_reported_enquiries: number | null
           sent_at: string | null
+          shared_at: string | null
           suggestion: string | null
+          token: string
+          updated_at: string
+          work_done: string | null
         }
         ComputedFields: never
         Insert: {
@@ -887,22 +898,32 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           due_on?: string | null
+          form_enquiries?: number | null
           id?: string
           month: string
           owner_reported_enquiries?: number | null
           sent_at?: string | null
+          shared_at?: string | null
           suggestion?: string | null
+          token?: string
+          updated_at?: string
+          work_done?: string | null
         }
         Update: {
           client_id?: string
           created_at?: string
           data?: NonNullable<Json>
           due_on?: string | null
+          form_enquiries?: number | null
           id?: string
           month?: string
           owner_reported_enquiries?: number | null
           sent_at?: string | null
+          shared_at?: string | null
           suggestion?: string | null
+          token?: string
+          updated_at?: string
+          work_done?: string | null
         }
         Relationships: [
           {
@@ -919,6 +940,7 @@ export type Database = {
           active: boolean
           build_cents: number
           id: string
+          includes_retainer: boolean
           key: string
           min_term_months: number
           monthly_cents: number
@@ -932,6 +954,7 @@ export type Database = {
           active?: boolean
           build_cents: number
           id?: string
+          includes_retainer?: boolean
           key: string
           min_term_months?: number
           monthly_cents: number
@@ -944,6 +967,7 @@ export type Database = {
           active?: boolean
           build_cents?: number
           id?: string
+          includes_retainer?: boolean
           key?: string
           min_term_months?: number
           monthly_cents?: number
@@ -1060,12 +1084,45 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_gate_values: {
+        Row: {
+          gate_key: string
+          updated_at: string
+          updated_by: string | null
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          gate_key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: number
+        }
+        Update: {
+          gate_key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_gate_values_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
+          digest_enabled: boolean
+          digest_sent_on: string | null
           email: string
           full_name: string | null
+          goals_seeded_on: string | null
           id: string
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -1074,8 +1131,11 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          digest_enabled?: boolean
+          digest_sent_on?: string | null
           email: string
           full_name?: string | null
+          goals_seeded_on?: string | null
           id: string
           role: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1083,8 +1143,11 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          digest_enabled?: boolean
+          digest_sent_on?: string | null
           email?: string
           full_name?: string | null
+          goals_seeded_on?: string | null
           id?: string
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1188,6 +1251,108 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      quarterly_reviews: {
+        Row: {
+          client_id: string
+          domain_checked: boolean
+          done_at: string | null
+          done_by: string | null
+          due_on: string
+          id: string
+          notes: string | null
+          referrals_asked: boolean
+          tier_checked: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          domain_checked?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          due_on: string
+          id?: string
+          notes?: string | null
+          referrals_asked?: boolean
+          tier_checked?: boolean
+        }
+        Update: {
+          client_id?: string
+          domain_checked?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          due_on?: string
+          id?: string
+          notes?: string | null
+          referrals_asked?: boolean
+          tier_checked?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quarterly_reviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quarterly_reviews_done_by_fkey"
+            columns: ["done_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rank_history: {
+        Row: {
+          at: string
+          id: string
+          mrr_cents: number
+          position: number
+          previous: number
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: string
+          mrr_cents: number
+          position: number
+          previous: number
+        }
+        Update: {
+          at?: string
+          id?: string
+          mrr_cents?: number
+          position?: number
+          previous?: number
+        }
+        Relationships: []
+      }
+      ranks: {
+        Row: {
+          level: number | null
+          mrr_cents: number
+          name: string
+          position: number
+          tier: number
+        }
+        ComputedFields: never
+        Insert: {
+          level?: number | null
+          mrr_cents: number
+          name: string
+          position: number
+          tier: number
+        }
+        Update: {
+          level?: number | null
+          mrr_cents?: number
+          name?: string
+          position?: number
+          tier?: number
+        }
+        Relationships: []
       }
       reserve_transfers: {
         Row: {
@@ -1498,6 +1663,42 @@ export type Database = {
           },
         ]
       }
+      weekly_reviews: {
+        Row: {
+          change: string
+          id: string
+          updated_at: string
+          user_id: string
+          week_start: string
+          worked: string
+        }
+        ComputedFields: never
+        Insert: {
+          change?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          week_start: string
+          worked?: string
+        }
+        Update: {
+          change?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+          worked?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_reviews_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       site_progress: {
@@ -1521,6 +1722,20 @@ export type Database = {
       }
     }
     Functions: {
+      alert_resolve: { Args: { p_id: string }; Returns: boolean }
+      alert_snooze: {
+        Args: { p_id: string; p_until: string }
+        Returns: boolean
+      }
+      digest_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      digest_content: { Args: Record<PropertyKey, never>; Returns: Json }
+      digest_release: { Args: { p_user: string }; Returns: undefined }
+      goal_add: { Args: { p_delta: number; p_metric: string }; Returns: number }
+      goals_open: { Args: Record<PropertyKey, never>; Returns: undefined }
+      goals_set_targets: {
+        Args: { p_daily: Json; p_weekly: Json }
+        Returns: undefined
+      }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {
         Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }
@@ -1556,6 +1771,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      plan_gates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          gate_key: string
+          met: boolean
+          phase: number
+          value: number
+        }[]
+      }
       proposal_accept: {
         Args: { p_name: string; p_token: string }
         Returns: boolean
@@ -1563,6 +1787,7 @@ export type Database = {
       proposal_decline: { Args: { p_token: string }; Returns: boolean }
       proposal_get: { Args: { p_token: string }; Returns: Json }
       proposal_mark_viewed: { Args: { p_token: string }; Returns: undefined }
+      report_get: { Args: { p_token: string }; Returns: Json }
       stripe_process_event: { Args: { p_event_id: string }; Returns: string }
       stripe_store_event: { Args: { p_event: Json }; Returns: boolean }
     }

@@ -17,7 +17,15 @@ export async function hydrated(page: Page) {
  * A new link replaces the user's previous one, so tests running in parallel as the same user
  * can spend each other's links: try again with a fresh link when that happens.
  */
-export async function signInAs(page: Page, email: string) {
+export async function signInAs(page: Page, email: string, { rankUp = false } = {}) {
+  // Another test may move the rank at any moment: keep its full-screen moment out of this one.
+  if (!rankUp)
+    await page.addInitScript(() => {
+      const show = HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal = function () {
+        if (this.getAttribute("aria-labelledby") !== "rank-up-title") show.call(this);
+      };
+    });
   const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
   for (let attempt = 1; ; attempt++) {
     const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });

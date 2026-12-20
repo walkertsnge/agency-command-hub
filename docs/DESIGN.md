@@ -33,6 +33,8 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 | `--ok` / `--warn` / `--danger` | `#4FD69C` / `#FF7A3D` / `#FF4D5E` | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
 | `--veil` / `--rune` | `#1B1430` / `#6E5BC9` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM.** No purple anywhere else |
 
+**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). Those colours stay with the badge: names, money and borders around it use ink, gold and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
+
 No cyan. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero ember fallback, the halo.
 
 ### Type
@@ -77,10 +79,11 @@ The page is a single scene. The canvas is fixed behind everything (portalled to 
 
 | Row | ≥1280px | 6 columns | Phone |
 |---|---|---|---|
-| 1 | Mission strip 12 | 6 | first |
-| 2 | Revenue 5 · Today 4 · Pipeline 3 (min 360px) | Revenue 6, Today 6, Pipeline 3 + Outreach 3 | Today second |
+| 1 | Alerts 12 | 6 | second |
+| 2 | Revenue 5 · Next steps 4 · Pipeline 3 (min 360px) | Revenue 6, Next steps 6, Pipeline 3 + Outreach 3 | Next steps first |
 | 3 | Outreach 3 · Builds 4 · Client health 5 (min 320px) | Builds 6, Health 6 | in order |
-| 4 | Activity ticker 12 | 6 | last |
+| 4 | 90-day plan 12 | 6 | in order |
+| 5 | Activity ticker 12 | 6 | last |
 
 Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order (scroll-driven, with an on-load fallback). Each panel header: an 18px line icon (`--ink-dim`, amber on hover; Part B icons replace the set), the title, and on the right a **Focus ↗** button (shown on hover or keyboard focus, always on touch screens).
 
@@ -101,7 +104,7 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 | Shockwave | One ring per new activity row (Supabase Realtime, with a 60 s poll as backup); the touched client's node flashes | `activity` |
 | Post | Bloom (threshold .6, intensity .9, mipmap blur), Noise .035, Vignette .75; depth of field only in focus | — |
 
-**States:** idle; attentive (cursor in the hero, or a panel hovered or focused); pulse (new activity); alert (a critical site alert: double beat); dormant (no plan set or no clients yet: 15% brightness); ignition (MRR crosses 25/50/75/100% of the day-90 target: one flare, once per device, with a caption).
+**States:** idle; attentive (cursor in the hero, or a panel hovered or focused); pulse (new activity); alert (a critical site alert: double beat); dormant (no clients yet: 15% brightness); ignition (a new rank: one flare with a caption, after its full-screen moment closes).
 
 ## 4. Panels and the core are linked
 
@@ -111,9 +114,10 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 
 | Dataset | Lights | Overlay | Focus camera |
 |---|---|---|---|
-| 90-day mission | Phase rings | Today tick enlarged, gate diamonds | Front, tilted 25° down, distance 7 |
+| 90-day plan | Phase rings | Today tick enlarged, gate diamonds | Front, tilted 25° down, distance 7 |
 | Revenue | Orb, halo, gold streams; won/building at 50% | — | Close, distance 4.5 |
-| Today | Due and overdue clients | Rotating 1px HUD brackets, ▲/■ tags | Fit their bounding sphere |
+| Alerts | Clients with an open alert | ▲/■ tags | Fit their bounding sphere |
+| Next steps | Due and overdue clients | Rotating 1px HUD brackets, ▲/■ tags | Fit their bounding sphere |
 | Pipeline | Outer two shells and their nodes | Stage arcs with mono count labels | Top-down 60°, distance 12 |
 | Outreach | — | One spark per door walked this week, from the far edge to the prospect shell; conversations and sit-downs leave longer trails | Wide, distance 14 |
 | Builds | Middle shell (won/building) | Checklist progress arc per node | Fit the middle shell |
@@ -131,14 +135,16 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 
 | | High | Low | Ambient (past the hero) | Tab hidden |
 |---|---|---|---|---|
-| FPS cap | 60 | 45 | 30 | stopped |
+| FPS cap | 60 | 60 | 30 | stopped |
 | DPR | ≤1.5 | 1 | 1 | — |
-| Bloom | full | half resolution | 0.55 | — |
+| Bloom, grain, vignette | yes | none | bloom 0.55 | — |
 | DoF in focus | yes | no | — | — |
 | Stream particles | all | 50% | as tier | — |
 | Glass blur | 28px | 12px | as tier | — |
 | Floor monoliths | 420 | 180 (basalt matcap if present) | as tier | — |
 
+- **Frames** are drawn with `advance()`. `invalidate()` from a `requestAnimationFrame` loop draws only every second refresh (30 fps at most).
+- **Measured 2026-12-20**, production build, i7-8665U with Intel UHD 620, on battery, 1440×900, waiting for each frame to finish: 58 to 68 fps at DPR 1 and 53 to 57 at DPR 1.5 with all effects. Chromium caps every page at 30 fps in energy saver mode (low battery), and the scene then drops to the low tier.
 - **Fallbacks:** WebGL missing or the scene throws → `hero-fallback.webp`, else a CSS ember glow at 18%. Every Part B file is optional (see `docs/ENGINE-ASSETS.md`); deleting `public/theme/` leaves a complete page: procedural shell, canvas halo, line icons, no empty-state art, SVG grain.
 
 ## 6. Reduced motion
@@ -148,6 +154,10 @@ No boot sequence, no panel entry, no breathing (the orb holds mid-breath), no mo
 ## 7. Other screens
 
 Every other screen uses the same parts: glass panels on the warm-black canvas, hairlines, mono figures, amber for interaction, gold for money, status glyphs with words, and `EmptyState` (with optional Part B art) instead of an empty chart. Charts: hairline axes, one gold series, or two as `--chart-build` and `--chart-retainer` with a legend and a table view, mono 12px axis labels, "No data yet" rather than an empty chart. The sign-in page sits on its own backdrop (Part B `login-backdrop.webp`, else a dim ember glow).
+
+**Ranks** (Command Center, Goals). The rank is the main thing to work towards; the 90-day plan is a reference further down the page. The badge is decorative: the rank's name, its MRR and "€X to the next rank" are always written out. Reached badges are lit; the rest are grey at 35%. The progress bar is gold because it measures money. A new rank fills the screen once per device and then flares the core; reduced motion shows the same screen without movement. A lost rank is one quiet line. The badges are rendered by `node scripts/rank-badges/render.mjs` (three.js in Playwright's Chromium) and committed.
+
+**Public pages** (proposal, monthly report) print as dark ink on white paper, so "Save as PDF" gives a page a client can keep.
 
 ## 8. Accessibility checklist
 

@@ -8,7 +8,7 @@ import type { PipelineCard } from "@/lib/clients/queries";
 import { formatEur } from "@/lib/format";
 import { cadence, daysSince, isOverdue, VERTICAL_LABEL, type Vertical } from "@/lib/pipeline";
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short" });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
 
 export function initials(name: string) {
   return name

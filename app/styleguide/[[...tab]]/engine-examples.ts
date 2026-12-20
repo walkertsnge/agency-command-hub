@@ -1,6 +1,8 @@
 import type { SceneData } from "@/components/command-center/scene-data";
 import type { LiveActivity } from "@/components/command-center/use-activity";
-import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
+import type { AlertRow, BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, RankHistory, Revenue } from "@/lib/command-center";
+import type { TodayItem } from "@/lib/next-steps";
+import { rankState, type Rank } from "@/lib/ranks";
 import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
 
 /*
@@ -18,6 +20,7 @@ export const EXAMPLE_PLAN: PlanState = {
   set: true,
   startDate: "2026-11-23",
   day: 22,
+  days: 90,
   current: 0,
   progress: 22 / 24,
   phases: [
@@ -33,18 +36,67 @@ export const EXAMPLE_GATES: GateCheck[] = [
   { key: "g3", label: "Agreement signed", metric: "manual", target: 1, value: null, met: null, source: "example" },
 ];
 
+/** The real ladder (public.ranks), so every badge can be reviewed. */
+export const EXAMPLE_RANKS: Rank[] = [
+  ["Bronze", 99, 198, 297],
+  ["Silver", 445, 595, 740],
+  ["Gold", 890, 1040, 1340],
+  ["Platinum", 1650, 2000, 2400],
+  ["Diamond", 2900, 3500, 4200],
+  ["Champion", 5000, 5900, 6900],
+  ["Master", 8000, 9250, 10500],
+  ["Grand Master", 12000, 13500, 15000],
+  ["Legend", 17000, 19000, 21500],
+  ["The Chosen Ones", 25000],
+].flatMap(([name, ...eur], tier) => eur.map((e, k) => ({ position: tier * 3 + k + 1, tier, name: String(name), level: eur.length > 1 ? k + 1 : null, mrr_cents: Number(e) * 100 })));
+
 export const EXAMPLE_REVENUE: Revenue = {
   mrrCents: 29800,
-  targetCents: 134000,
+  rank: rankState(EXAMPLE_RANKS, 29800),
   mrrByWeek: [0, 9900, 9900, 29800],
   collected: { buildCents: 149000, retainerCents: 29800 },
+  collectedToDate: { buildCents: 228000, retainerCents: 39700 },
   reserveCents: 73300,
   pipelineCents: 377000,
+  activeClients: 4,
   coreMonthlyCents: 14900,
-  weeksLeft: 9.7,
+  lastWeek: { mrrCents: 9900, collectedCents: 88900, reserveCents: 36400, pipelineCents: 298000, activeClients: 3 },
 };
 
-export const EXAMPLE_REVENUE_EMPTY: Revenue = { ...EXAMPLE_REVENUE, mrrCents: null, mrrByWeek: [], collected: null, reserveCents: null };
+export const EXAMPLE_ALERTS: AlertRow[] = [
+  { id: id(301), rule: "edit_request", severity: "critical", message: "Example client 11: edit request is past 48 hours", link: null, clientId: id(11), createdAt: iso(-3) },
+  { id: id(302), rule: "follow_up_due", severity: "warn", message: "Example client 6: follow-up was due yesterday", link: null, clientId: id(6), createdAt: iso(-20) },
+  { id: id(303), rule: "plan_gate", severity: "info", message: "Gate 1 is in 2 days: 2 of 3 criteria open", link: null, clientId: null, createdAt: iso(-30) },
+];
+const EXAMPLE_HISTORY: RankHistory = { best: EXAMPLE_RANKS[2], last: null };
+
+export const EXAMPLE_REVENUE_EMPTY: Revenue = {
+  ...EXAMPLE_REVENUE,
+  mrrCents: null,
+  rank: rankState(EXAMPLE_RANKS, 0),
+  mrrByWeek: [],
+  collected: null,
+  collectedToDate: null,
+  reserveCents: null,
+  pipelineCents: 0,
+  activeClients: 0,
+  lastWeek: { mrrCents: null, collectedCents: null, reserveCents: null, pipelineCents: 0, activeClients: 0 },
+};
+
+const step = (n: number, kind: TodayItem["kind"], action: string, due: string, dueState: TodayItem["dueState"], holder: string): TodayItem => ({
+  key: `${kind}:${n}`,
+  kind,
+  id: id(n),
+  refId: id(n),
+  slug: `example-${n}`,
+  name: `Example client ${n}`,
+  action,
+  due,
+  dueState,
+  holder,
+  href: "/styleguide",
+  oneClick: kind !== "report",
+});
 
 export const EXAMPLE_TODAY: CommandCenterData["today"] = {
   signedIn: true,
@@ -52,11 +104,12 @@ export const EXAMPLE_TODAY: CommandCenterData["today"] = {
     { id: id(101), text: "Walk 20 doors on the high street", done: true },
     { id: id(102), text: "Send two proposals", done: false },
   ],
-  editSla: [{ id: id(201), slug: "example-live", name: "Example client 11", request: "Swap the hero photo", dueAt: iso(5), hoursLeft: 5 }],
   items: [
-    { id: id(6), slug: "example-6", name: "Example client 6", action: "Confirm the sit-down time", due: iso(-30), dueState: "overdue", holder: "Partner One" },
-    { id: id(7), slug: "example-7", name: "Example client 7", action: "Send the proposal", due: iso(4), dueState: "today", holder: "Partner Two" },
-    { id: id(4), slug: "example-4", name: "Example client 4", action: "Follow-up touch 2 of 3", due: iso(50), dueState: null, holder: "Partner One" },
+    step(11, "edit", "Edit: Swap the hero photo", iso(5), "today", "Partner One"),
+    step(6, "action", "Confirm the sit-down time", iso(-30), "overdue", "Partner One"),
+    step(7, "action", "Send the proposal", iso(4), "today", "Partner Two"),
+    step(9, "report", "Write the monthly report", iso(1), "today", "Partner Two"),
+    step(4, "action", "Follow-up touch 2 of 3", iso(50), null, "Partner One"),
   ],
   all: [],
 };
@@ -201,7 +254,7 @@ export const EXAMPLE_SCENE: SceneData = {
     touchedAt: i in TOUCHED ? iso(TOUCHED[i]) : null,
   })),
   mrrCents: 29800,
-  mrrTargetCents: 134000,
+  rankProgress: EXAMPLE_REVENUE.rank.progress,
   ring: ["current", "future", "future"],
   gates: [24 / 90, 60 / 90, 1],
   today: 22 / 90,
@@ -217,7 +270,9 @@ export const EXAMPLE_CC: CommandCenterData = {
   now: NOW,
   scene: EXAMPLE_SCENE,
   plan: EXAMPLE_PLAN,
-  activeClients: 4,
+  rankHistory: EXAMPLE_HISTORY,
+  ranks: EXAMPLE_RANKS,
+  alerts: EXAMPLE_ALERTS,
   gateChecks: EXAMPLE_GATES,
   hasClients: true,
   revenue: EXAMPLE_REVENUE,

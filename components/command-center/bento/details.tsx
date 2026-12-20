@@ -5,16 +5,16 @@ import { STATUS_GLYPH } from "@/components/ui/status-pill";
 import { cn } from "@/lib/cn";
 import type { CommandCenterData } from "@/lib/command-center";
 import { formatEur, formatInt } from "@/lib/format";
-import { PLAN_DAYS } from "@/lib/plan";
+import { rankName } from "@/lib/ranks";
 import type { DatasetKey } from "../engine-store";
-import { DoneButton } from "./islands";
+import { AlertItem } from "./alerts";
+import { StepButton } from "./islands";
 
 /*
  * The focus sheet's content (A10): the full detail behind each panel, from the same rows. Server-rendered and
  * handed to the focus layer, so opening a panel never waits on a request.
  */
 
-const HOUR = 3_600_000;
 const when = (iso: string) => new Date(iso).toLocaleString("en-IE", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -38,18 +38,28 @@ function Row({ k, v, source, className }: { k: ReactNode; v: ReactNode; source?:
 const none = <span className="text-ink-dim">No data yet</span>;
 
 export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNode> {
-  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, now } = cc;
+  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, alerts, rankHistory } = cc;
   const reached = pipeline.map((_, k) => pipeline.slice(k).reduce((n, s) => n + s.count, 0));
 
   return {
+    alerts: alerts.length ? (
+      <ul aria-label="All open alerts" className="-mt-2 flex flex-col">
+        {alerts.map((a) => (
+          <AlertItem key={a.id} alert={a} />
+        ))}
+      </ul>
+    ) : (
+      <p className="text-[14px] text-ink-dim">All clear.</p>
+    ),
+
     plan: plan.set ? (
       <div className="flex flex-col gap-4">
         <dl>
-          <Row k="Day" v={`${Math.max(0, Math.min(plan.day, PLAN_DAYS))} of ${PLAN_DAYS}`} source={`plan start date ${plan.startDate}`} />
+          <Row k="Day" v={`${Math.max(0, Math.min(plan.day, plan.days))} of ${plan.days}`} source={`plan start date ${plan.startDate}`} />
           <Row k="Started" v={plan.startDate} />
         </dl>
         {plan.phases.map((p, k) => {
-          const state = plan.day > p.end_day ? "done" : k === plan.current ? "current" : "ahead";
+          const state = k === plan.current ? "current" : (plan.current == null ? plan.day > p.end_day : k < plan.current) ? "done" : "ahead";
           return (
             <Section key={p.key} title={`Phase ${k + 1} · days ${p.start_day}–${p.end_day} · ${state}`}>
               <p className="text-[15px] text-ink">{p.name}</p>
@@ -78,7 +88,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       </div>
     ) : (
       <p className="text-[14px] text-ink-dim">
-        <Link href="/settings" className="rounded-xs text-amber hover:underline">
+        <Link href="/settings/plan" className="rounded-xs text-amber hover:underline">
           Set the plan start date
         </Link>{" "}
         to start the 90 days.
@@ -89,9 +99,10 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       <div className="flex flex-col gap-4">
         <dl>
           <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
-          <Row k="Day-90 target" v={r.targetCents == null ? none : formatEur(r.targetCents)} source="plan targets" />
-          <Row k="To go" v={r.mrrCents == null || r.targetCents == null ? none : formatEur(Math.max(0, r.targetCents - r.mrrCents))} />
-          <Row k="Weeks left" v={r.weeksLeft == null ? none : r.weeksLeft.toFixed(1)} source="plan start date" />
+          <Row k="Rank" v={rankName(r.rank.current)} source="MRR against the rank ladder" />
+          <Row k="Highest rank reached" v={rankName(rankHistory.best)} source="rank history" />
+          {r.rank.next ? <Row k={`To ${rankName(r.rank.next)}`} v={`${formatEur(r.rank.toGoCents)} a month`} source="rank ladder" /> : null}
+          <Row k="Active clients" v={formatInt(r.activeClients)} source="clients in Won, Building or Live" />
           <Row k="Open pipeline at package prices" v={<span className="text-gold">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
         </dl>
         <Section title="Collected this month">
@@ -121,31 +132,13 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
 
     today: (
       <div className="flex flex-col gap-4">
-        {today.editSla.length ? (
-          <Section title="Edit requests near their 48-hour promise">
-            <ul className="flex flex-col gap-1">
-              {today.editSla.map((e) => {
-                const left = (Date.parse(e.dueAt) - now) / HOUR;
-                return (
-                  <li key={e.id} className={cn("text-[14px]", left < 0 ? "text-danger" : "text-warn")}>
-                    <span aria-hidden>{left < 0 ? STATUS_GLYPH.danger : STATUS_GLYPH.warn} </span>
-                    <Link href={`/clients/${e.slug}`} className="rounded-xs text-ink hover:underline">
-                      {e.name}
-                    </Link>
-                    : {e.request} <span className="tabular">({left < 0 ? `${Math.round(-left)} h over` : `${Math.round(left)} h left`})</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-        ) : null}
-        <Section title={`All next actions (${today.all.length})`}>
+        <Section title={`All next steps (${today.all.length})`}>
           {today.all.length ? (
             <ol className="flex flex-col divide-y divide-line">
               {today.all.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 py-2">
+                <li key={t.key} className="flex items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/clients/${t.slug}`} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
+                    <Link href={t.href} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
                       {t.name}
                     </Link>
                     <p className="text-[13px] text-ink-dim">
@@ -156,7 +149,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
                   <span className={cn("tabular shrink-0 text-[12px]", t.dueState === "overdue" ? "text-danger" : t.dueState === "today" ? "text-warn" : "text-ink-dim")}>
                     {t.dueState ? `${t.dueState === "overdue" ? STATUS_GLYPH.danger : STATUS_GLYPH.warn} ${t.dueState}` : t.due ? t.due.slice(0, 10) : "no date"}
                   </span>
-                  <DoneButton clientId={t.id} label={`${t.name}, ${t.action}`} />
+                  <StepButton step={t} />
                 </li>
               ))}
             </ol>
@@ -210,9 +203,9 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       </div>
     ) : (
       <p className="text-[14px] text-ink-dim">
-        No targets this week.{" "}
+        Nothing logged this week.{" "}
         <Link href="/goals" className="rounded-xs text-amber hover:underline">
-          Set weekly targets in Goals
+          Log your first doors in Goals
         </Link>
         .
       </p>

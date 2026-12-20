@@ -12,6 +12,7 @@ export type PipelineCard = {
   track: "A" | "B";
   stage: Stage;
   stage_changed_at: string;
+  created_at: string;
   next_action: string | null;
   next_action_due: string | null;
   parked_until: string | null;
@@ -45,7 +46,7 @@ export const listPipeline = cache(async (): Promise<PipelineCard[]> => {
     supabase
       .from("clients")
       .select(
-        "id, slug, business_name, vertical, town, track, stage, stage_changed_at, next_action, next_action_due, parked_until, lost_reason, deposit_status, mandate_status, phone, whatsapp, relationship_holder, packages(id, name, build_cents, monthly_cents)",
+        "id, slug, business_name, vertical, town, track, stage, stage_changed_at, created_at, next_action, next_action_due, parked_until, lost_reason, deposit_status, mandate_status, phone, whatsapp, relationship_holder, packages(id, name, build_cents, monthly_cents)",
       )
       .order("stage_changed_at", { ascending: false }),
     listMembers(),
@@ -66,6 +67,7 @@ export const listPipeline = cache(async (): Promise<PipelineCard[]> => {
     track: c.track,
     stage: c.stage,
     stage_changed_at: c.stage_changed_at,
+    created_at: c.created_at,
     next_action: c.next_action,
     next_action_due: c.next_action_due,
     parked_until: c.parked_until,

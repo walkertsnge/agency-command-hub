@@ -10,7 +10,7 @@ import { formatEur } from "@/lib/format";
 import { daysSince, isOverdue, STAGE_LABEL, STAGES, VERTICAL_LABEL, type Vertical } from "@/lib/pipeline";
 
 const order = new Map(STAGES.map((s, i) => [s.id, i]));
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }) : "");
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" }) : "");
 
 export function PipelineTable({ cards }: { cards: PipelineCard[] }) {
   const rows = [...cards].sort((a, b) => (order.get(a.stage)! - order.get(b.stage)!) || a.business_name.localeCompare(b.business_name));

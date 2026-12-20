@@ -35,8 +35,8 @@ export type SceneData = {
   clients: SceneClient[];
   /** MRR from subscriptions; null until M4 syncs payments (the orb then runs at 25% and the readout says so). */
   mrrCents: number | null;
-  /** Day-90 MRR target from plan.targets. */
-  mrrTargetCents: number | null;
+  /** 0–1 from the current rank to the next one; null while MRR is unknown. The core brightens with it. */
+  rankProgress: number | null;
   /** One entry per plan phase. */
   ring: RingState[];
   /** Phase boundaries as fractions of the ring (gate markers), e.g. [14/90, 45/90, 1]. */
@@ -49,7 +49,7 @@ export type SceneData = {
   latestActivityAt: string | null;
   /** An unresolved critical alert: the orb's edge tints and its breath double-beats. */
   alertHigh: boolean;
-  /** No plan start date or no clients: the orb sleeps. */
+  /** No clients yet: the orb sleeps. */
   dormant: boolean;
   /** This week's outreach actuals (all partners), null when no goals_weekly rows exist. */
   outreach: { doors: number; conversations: number; sitdowns: number } | null;

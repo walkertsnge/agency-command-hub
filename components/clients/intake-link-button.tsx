@@ -40,7 +40,7 @@ export function IntakeLinkButton({ clientId, variant = "secondary", size = "sm" 
         Send intake link
       </Button>
       {link ? (
-        <Drawer open onClose={() => setLink(null)} title="Intake link" description={`Valid until ${new Date(link.expiresAt).toLocaleDateString("en-IE", { day: "numeric", month: "long" })}. Saves as the client goes.`}>
+        <Drawer open onClose={() => setLink(null)} title="Intake link" description={`Valid until ${new Date(link.expiresAt).toLocaleDateString("en-IE", { day: "numeric", month: "long", timeZone: "Europe/Madrid" })}. Saves as the client goes.`}>
           <div className="flex flex-col gap-5">
             <label className="flex flex-col gap-1.5">
               <span className="label">Link</span>

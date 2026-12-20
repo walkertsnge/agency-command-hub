@@ -34,12 +34,16 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 const MAX_YAW = (6 * Math.PI) / 180;
 const MAX_PITCH = (3 * Math.PI) / 180;
 
+/** When the scene last ran at the ambient cap: those 30 fps are chosen, so they must not count as a slow machine. */
+let ambientAt = -Infinity;
+
 /**
- * Frame driver (A12): renders on demand at the tier's cap: 60 fps high, 45 low, 30 once scrolled past the hero
- * (ambient), and stops after one frame when not running. DPR follows the same tiers.
+ * Frame driver (A12): up to 60 fps, 30 once scrolled past the hero (ambient), and one frame when not running.
+ * DPR follows the perf tier.
  */
 function Driver({ running }: { running: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
+  const advance = useThree((s) => s.advance);
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
     invalidate();
@@ -50,16 +54,18 @@ function Driver({ running }: { running: boolean }) {
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       const ambient = frame.p >= 1 && frame.sheetLeft == null;
-      const fps = ambient ? 30 : frame.perf === "low" ? 45 : 60;
+      if (ambient) ambientAt = t;
+      const fps = ambient ? 30 : 60;
       const want = ambient || frame.perf === "low" ? 1 : Math.min(1.5, window.devicePixelRatio);
       if (want !== dpr) setDpr((dpr = want));
       if (t - last < 1000 / (fps + 1)) return;
       last = t;
-      invalidate();
+      // Draw now: invalidate() only books the next refresh, which would halve the frame rate.
+      advance(t);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [running, invalidate, setDpr]);
+  }, [running, invalidate, advance, setDpr]);
   return null;
 }
 
@@ -73,6 +79,7 @@ const v = {
 const DEG = Math.PI / 180;
 /** Where the camera goes for each dataset in focus (A10): elevation, distance (engine units), and what it looks at. */
 const FOCUS_VIEW: Partial<Record<DatasetKey, { elev: number; dist: number; fit?: boolean }>> = {
+  alerts: { elev: 30, dist: 6, fit: true },
   plan: { elev: 25, dist: 7 },
   revenue: { elev: 12, dist: 4.5 },
   today: { elev: 30, dist: 6, fit: true },
@@ -170,6 +177,7 @@ function setPerf(tier: "high" | "low") {
   document.documentElement.dataset.perf = tier;
 }
 
+/** Bloom, grain and vignette on the high tier. The low tier draws the scene straight to the screen (spec: none below 45 fps). */
 function Effects() {
   const bloom = useRef<BloomEffect>(null);
   const dof = useRef<DepthOfFieldEffect>(null);
@@ -187,10 +195,11 @@ function Effects() {
       dof.current.target = focusPoint;
     }
   });
+  if (low) return null;
   return (
     <EffectComposer multisampling={0}>
-      <Bloom ref={bloom} mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} resolutionScale={low ? 0.5 : 1} />
-      {focused && !low ? <DepthOfField ref={dof} worldFocusRange={3} bokehScale={0} /> : <></>}
+      <Bloom ref={bloom} mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} />
+      {focused ? <DepthOfField ref={dof} worldFocusRange={3} bokehScale={0} /> : <></>}
       <Noise opacity={0.035} />
       <Vignette offset={0.25} darkness={0.75} />
     </EffectComposer>
@@ -208,6 +217,7 @@ export default function EngineCanvas({ scene, running, reduced, eventSource, onR
       eventSource={eventSource as RefObject<HTMLElement>}
       eventPrefix="client"
       frameloop="demand"
+      flat // as the effects leave it, so both tiers have the same colours
       dpr={[1, 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ position: [0, 6.4, 18], fov: 40, near: 0.1, far: 160 }}
@@ -243,7 +253,7 @@ export default function EngineCanvas({ scene, running, reduced, eventSource, onR
       <Rig running={running} coarse={coarse} contained={contained} />
       <Floor running={running} />
       <Engine scene={scene} running={running} reduced={reduced} />
-      <PerformanceMonitor bounds={() => [45, 60]} flipflops={2} onDecline={() => setPerf("low")} onIncline={() => setPerf("high")} onFallback={() => setPerf("low")} />
+      <PerformanceMonitor bounds={() => [performance.now() - ambientAt < 4000 ? 20 : 45, 60]} flipflops={2} onDecline={() => setPerf("low")} onIncline={() => setPerf("high")} onFallback={() => setPerf("low")} />
       <Effects />
     </Canvas>
   );

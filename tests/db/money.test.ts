@@ -122,14 +122,14 @@ describe.skipIf(!DB_URL)("proposals", () => {
         [p.id],
       );
       expect(rows[0]).toEqual({ status: "accepted", accepted_name: "Ana Ruiz", viewed: true, stage: "lead", deposit_status: "requested" });
-      const alert = await db.query("select rule from public.alerts where client_id = $1 and resolved_at is null", [client]);
+      const alert = await db.query("select rule from public.alerts where rule <> 'follow_up_due' and client_id = $1 and resolved_at is null", [client]);
       expect(alert.rows).toEqual([{ rule: "proposal_accepted" }]);
 
       const owner = await createMember(db, "owner");
       await actAs(db, owner);
       await db.query("update public.clients set stage = 'won' where id = $1", [client]);
       await db.query("reset role");
-      const after = await db.query("select count(*)::int as n from public.alerts where client_id = $1 and resolved_at is null", [client]);
+      const after = await db.query("select count(*)::int as n from public.alerts where rule = 'proposal_accepted' and client_id = $1 and resolved_at is null", [client]);
       expect(after.rows[0].n).toBe(0);
     });
   });

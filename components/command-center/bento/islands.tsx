@@ -1,33 +1,53 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { describeActivity } from "@/components/clients/timeline";
 import { useToast } from "@/components/ui/toast";
+import type { ActionResult } from "@/lib/clients/actions";
 import { cn } from "@/lib/cn";
 import { completeNextAction, setDailyGoalDone } from "@/lib/command-center-actions";
 import type { OutreachMetric } from "@/lib/command-center";
 import { formatInt } from "@/lib/format";
-import { activityStore, useActivityRows, type LiveActivity } from "../use-activity";
+import type { TodayItem } from "@/lib/next-steps";
+import { markReportSent, setEditDone } from "@/lib/retainer-actions";
+import { useActivityRows, type LiveActivity } from "../use-activity";
 import { EnginePanel } from "./panel";
 
-/** Today: one click marks a client's next action done (cleared on the client, logged to activity). */
-export function DoneButton({ clientId, label }: { clientId: string; label: string }) {
+const FINISH: Record<"action" | "edit" | "report", (id: string) => Promise<ActionResult>> = {
+  action: completeNextAction,
+  edit: (id) => setEditDone(id, true),
+  report: markReportSent,
+};
+const stepButton =
+  "inline-flex h-8 shrink-0 items-center rounded-sm border border-glass-edge-hi px-2.5 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
+
+/** Next steps: one click finishes a step. A step that needs more than that (write the report) links to the work. */
+export function StepButton({ step: t }: { step: TodayItem }) {
   const [pending, start] = useTransition();
   const toast = useToast();
+  if (!t.oneClick || t.kind === "deposit")
+    return (
+      <Link href={t.href} aria-label={`Open: ${t.name}, ${t.action}`} className={stepButton}>
+        Open
+      </Link>
+    );
+  const finish = FINISH[t.kind];
+  const label = pending ? "Saving" : t.kind === "report" ? "Sent" : "Done";
   return (
     <button
       type="button"
       disabled={pending}
-      aria-label={`Mark done: ${label}`}
+      aria-label={`${label}: ${t.name}, ${t.action}`}
       onClick={() =>
         start(async () => {
-          const res = await completeNextAction(clientId).catch(() => ({ ok: false as const, error: "Could not mark it done. Are you signed in?" }));
+          const res = await finish(t.refId).catch(() => ({ ok: false as const, error: "Could not mark it done. Are you signed in?" }));
           if (!res.ok) toast({ tone: "danger", title: res.error });
         })
       }
-      className="h-8 shrink-0 rounded-sm border border-glass-edge-hi px-2.5 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11"
+      className={stepButton}
     >
-      {pending ? "Saving" : "Done"}
+      {label}
     </button>
   );
 }
@@ -131,8 +151,7 @@ const time = (iso: string) =>
 
 /** The activity ticker: the last 8 rows, newest first; a new one slides in from the left. Hidden when empty. */
 export function ActivityTicker({ activity: initial, i = 7 }: { activity: LiveActivity[]; i?: number }) {
-  activityStore.seed(initial);
-  const rows = useActivityRows();
+  const rows = useActivityRows(initial);
   const [first] = useState(() => new Set(rows.map((r) => r.id)));
   if (!rows.length) return null;
   return (

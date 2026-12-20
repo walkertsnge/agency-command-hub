@@ -5,6 +5,7 @@ import type { DatasetKey } from "../engine-store";
 
 /** Fallback line icons, 18px, currentColor; replaced by Part B's /theme/icons/<key>.svg when the set is present. */
 const GLYPH: Record<DatasetKey, ReactNode> = {
+  alerts: <path d="M9 3 15.5 14.5h-13zM9 7.5v3M9 12.5h.01" />,
   plan: (
     <>
       <circle cx="9" cy="9" r="6.5" />

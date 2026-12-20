@@ -6,24 +6,23 @@ import { frame } from "./engine-store";
 
 export type LiveActivity = { id: string; kind: string; payload: unknown; actor: string | null; at: string; clientId: string | null; clientName: string | null };
 
-/** The last activity rows, newest first: seeded from the server, extended live. Read by the ticker. */
-function createActivityStore() {
-  let rows: LiveActivity[] = [];
-  const seen = new Set<string>();
+const SHOWN = 8;
+const NONE: LiveActivity[] = [];
+
+/**
+ * Only the rows that arrived while the page was open. The rows the page was rendered with stay in its props:
+ * this module is shared between requests on the server, so anything kept here would show up on someone else's page.
+ */
+function createLiveStore() {
+  let rows = NONE;
   const listeners = new Set<() => void>();
   return {
     get: () => rows,
-    seed(initial: LiveActivity[]) {
-      if (rows.length) return;
-      rows = initial;
-      initial.forEach((r) => seen.add(r.id));
-    },
     /** Adds rows not seen before; returns the new ones. */
     add(incoming: LiveActivity[]) {
-      const fresh = incoming.filter((r) => !seen.has(r.id));
+      const fresh = incoming.filter((r) => !rows.some((x) => x.id === r.id));
       if (!fresh.length) return fresh;
-      fresh.forEach((r) => seen.add(r.id));
-      rows = [...fresh.sort((a, b) => b.at.localeCompare(a.at)), ...rows].slice(0, 8);
+      rows = [...fresh, ...rows].sort((x, y) => y.at.localeCompare(x.at)).slice(0, SHOWN);
       listeners.forEach((l) => l());
       return fresh;
     },
@@ -34,10 +33,14 @@ function createActivityStore() {
   };
 }
 
-export const activityStore = createActivityStore();
+const live = createLiveStore();
 
-export function useActivityRows() {
-  return useSyncExternalStore(activityStore.subscribe, activityStore.get, activityStore.get);
+/** The last activity rows, newest first: this page's own, plus what arrived since. Read by the ticker. */
+export function useActivityRows(initial: LiveActivity[]) {
+  const arrived = useSyncExternalStore(live.subscribe, live.get, () => NONE);
+  if (!arrived.length) return initial;
+  const known = new Set(initial.map((r) => r.id));
+  return [...arrived.filter((r) => !known.has(r.id)), ...initial].sort((x, y) => y.at.localeCompare(x.at)).slice(0, SHOWN);
 }
 
 const POLL_MS = 60_000;
@@ -49,24 +52,22 @@ const POLL_MS = 60_000;
  */
 export function useActivityPulse(initial: LiveActivity[], clientNames: Record<string, string>) {
   useEffect(() => {
-    activityStore.seed(initial);
-  }, [initial]);
-
-  useEffect(() => {
     const supabase = createClient();
     let realtimeLive = false;
-    let latest = activityStore.get()[0]?.at ?? new Date().toISOString();
+    const known = new Set(initial.map((r) => r.id));
+    let latest = initial[0]?.at ?? new Date().toISOString();
 
     const take = (rows: { id: string; kind: string; payload: unknown; actor: string | null; at: string; client_id: string | null }[]) => {
-      const fresh = activityStore.add(rows.map((r) => ({ id: r.id, kind: r.kind, payload: r.payload, actor: r.actor, at: r.at, clientId: r.client_id, clientName: r.client_id ? (clientNames[r.client_id] ?? null) : null })));
+      const fresh = live.add(rows.filter((r) => !known.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, payload: r.payload, actor: r.actor, at: r.at, clientId: r.client_id, clientName: r.client_id ? (clientNames[r.client_id] ?? null) : null })));
       for (const r of fresh) {
         frame.pulses.push(r.clientId);
         if (r.at > latest) latest = r.at;
       }
     };
 
+    // A name of its own each time: the same name would hand back the previous channel while it is still closing.
     const channel = supabase
-      .channel("engine-activity")
+      .channel(`engine-activity:${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity" }, (msg) => {
         realtimeLive = true;
         take([msg.new as Parameters<typeof take>[0][number]]);
@@ -90,5 +91,5 @@ export function useActivityPulse(initial: LiveActivity[], clientNames: Record<st
       document.removeEventListener("visibilitychange", schedule);
       void supabase.removeChannel(channel);
     };
-  }, [clientNames]);
+  }, [initial, clientNames]);
 }

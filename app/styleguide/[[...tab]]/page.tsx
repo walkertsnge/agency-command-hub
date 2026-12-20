@@ -5,6 +5,7 @@ import { focusDetails } from "@/components/command-center/bento/details";
 import { FocusLayer } from "@/components/command-center/focus";
 import {
   EXAMPLE_ACTIVITY,
+  EXAMPLE_ALERTS,
   EXAMPLE_CC,
   EXAMPLE_BUILDS,
   EXAMPLE_GATES,
@@ -13,6 +14,7 @@ import {
   EXAMPLE_OUTREACH,
   EXAMPLE_PIPELINE,
   EXAMPLE_PLAN,
+  EXAMPLE_RANKS,
   EXAMPLE_REVENUE,
   EXAMPLE_REVENUE_EMPTY,
   EXAMPLE_SCENE,
@@ -20,6 +22,7 @@ import {
 } from "./engine-examples";
 import {
   ActivityTicker,
+  AlertsPanel,
   BuildsPanel,
   HealthPanel,
   MissionStrip,
@@ -28,6 +31,7 @@ import {
   RevenuePanel,
   TodayPanel,
 } from "@/components/command-center/bento/panels";
+import { RankLadder } from "@/components/rank/ladder";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -37,7 +41,7 @@ import { StatFigure } from "@/components/ui/stat-figure";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Table, TBody, Td, TEmpty, Th, THead, Tr } from "@/components/ui/table";
 import { TabNav, Tabs } from "@/components/ui/tabs";
-import { DrawerDemo, PaletteDemo, ReplayBoot, ToastDemo } from "../demos";
+import { DrawerDemo, PaletteDemo, RankUpDemo, ReplayBoot, ToastDemo } from "../demos";
 
 export const metadata: Metadata = { title: "Styleguide" };
 
@@ -55,6 +59,7 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
+  ["ranks", "Ranks"],
   ["scene", "The core and panels"],
   ["panels", "Empty panels"],
 ] as const;
@@ -494,6 +499,17 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
           </Section>
 
           <Section
+            id="ranks"
+            title="Ranks"
+            note="The ladder from the Goals page, as it looks at Gold 2 after once reaching Gold 3. Reached badges are lit, the next one is outlined. The badges are pictures made by scripts/rank-badges, and the one place with colours outside the palette."
+          >
+            <RankUpDemo rank={EXAMPLE_RANKS[7]} next={EXAMPLE_RANKS[8]} />
+            <div className="mt-6">
+              <RankLadder ranks={EXAMPLE_RANKS} currentPosition={8} bestPosition={9} />
+            </div>
+          </Section>
+
+          <Section
             id="scene"
             title="The core and its panels"
             note="The Command Center's engine and bento with example data (generic names, package prices; not business data). Move the cursor over the engine: the orb's iris follows. Hover a panel, or a row in Today, Builds or Client health, and its part of the engine lights while the rest falls back. Focus ↗ docks the panel as a sheet and flies the camera to its dataset; Esc, Back, the close button or a click on the scene leave."
@@ -503,14 +519,15 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                 <EngineDemo scene={EXAMPLE_SCENE} />
                 <div className="mt-6">
                   <div className="bento">
-                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={0} />
+                    <AlertsPanel alerts={EXAMPLE_ALERTS} i={0} anchor={false} />
                     <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
-                    <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
+                    <TodayPanel today={EXAMPLE_TODAY} i={2} />
                     <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
                     <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
                     <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
-                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} anchor={false} />
-                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={7} />
+                    <HealthPanel health={EXAMPLE_HEALTH} now={EXAMPLE_NOW} i={6} />
+                    <MissionStrip plan={EXAMPLE_PLAN} gates={EXAMPLE_GATES} i={7} />
+                    <ActivityTicker activity={EXAMPLE_ACTIVITY} i={8} />
                   </div>
                 </div>
               </FocusLayer>
@@ -523,13 +540,14 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             note="What each panel says before there is anything to show. No panel ever fills the gap with a sample."
           >
             <div className="bento">
+              <AlertsPanel alerts={[]} anchor={false} />
               <MissionStrip plan={{ set: false }} gates={[]} />
               <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
-              <TodayPanel today={{ items: [], all: [], goals: [], editSla: [], signedIn: true }} now={EXAMPLE_NOW} />
+              <TodayPanel today={{ items: [], all: [], goals: [], signedIn: true }} />
               <PipelinePanel stages={EXAMPLE_PIPELINE.map((p) => ({ ...p, count: 0, stale: 0, valueCents: 0 }))} />
               <OutreachPanel outreach={null} />
               <BuildsPanel builds={[]} />
-              <HealthPanel health={[]} now={EXAMPLE_NOW} anchor={false} />
+              <HealthPanel health={[]} now={EXAMPLE_NOW} />
             </div>
           </Section>
         </main>

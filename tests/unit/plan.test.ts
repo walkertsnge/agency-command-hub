@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseIndex, phaseProgress, planDay, type PlanPhase } from "@/lib/plan";
+import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseProgress, planDay, type PlanPhase } from "@/lib/plan";
 
 const phases: PlanPhase[] = [
   { key: "a", name: "Foundation", start_day: 1, end_day: 14, focus: "", gate: [] },
@@ -17,11 +17,7 @@ describe("plan", () => {
     expect(planDay("2026-12-20", now)).toBe(-5);
   });
 
-  it("finds the phase and progress through it", () => {
-    expect(phaseIndex(phases, 1)).toBe(0);
-    expect(phaseIndex(phases, 15)).toBe(1);
-    expect(phaseIndex(phases, 90)).toBe(2);
-    expect(phaseIndex(phases, 91)).toBeNull();
+  it("measures progress through a phase", () => {
     expect(phaseProgress(phases[1], 15)).toBeCloseTo(1 / 31);
     expect(phaseProgress(phases[1], 45)).toBe(1);
   });

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { usePalette } from "@/components/shell/command-palette";
+import { RankUp } from "@/components/rank/rank-up";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
+import type { Rank } from "@/lib/ranks";
 
 export function DrawerDemo() {
   const [open, setOpen] = useState(false);
@@ -89,5 +91,16 @@ export function ReplayBoot() {
     >
       Replay boot sequence
     </Button>
+  );
+}
+
+/** The full-screen moment for a new rank, as often as you like. */
+export function RankUpDemo({ rank, next }: { rank: Rank; next: Rank | null }) {
+  const [runs, setRuns] = useState(0);
+  return (
+    <>
+      <Button onClick={() => setRuns(runs + 1)}>Play the rank-up</Button>
+      {runs ? <RankUp key={runs} id={`demo-${runs}`} rank={rank} next={next} remember={false} /> : null}
+    </>
   );
 }

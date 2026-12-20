@@ -281,6 +281,7 @@ function ActivitySequence({ clients }: { clients: SceneClient[] }) {
 // the top 12 nodes of the dataset by value get a micro-label on a 1px leader line.
 // ---------------------------------------------------------------------------
 const DATASET_FILTER: Partial<Record<DatasetKey, (c: SceneClient) => boolean>> = {
+  alerts: (c) => !!c.alert,
   revenue: (c) => c.stage === "live",
   today: (c) => !!c.due,
   pipeline: (c) => ["lead", "demo_built", "contacted", "sitdown_booked", "proposal_sent"].includes(c.stage),
@@ -298,6 +299,8 @@ function labelFor(c: SceneClient, key: DatasetKey) {
   switch (key) {
     case "revenue":
       return { text: c.name, value: valueLabel(c), gold: true };
+    case "alerts":
+      return { text: c.name, value: c.alert === "danger" ? "■ act now" : "▲ watch", tone: c.alert === "danger" ? "text-danger" : "text-warn" };
     case "today":
       return { text: c.name, value: c.due === "overdue" ? "■ overdue" : "▲ today", tone: c.due === "overdue" ? "text-danger" : "text-warn" };
     case "builds":

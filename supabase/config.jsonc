@@ -476,7 +476,10 @@
     // reconcile job checks CRON_SECRET: none of them has a user JWT.
     "stripe-webhook": { "verify_jwt": false },
     "stripe-checkout": { "verify_jwt": false },
-    "stripe-reconcile": { "verify_jwt": false }
+    "stripe-reconcile": { "verify_jwt": false },
+    // M5 jobs, called by pg_cron with CRON_SECRET.
+    "monthly-reports": { "verify_jwt": false },
+    "digest": { "verify_jwt": false }
   },
 
   "analytics": {

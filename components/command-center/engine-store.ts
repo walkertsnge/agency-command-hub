@@ -3,14 +3,15 @@
 import { useSyncExternalStore } from "react";
 
 /** Each bento panel is a lens on one part of the engine; this key links it to that part of the core (A10). */
-export type DatasetKey = "plan" | "revenue" | "today" | "pipeline" | "outreach" | "builds" | "health" | "activity";
+export type DatasetKey = "alerts" | "plan" | "revenue" | "today" | "pipeline" | "outreach" | "builds" | "health" | "activity";
 
-export const DATASET_KEYS: DatasetKey[] = ["plan", "revenue", "today", "pipeline", "outreach", "builds", "health", "activity"];
+export const DATASET_KEYS: DatasetKey[] = ["alerts", "revenue", "today", "pipeline", "outreach", "builds", "health", "plan", "activity"];
 
 export const DATASET_LABEL: Record<DatasetKey, string> = {
-  plan: "90-day mission",
+  alerts: "Alerts",
+  plan: "90-day plan",
   revenue: "Revenue",
-  today: "Today",
+  today: "Next steps",
   pipeline: "Pipeline",
   outreach: "Outreach",
   builds: "Builds",

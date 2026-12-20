@@ -25,6 +25,26 @@ export function phaseIndex(phases: PlanPhase[], day: number) {
   return i === -1 ? null : i;
 }
 
+/** The plan's last day: 90 unless a phase was extended. */
+export function planLength(phases: PlanPhase[]) {
+  return phases.reduce((n, p) => Math.max(n, p.end_day), 0) || PLAN_DAYS;
+}
+
+/**
+ * The phase to work on: the first one whose days are not over or whose gate is not met, so a gate that slips holds
+ * the plan there instead of letting the next phase start. Null before day 1 and once every gate is met.
+ */
+export function phaseInPlay(phases: PlanPhase[], day: number, metGates: ReadonlySet<string>) {
+  if (day < 1) return null;
+  const i = phases.findIndex((p) => day <= p.end_day || p.gate.some((g) => !metGates.has(g.key)));
+  return i === -1 ? null : i;
+}
+
+/** Gives phase `index` more days; the phases after it move by the same amount. */
+export function extendPhase(phases: PlanPhase[], index: number, days: number): PlanPhase[] {
+  return phases.map((p, i) => (i < index ? p : { ...p, start_day: i === index ? p.start_day : p.start_day + days, end_day: p.end_day + days }));
+}
+
 /** 0–1 progress through the phase that contains `day`. */
 export function phaseProgress(phase: PlanPhase, day: number) {
   const len = phase.end_day - phase.start_day + 1;

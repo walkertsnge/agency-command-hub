@@ -44,3 +44,23 @@ export function tiers(ranks: Rank[]): { name: string; ranks: Rank[] }[] {
 export function clientsToGo(toGoCents: number, monthlyCents: number | null) {
   return toGoCents > 0 && monthlyCents ? Math.ceil(toGoCents / monthlyCents) : null;
 }
+
+/**
+ * Each tier's metal and gem, the same values the badges are rendered with (scripts/rank-badges/badge.js), so the
+ * progress bar is made of the badge's own material: `metal` and `light` for the rail, `face` for the dark inlay,
+ * `gem` and `glow` for the level gems.
+ */
+export type Metal = { metal: string; light: string; face: string; gem: string; glow: string };
+const METALS: Record<string, Metal> = {
+  Bronze: { metal: "#8a5231", light: "#b87a4a", face: "#24140b", gem: "#ffb066", glow: "#ff9a4a" },
+  Silver: { metal: "#9ba3ab", light: "#dfe6ec", face: "#141a20", gem: "#b9d4ea", glow: "#9fd0ff" },
+  Gold: { metal: "#c98a22", light: "#ffd777", face: "#2a1904", gem: "#ffc02e", glow: "#ffb52e" },
+  Platinum: { metal: "#8fb3b3", light: "#e3fbf6", face: "#08201f", gem: "#35e0cb", glow: "#3cf0da" },
+  Diamond: { metal: "#7f93ad", light: "#e8f3ff", face: "#071630", gem: "#2f9bff", glow: "#49a8ff" },
+  Champion: { metal: "#5a5076", light: "#d9c8ff", face: "#140a33", gem: "#8a45ff", glow: "#9d5cff" },
+  Master: { metal: "#4a3436", light: "#e0a25a", face: "#2b0509", gem: "#ff2438", glow: "#ff3a4a" },
+  "Grand Master": { metal: "#b98a2c", light: "#ffe9a6", face: "#02251a", gem: "#12d67c", glow: "#2bf09a" },
+  Legend: { metal: "#35302f", light: "#b4522a", face: "#2c0b02", gem: "#ff6a10", glow: "#ff6a1a" },
+  "The Chosen Ones": { metal: "#efe3c6", light: "#ffd98a", face: "#3a2a10", gem: "#fff4d8", glow: "#ffe7b0" },
+};
+export const metalOf = (r: Pick<Rank, "name"> | null): Metal => (r && METALS[r.name]) || METALS.Bronze;

@@ -33,7 +33,7 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 | `--ok` / `--warn` / `--danger` | `#4FD69C` / `#FF7A3D` / `#FF4D5E` | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
 | `--veil` / `--rune` | `#1B1430` / `#6E5BC9` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM.** No purple anywhere else |
 
-**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). Those colours never leave the picture: names, bars and borders around a badge use ink, gold and hairlines.
+**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). Those colours stay with the badge: names, money and borders around it use ink, gold and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
 
 No cyan. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero ember fallback, the halo.
 

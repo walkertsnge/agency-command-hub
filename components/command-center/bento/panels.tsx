@@ -219,7 +219,7 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
       </div>
       {next ? (
         <div className="mt-3" title="Source: subscriptions against the rank ladder">
-          <RankBar progress={progress} label={`Progress to ${rankName(next)}`} />
+          <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} />
           <p className="tabular mt-1.5 text-[13px] text-ink-dim">
             <span className="text-ink">{formatEur(toGoCents)}</span> a month to {rankName(next)}
             {more ? `: ${more} more Core client${more === 1 ? "" : "s"}` : ""}

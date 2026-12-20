@@ -483,6 +483,56 @@ html[data-boot-hold] {
   opacity: clamp(0, calc(1 - var(--p, 0) * 2.5), 1);
   transform: translateY(calc(min(var(--p, 0) * 2.5, 1) * -24px));
 }
+/* The rank bar is made of the badge's material (components/rank/badge.tsx): a rail of the tier's metal with cut
+   ends, a dark inlay, a metal fill lit at its leading edge, and a level gem at each end. Colours come from --metal. */
+.rank-rail {
+  --cut: 6px;
+  position: relative;
+  flex: 1;
+  height: 12px;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+  background: linear-gradient(180deg, var(--metal-hi), var(--metal) 55%, color-mix(in srgb, var(--metal) 50%, #000));
+}
+.rank-track {
+  position: absolute;
+  inset: 2px;
+  clip-path: polygon(calc(var(--cut) - 1px) 0, calc(100% - var(--cut) + 1px) 0, 100% 50%, calc(100% - var(--cut) + 1px) 100%, calc(var(--cut) - 1px) 100%, 0 50%);
+  background: var(--face);
+  box-shadow: inset 0 1px 2px #000;
+}
+.rank-fill {
+  height: 100%;
+  background: linear-gradient(180deg, var(--metal-hi), var(--metal) 70%);
+  box-shadow: inset -2px 0 3px -1px var(--glow);
+}
+.rank-gem {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border: 1px solid var(--metal);
+  background: var(--face);
+  box-shadow: inset 0 1px 2px #000;
+}
+.rank-gem-lit {
+  border-color: var(--metal-hi);
+  background: linear-gradient(135deg, #fff 0%, var(--gem) 40%, color-mix(in srgb, var(--gem) 55%, #000) 100%);
+  box-shadow: 0 0 6px var(--glow);
+}
+@media (forced-colors: active) {
+  .rank-rail,
+  .rank-gem {
+    background: CanvasText;
+  }
+  .rank-track {
+    background: Canvas;
+  }
+  .rank-fill,
+  .rank-gem-lit {
+    background: Highlight;
+  }
+}
+
 .engine-readout {
   opacity: clamp(0, calc(1 - var(--p, 0) * 2), 1);
 }

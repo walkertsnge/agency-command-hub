@@ -47,7 +47,7 @@ export default async function GoalsPage() {
             </p>
             {next ? (
               <>
-                <RankBar progress={progress} label={`Progress to ${rankName(next)}`} className="mt-3" />
+                <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} className="mt-3 max-w-[420px]" />
                 <p className="tabular mt-2 text-[14px] text-ink-dim">
                   <span className="text-ink">{formatEur(toGoCents)}</span> a month to {rankName(next)}
                 </p>

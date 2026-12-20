@@ -1723,13 +1723,19 @@ export type Database = {
     }
     Functions: {
       alert_resolve: { Args: { p_id: string }; Returns: boolean }
-      alert_snooze: { Args: { p_id: string; p_until: string }; Returns: boolean }
-      digest_claim: { Args: never; Returns: Json }
-      digest_content: { Args: never; Returns: Json }
+      alert_snooze: {
+        Args: { p_id: string; p_until: string }
+        Returns: boolean
+      }
+      digest_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      digest_content: { Args: Record<PropertyKey, never>; Returns: Json }
       digest_release: { Args: { p_user: string }; Returns: undefined }
       goal_add: { Args: { p_delta: number; p_metric: string }; Returns: number }
-      goals_set_targets: { Args: { p_daily: Json; p_weekly: Json }; Returns: undefined }
-      goals_open: { Args: never; Returns: undefined }
+      goals_open: { Args: Record<PropertyKey, never>; Returns: undefined }
+      goals_set_targets: {
+        Args: { p_daily: Json; p_weekly: Json }
+        Returns: undefined
+      }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {
         Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }
@@ -1766,7 +1772,7 @@ export type Database = {
         Returns: undefined
       }
       plan_gates: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           gate_key: string
           met: boolean

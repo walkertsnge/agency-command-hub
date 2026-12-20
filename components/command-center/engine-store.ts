@@ -11,7 +11,7 @@ export const DATASET_LABEL: Record<DatasetKey, string> = {
   alerts: "Alerts",
   plan: "90-day plan",
   revenue: "Revenue",
-  today: "Today",
+  today: "Next steps",
   pipeline: "Pipeline",
   outreach: "Outreach",
   builds: "Builds",

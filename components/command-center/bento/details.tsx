@@ -8,14 +8,13 @@ import { formatEur, formatInt } from "@/lib/format";
 import { rankName } from "@/lib/ranks";
 import type { DatasetKey } from "../engine-store";
 import { AlertItem } from "./alerts";
-import { DoneButton } from "./islands";
+import { StepButton } from "./islands";
 
 /*
  * The focus sheet's content (A10): the full detail behind each panel, from the same rows. Server-rendered and
  * handed to the focus layer, so opening a panel never waits on a request.
  */
 
-const HOUR = 3_600_000;
 const when = (iso: string) => new Date(iso).toLocaleString("en-IE", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -39,7 +38,7 @@ function Row({ k, v, source, className }: { k: ReactNode; v: ReactNode; source?:
 const none = <span className="text-ink-dim">No data yet</span>;
 
 export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNode> {
-  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, now, alerts, rankHistory } = cc;
+  const { plan, revenue: r, today, pipeline, outreach, builds, health, activity, gateChecks, names, alerts, rankHistory } = cc;
   const reached = pipeline.map((_, k) => pipeline.slice(k).reduce((n, s) => n + s.count, 0));
 
   return {
@@ -133,31 +132,13 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
 
     today: (
       <div className="flex flex-col gap-4">
-        {today.editSla.length ? (
-          <Section title="Edit requests near their 48-hour promise">
-            <ul className="flex flex-col gap-1">
-              {today.editSla.map((e) => {
-                const left = (Date.parse(e.dueAt) - now) / HOUR;
-                return (
-                  <li key={e.id} className={cn("text-[14px]", left < 0 ? "text-danger" : "text-warn")}>
-                    <span aria-hidden>{left < 0 ? STATUS_GLYPH.danger : STATUS_GLYPH.warn} </span>
-                    <Link href={`/clients/${e.slug}`} className="rounded-xs text-ink hover:underline">
-                      {e.name}
-                    </Link>
-                    : {e.request} <span className="tabular">({left < 0 ? `${Math.round(-left)} h over` : `${Math.round(left)} h left`})</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-        ) : null}
-        <Section title={`All next actions (${today.all.length})`}>
+        <Section title={`All next steps (${today.all.length})`}>
           {today.all.length ? (
             <ol className="flex flex-col divide-y divide-line">
               {today.all.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 py-2">
+                <li key={t.key} className="flex items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/clients/${t.slug}`} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
+                    <Link href={t.href} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
                       {t.name}
                     </Link>
                     <p className="text-[13px] text-ink-dim">
@@ -168,7 +149,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
                   <span className={cn("tabular shrink-0 text-[12px]", t.dueState === "overdue" ? "text-danger" : t.dueState === "today" ? "text-warn" : "text-ink-dim")}>
                     {t.dueState ? `${t.dueState === "overdue" ? STATUS_GLYPH.danger : STATUS_GLYPH.warn} ${t.dueState}` : t.due ? t.due.slice(0, 10) : "no date"}
                   </span>
-                  <DoneButton clientId={t.id} label={`${t.name}, ${t.action}`} />
+                  <StepButton step={t} />
                 </li>
               ))}
             </ol>

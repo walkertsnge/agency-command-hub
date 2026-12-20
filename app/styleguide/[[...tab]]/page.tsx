@@ -507,7 +507,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                   <div className="bento">
                     <AlertsPanel alerts={EXAMPLE_ALERTS} i={0} anchor={false} />
                     <RevenuePanel revenue={EXAMPLE_REVENUE} i={1} />
-                    <TodayPanel today={EXAMPLE_TODAY} now={EXAMPLE_NOW} i={2} />
+                    <TodayPanel today={EXAMPLE_TODAY} i={2} />
                     <PipelinePanel stages={EXAMPLE_PIPELINE} i={3} />
                     <OutreachPanel outreach={EXAMPLE_OUTREACH} i={4} />
                     <BuildsPanel builds={EXAMPLE_BUILDS} i={5} />
@@ -529,7 +529,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
               <AlertsPanel alerts={[]} anchor={false} />
               <MissionStrip plan={{ set: false }} gates={[]} />
               <RevenuePanel revenue={EXAMPLE_REVENUE_EMPTY} />
-              <TodayPanel today={{ items: [], all: [], goals: [], editSla: [], signedIn: true }} now={EXAMPLE_NOW} />
+              <TodayPanel today={{ items: [], all: [], goals: [], signedIn: true }} />
               <PipelinePanel stages={EXAMPLE_PIPELINE.map((p) => ({ ...p, count: 0, stale: 0, valueCents: 0 }))} />
               <OutreachPanel outreach={null} />
               <BuildsPanel builds={[]} />

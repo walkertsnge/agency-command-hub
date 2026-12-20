@@ -93,7 +93,7 @@ export default async function CommandCenter() {
       <div id="bento" data-bento className="bento relative z-10 pb-16">
         <AlertsPanel alerts={cc.alerts} i={0} />
         <RevenuePanel revenue={cc.revenue} i={1} />
-        <TodayPanel today={cc.today} now={cc.now} i={2} />
+        <TodayPanel today={cc.today} i={2} />
         <PipelinePanel stages={cc.pipeline} i={3} />
         <OutreachPanel outreach={cc.outreach} i={4} />
         <BuildsPanel builds={cc.builds} i={5} />

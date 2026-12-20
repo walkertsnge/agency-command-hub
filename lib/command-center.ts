@@ -8,6 +8,7 @@ import { MRR_STATUSES } from "@/lib/money-view";
 import { listMembers, listPackages, listPipeline } from "@/lib/clients/queries";
 import { daysSince, STAGE_LABEL, type DepositStatus, type Stage } from "@/lib/pipeline";
 import { madridDate, madridMidnightIso, madridWeekStart, parsePhases, phaseInPlay, phaseProgress, planDay, planLength, type PlanPhase } from "@/lib/plan";
+import { nextSteps } from "@/lib/next-steps";
 import { rankState, type Rank, type RankState } from "@/lib/ranks";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,9 +16,7 @@ export type PlanState =
   | { set: false }
   | { set: true; startDate: string; day: number; /** The plan's length: 90 unless a phase was extended. */ days: number; phases: PlanPhase[]; current: number | null; progress: number };
 
-export type TodayItem = { id: string; slug: string; name: string; action: string; due: string | null; dueState: "today" | "overdue" | null; holder: string | null };
 export type DailyGoal = { id: string; text: string; done: boolean };
-export type EditSla = { id: string; slug: string; name: string; request: string; dueAt: string; hoursLeft: number };
 /** One gate criterion of the current phase: its value from rows (null when nothing records it yet) and whether it is met. */
 export type GateCheck = { key: string; label: string; metric: string; target: number; value: number | null; met: boolean | null; source: string };
 export type PipelineStage = { stage: Stage; label: string; count: number; stale: number; valueCents: number };
@@ -90,7 +89,7 @@ export async function getCommandCenter() {
   const monthStart = `${today.slice(0, 8)}01`;
   const weekAgo = new Date(now - 7 * DAY).toISOString();
 
-  const [cards, members, packages, me, planQ, activityQ, todayCountQ, touchedQ, subsQ, payQ, payCountQ, reserveQ, dailyQ, weeklyQ, editsQ, sitesQ, itemsQ, alertsQ, ranksQ, historyQ, bestQ, gatesQ, movesQ] = await Promise.all([
+  const [cards, members, packages, me, planQ, activityQ, todayCountQ, touchedQ, subsQ, payQ, payCountQ, reserveQ, dailyQ, weeklyQ, editsQ, sitesQ, itemsQ, alertsQ, ranksQ, historyQ, bestQ, gatesQ, movesQ, reportsQ] = await Promise.all([
     listPipeline(),
     listMembers(),
     listPackages(),
@@ -120,6 +119,7 @@ export async function getCommandCenter() {
     supabase.from("rank_history").select("position").order("position", { ascending: false }).limit(1),
     supabase.rpc("plan_gates"),
     supabase.from("activity").select("client_id, at, payload").eq("kind", "stage_change").gte("at", weekAgo).order("at"),
+    supabase.from("monthly_reports").select("id, client_id, month, due_on, shared_at").is("sent_at", null).order("month"),
   ]);
 
   const names = new Map(members.map((m) => [m.id, m.name]));
@@ -198,19 +198,9 @@ export async function getCommandCenter() {
     last: move ? { id: move.id, at: move.at, up: move.position > move.previous, previous: at(move.previous) } : null,
   };
 
-  // Today: the most urgent next actions, dated first (oldest due first).
-  const dueState = (due: string | null): TodayItem["dueState"] => (!due ? null : due.slice(0, 10) < today ? "overdue" : due.slice(0, 10) === today ? "today" : null);
-  const todayItems: TodayItem[] = cards
-    .filter((c) => c.next_action && c.stage !== "lost" && c.stage !== "parked")
-    .sort((a, b) => (a.next_action_due ?? "9999").localeCompare(b.next_action_due ?? "9999"))
-    .map((c) => ({ id: c.id, slug: c.slug, name: c.business_name, action: c.next_action!, due: c.next_action_due, dueState: dueState(c.next_action_due), holder: c.holder?.name ?? null }));
-  const goals: DailyGoal[] = (dailyQ.data ?? []).filter((g) => g.user_id === me?.id).map((g) => ({ id: g.id, text: g.text, done: g.done }));
   const edits = editsQ.data ?? [];
-  // Edit requests have a 48h SLA; show the ones within 12h of it (or past it).
-  const editSla: EditSla[] = edits
-    .map((e) => ({ e, left: (Date.parse(e.due_at) - now) / HOUR }))
-    .filter(({ left }) => left <= 12)
-    .map(({ e, left }) => ({ id: e.id, slug: byId.get(e.client_id)?.slug ?? "", name: byId.get(e.client_id)?.business_name ?? "Client", request: e.request, dueAt: e.due_at, hoursLeft: left }));
+  const steps = nextSteps({ clients: cards, edits, reports: reportsQ.data ?? [], now, today });
+  const goals: DailyGoal[] = (dailyQ.data ?? []).filter((g) => g.user_id === me?.id).map((g) => ({ id: g.id, text: g.text, done: g.done }));
 
   // Pipeline: count, stale cards and value per stage.
   const pipeline: PipelineStage[] = FUNNEL.map((stage) => {
@@ -306,7 +296,7 @@ export async function getCommandCenter() {
         stage: c.stage,
         nextAction: c.next_action,
         nextDue: c.next_action_due,
-        due: c.stage === "parked" ? null : dueState(c.next_action_due),
+        due: steps.find((t) => t.id === c.id && t.dueState === "overdue")?.dueState ?? steps.find((t) => t.id === c.id && t.dueState)?.dueState ?? null,
         monthlyCents: sub ?? c.package?.monthly_cents ?? null,
         buildCents: c.package?.build_cents ?? null,
         valueSource: sub != null ? "subscription" : c.package ? "package" : null,
@@ -365,7 +355,7 @@ export async function getCommandCenter() {
     gateChecks,
     hasClients: cards.length > 0,
     revenue,
-    today: { items: todayItems.slice(0, 7), all: todayItems, goals, editSla, signedIn: !!me },
+    today: { items: steps.slice(0, 7), all: steps, goals, signedIn: !!me },
     pipeline,
     outreach,
     outreachDefaults: Object.fromEntries(OUTREACH.map(([m]) => [m, num(weeklyDefaults[m])])) as Record<string, number | null>,

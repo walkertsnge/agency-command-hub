@@ -1,6 +1,7 @@
 import type { SceneData } from "@/components/command-center/scene-data";
 import type { LiveActivity } from "@/components/command-center/use-activity";
 import type { AlertRow, BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, RankHistory, Revenue } from "@/lib/command-center";
+import type { TodayItem } from "@/lib/next-steps";
 import { rankState, type Rank } from "@/lib/ranks";
 import { STAGE_LABEL, type Stage } from "@/lib/pipeline";
 
@@ -75,17 +76,33 @@ export const EXAMPLE_REVENUE_EMPTY: Revenue = {
   lastWeek: { mrrCents: null, collectedCents: null, reserveCents: null, pipelineCents: 0, activeClients: 0 },
 };
 
+const step = (n: number, kind: TodayItem["kind"], action: string, due: string, dueState: TodayItem["dueState"], holder: string): TodayItem => ({
+  key: `${kind}:${n}`,
+  kind,
+  id: id(n),
+  refId: id(n),
+  slug: `example-${n}`,
+  name: `Example client ${n}`,
+  action,
+  due,
+  dueState,
+  holder,
+  href: "/styleguide",
+  oneClick: kind !== "report",
+});
+
 export const EXAMPLE_TODAY: CommandCenterData["today"] = {
   signedIn: true,
   goals: [
     { id: id(101), text: "Walk 20 doors on the high street", done: true },
     { id: id(102), text: "Send two proposals", done: false },
   ],
-  editSla: [{ id: id(201), slug: "example-live", name: "Example client 11", request: "Swap the hero photo", dueAt: iso(5), hoursLeft: 5 }],
   items: [
-    { id: id(6), slug: "example-6", name: "Example client 6", action: "Confirm the sit-down time", due: iso(-30), dueState: "overdue", holder: "Partner One" },
-    { id: id(7), slug: "example-7", name: "Example client 7", action: "Send the proposal", due: iso(4), dueState: "today", holder: "Partner Two" },
-    { id: id(4), slug: "example-4", name: "Example client 4", action: "Follow-up touch 2 of 3", due: iso(50), dueState: null, holder: "Partner One" },
+    step(11, "edit", "Edit: Swap the hero photo", iso(5), "today", "Partner One"),
+    step(6, "action", "Confirm the sit-down time", iso(-30), "overdue", "Partner One"),
+    step(7, "action", "Send the proposal", iso(4), "today", "Partner Two"),
+    step(9, "report", "Write the monthly report", iso(1), "today", "Partner Two"),
+    step(4, "action", "Follow-up touch 2 of 3", iso(50), null, "Partner One"),
   ],
   all: [],
 };

@@ -8,7 +8,7 @@ import { RankBadge, RankBar } from "@/components/rank/badge";
 import { formatEur, formatInt } from "@/lib/format";
 import { clientsToGo, rankName } from "@/lib/ranks";
 import type { ReactNode } from "react";
-import { DoneButton, GoalCheck, OutreachBody } from "./islands";
+import { StepButton, GoalCheck, OutreachBody } from "./islands";
 import { ClientRow, EnginePanel } from "./panel";
 
 /*
@@ -250,13 +250,13 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
 // ---------------------------------------------------------------------------
 // Today
 // ---------------------------------------------------------------------------
-export function TodayPanel({ today, now, i = 2 }: { today: CommandCenterData["today"]; now: number; i?: number }) {
-  const empty = today.items.length === 0 && today.goals.length === 0 && today.editSla.length === 0;
+export function TodayPanel({ today, i = 2 }: { today: CommandCenterData["today"]; i?: number }) {
+  const empty = today.items.length === 0 && today.goals.length === 0;
   return (
-    <EnginePanel dataset="today" title="Today" i={i} meta={today.all.length ? `${today.all.length} open` : undefined}>
+    <EnginePanel dataset="today" title="Next steps" i={i} meta={today.all.length ? `${today.all.length} open` : undefined}>
       {empty ? (
         <EmptyState compact title="Clear. Go walk doors." action={<QuickAddButton size="sm" />}>
-          Next actions due on clients, your goals for today and edit requests near their 48-hour promise land here.
+          Follow-ups, edit requests near their 48 hours, reports due, unpaid deposits and your goals for today land here.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
@@ -269,30 +269,12 @@ export function TodayPanel({ today, now, i = 2 }: { today: CommandCenterData["to
               ))}
             </ul>
           ) : null}
-          {today.editSla.length ? (
-            <ul aria-label="Edit requests near their deadline" className="flex flex-col gap-1.5">
-              {today.editSla.map((e) => (
-                <li key={e.id} className={cn("flex items-baseline gap-2 text-[13px]", e.hoursLeft < 0 ? "text-danger" : "text-warn")}>
-                  <span aria-hidden>{e.hoursLeft < 0 ? STATUS_GLYPH.danger : STATUS_GLYPH.warn}</span>
-                  <Link href={`/clients/${e.slug}/retainer`} className="truncate rounded-xs text-ink hover:underline">
-                    {e.name}: {e.request}
-                  </Link>
-                  <span
-                    className="tabular ml-auto shrink-0"
-                    title={`48-hour promise ends ${new Date(e.dueAt).toLocaleString("en-IE", { timeZone: "Europe/Madrid" })}`}
-                  >
-                    {hoursText((Date.parse(e.dueAt) - now) / HOUR)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           {today.items.length ? (
-            <ol aria-label="Most urgent next actions" className="flex flex-col divide-y divide-line">
+            <ol aria-label="Next steps, most urgent first" className="flex flex-col divide-y divide-line">
               {today.items.map((t) => (
-                <ClientRow key={t.id} clientId={t.id} className="flex items-center gap-3 py-2 first:pt-0">
+                <ClientRow key={t.key} clientId={t.id} className="flex items-center gap-3 py-2 first:pt-0">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/clients/${t.slug}`} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
+                    <Link href={t.href} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
                       {t.name}
                     </Link>
                     <p className="truncate text-[13px] text-ink-dim">{t.action}</p>
@@ -313,7 +295,7 @@ export function TodayPanel({ today, now, i = 2 }: { today: CommandCenterData["to
                       {initials(t.holder)}
                     </span>
                   ) : null}
-                  <DoneButton clientId={t.id} label={`${t.name}, ${t.action}`} />
+                  <StepButton step={t} />
                 </ClientRow>
               ))}
             </ol>

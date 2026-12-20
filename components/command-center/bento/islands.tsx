@@ -11,7 +11,7 @@ import type { OutreachMetric } from "@/lib/command-center";
 import { formatInt } from "@/lib/format";
 import type { TodayItem } from "@/lib/next-steps";
 import { markReportSent, setEditDone } from "@/lib/retainer-actions";
-import { activityStore, useActivityRows, type LiveActivity } from "../use-activity";
+import { useActivityRows, type LiveActivity } from "../use-activity";
 import { EnginePanel } from "./panel";
 
 const FINISH: Record<"action" | "edit" | "report", (id: string) => Promise<ActionResult>> = {
@@ -151,8 +151,7 @@ const time = (iso: string) =>
 
 /** The activity ticker: the last 8 rows, newest first; a new one slides in from the left. Hidden when empty. */
 export function ActivityTicker({ activity: initial, i = 7 }: { activity: LiveActivity[]; i?: number }) {
-  activityStore.seed(initial);
-  const rows = useActivityRows();
+  const rows = useActivityRows(initial);
   const [first] = useState(() => new Set(rows.map((r) => r.id)));
   if (!rows.length) return null;
   return (

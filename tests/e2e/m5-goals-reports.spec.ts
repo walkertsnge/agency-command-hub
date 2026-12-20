@@ -50,7 +50,9 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     if (error) throw error;
     await signInAs(page, ownerEmail!, { rankUp: true });
     const moment = page.getByRole("dialog", { name: /^You reached/ });
-    await expect(moment).toBeVisible();
+    // The first visit to a page also waits for the dev server to build it.
+    await expect(page.getByTestId("rank")).not.toContainText("no data yet", { timeout: 20_000 });
+    await expect(moment).toBeVisible({ timeout: 15_000 });
     await moment.getByRole("button", { name: "Continue" }).click();
     await expect(moment).toBeHidden();
 
@@ -68,7 +70,7 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     await page.goto("/settings/plan");
     await hydrated(page);
     // Day 1 twenty days ago: today is day 21, and the first gate (day 14) is past with criteria open.
-    await page.getByLabel("Day 1").fill(madridDate(Date.now() - 20 * DAY));
+    await page.getByLabel("Day 1", { exact: true }).fill(madridDate(Date.now() - 20 * DAY));
     await page.getByRole("button", { name: "Save plan" }).click();
     await expect(page.getByText("Plan saved")).toBeVisible();
 

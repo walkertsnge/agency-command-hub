@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { madridDate } from "@/lib/plan";
+import { madridDate, parsePhases, planLength } from "@/lib/plan";
 import { rankName, rankState } from "@/lib/ranks";
 import { canSignIn, hydrated, signInAs } from "./auth-helpers";
 
@@ -69,22 +69,25 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     await signInAs(page, ownerEmail!);
     await page.goto("/settings/plan");
     await hydrated(page);
-    // Day 1 twenty days ago: today is day 21, and the first gate (day 14) is past with criteria open.
-    await page.getByLabel("Day 1", { exact: true }).fill(madridDate(Date.now() - 20 * DAY));
+    // Put today a week past the first gate, with criteria open. Read from the plan: a retry finds it already extended.
+    const { data: plan } = await admin.from("plan").select("phases").single();
+    const phases = parsePhases(plan!.phases);
+    const today = phases[0].end_day + 7;
+    const days = planLength(phases);
+    await page.getByLabel("Day 1", { exact: true }).fill(madridDate(Date.now() - (today - 1) * DAY));
     await page.getByRole("button", { name: "Save plan" }).click();
     await expect(page.getByText("Plan saved")).toBeVisible();
 
     await page.goto("/goals");
     await hydrated(page);
     const planDay = page.getByTestId("plan-day");
-    await expect(planDay).toHaveText(/^Day 21 of \d+$/);
-    const days = Number((await planDay.textContent())!.split(" ").at(-1)); // 90, unless this is a retry
+    await expect(planDay).toHaveText(`Day ${today} of ${days}`);
     const first = page.locator("[data-phase]").first();
     await expect(first).toHaveAttribute("aria-current", "step");
     await expect(page.locator("[data-rank]")).toHaveCount(28);
     await noViolations(page);
     await first.getByRole("button", { name: "14 days" }).click();
-    await expect(planDay).toHaveText(`Day 21 of ${days + 14}`);
+    await expect(planDay).toHaveText(`Day ${today} of ${days + 14}`);
   });
 
   test("each partner logs their own numbers with +1", async ({ page }) => {
@@ -133,7 +136,8 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     await drawer.getByRole("button", { name: "Save and open the link" }).click();
     reportPath = new URL(await drawer.getByTestId("report-url").inputValue()).pathname;
 
-    const visitor = await browser.newPage();
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const visitor = await context.newPage();
     await visitor.goto(reportPath);
     await expect(visitor.getByRole("heading", { level: 1, name })).toBeVisible();
     await expect(visitor.getByText("40 more than last month")).toBeVisible();
@@ -142,7 +146,7 @@ test.describe.serial("M5: ranks, goals, retainer, approvals", () => {
     await noViolations(visitor);
     await visitor.goto(`/report/${"0".repeat(64)}`);
     await expect(visitor.getByText("This report is not available.")).toBeVisible();
-    await visitor.close();
+    await context.close();
 
     await drawer.getByRole("button", { name: "I sent it" }).click();
     await expect(page.getByTestId("report")).toContainText("Sent");

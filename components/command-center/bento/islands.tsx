@@ -33,11 +33,12 @@ export function StepButton({ step: t }: { step: TodayItem }) {
       </Link>
     );
   const finish = FINISH[t.kind];
+  const label = pending ? "Saving" : t.kind === "report" ? "Sent" : "Done";
   return (
     <button
       type="button"
       disabled={pending}
-      aria-label={`Mark done: ${t.name}, ${t.action}`}
+      aria-label={`${label}: ${t.name}, ${t.action}`}
       onClick={() =>
         start(async () => {
           const res = await finish(t.refId).catch(() => ({ ok: false as const, error: "Could not mark it done. Are you signed in?" }));
@@ -46,7 +47,7 @@ export function StepButton({ step: t }: { step: TodayItem }) {
       }
       className={stepButton}
     >
-      {pending ? "Saving" : t.kind === "report" ? "Sent" : "Done"}
+      {label}
     </button>
   );
 }

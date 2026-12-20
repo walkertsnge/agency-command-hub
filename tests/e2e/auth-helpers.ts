@@ -17,7 +17,9 @@ export async function hydrated(page: Page) {
  * A new link replaces the user's previous one, so tests running in parallel as the same user
  * can spend each other's links: try again with a fresh link when that happens.
  */
-export async function signInAs(page: Page, email: string) {
+export async function signInAs(page: Page, email: string, { rankUp = false } = {}) {
+  // Another test may have moved the rank: close its full-screen moment wherever it appears.
+  if (!rankUp) await page.addLocatorHandler(page.getByRole("dialog", { name: /^You reached/ }), (dialog) => dialog.getByRole("button", { name: "Continue" }).click());
   const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
   for (let attempt = 1; ; attempt++) {
     const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });

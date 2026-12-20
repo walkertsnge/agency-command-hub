@@ -371,7 +371,7 @@ export function PipelinePanel({ stages, i = 3 }: { stages: PipelineStage[]; i?: 
 // ---------------------------------------------------------------------------
 export function OutreachPanel({ outreach, i = 4 }: { outreach: OutreachMetric[] | null; i?: number }) {
   return (
-    <EnginePanel dataset="outreach" title="Outreach" i={i} meta="This week">
+    <EnginePanel dataset="outreach" title="Outreach" i={i}>
       {outreach ? (
         <OutreachBody metrics={outreach} />
       ) : (

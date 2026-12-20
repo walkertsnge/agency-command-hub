@@ -13,7 +13,7 @@ const SEEN = "rank.seen";
  * The moment a new rank is reached: the badge fills the screen once on each device, then the core flares. `id` is
  * the rank_history row, so reaching a rank again after losing it counts as a new moment.
  */
-export function RankUp({ id, rank, next }: { id: string; rank: Rank; next: Rank | null }) {
+export function RankUp({ id, rank, next, remember = true }: { id: string; rank: Rank; next: Rank | null; /** Off in the styleguide, where it can be replayed. */ remember?: boolean }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion() ?? false;
@@ -23,10 +23,10 @@ export function RankUp({ id, rank, next }: { id: string; rank: Rank; next: Rank 
     try {
       seen = localStorage.getItem(SEEN);
     } catch {}
-    if (seen === id) return;
+    if (remember && seen === id) return;
     const t = window.setTimeout(() => setOpen(true), 600);
     return () => window.clearTimeout(t);
-  }, [id]);
+  }, [id, remember]);
 
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
@@ -34,7 +34,7 @@ export function RankUp({ id, rank, next }: { id: string; rank: Rank; next: Rank 
 
   function close() {
     try {
-      localStorage.setItem(SEEN, id);
+      if (remember) localStorage.setItem(SEEN, id);
     } catch {}
     dialog.current?.close();
     setOpen(false);

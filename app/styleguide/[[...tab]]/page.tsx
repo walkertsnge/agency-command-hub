@@ -14,6 +14,7 @@ import {
   EXAMPLE_OUTREACH,
   EXAMPLE_PIPELINE,
   EXAMPLE_PLAN,
+  EXAMPLE_RANKS,
   EXAMPLE_REVENUE,
   EXAMPLE_REVENUE_EMPTY,
   EXAMPLE_SCENE,
@@ -30,6 +31,7 @@ import {
   RevenuePanel,
   TodayPanel,
 } from "@/components/command-center/bento/panels";
+import { RankLadder } from "@/components/rank/ladder";
 import { Providers } from "@/components/shell/providers";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -39,7 +41,7 @@ import { StatFigure } from "@/components/ui/stat-figure";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Table, TBody, Td, TEmpty, Th, THead, Tr } from "@/components/ui/table";
 import { TabNav, Tabs } from "@/components/ui/tabs";
-import { DrawerDemo, PaletteDemo, ReplayBoot, ToastDemo } from "../demos";
+import { DrawerDemo, PaletteDemo, RankUpDemo, ReplayBoot, ToastDemo } from "../demos";
 
 export const metadata: Metadata = { title: "Styleguide" };
 
@@ -57,6 +59,7 @@ const SECTIONS = [
   ["overlays", "Drawer, toast, palette"],
   ["empty", "Empty state"],
   ["motion", "Motion"],
+  ["ranks", "Ranks"],
   ["scene", "The core and panels"],
   ["panels", "Empty panels"],
 ] as const;
@@ -493,6 +496,17 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
               Panels rise 32px, fade in and scale from 0.98 as they scroll into view, 60 ms apart in reading order (scroll-driven, with an on-load fallback). On
               a mouse, a hovered panel lifts 2px, its shadow deepens and a sheen follows the cursor. See them in Panels below.
             </p>
+          </Section>
+
+          <Section
+            id="ranks"
+            title="Ranks"
+            note="The ladder from the Goals page, as it looks at Gold 2 after once reaching Gold 3. Reached badges are lit, the next one is outlined. The badges are pictures made by scripts/rank-badges, and the one place with colours outside the palette."
+          >
+            <RankUpDemo rank={EXAMPLE_RANKS[7]} next={EXAMPLE_RANKS[8]} />
+            <div className="mt-6">
+              <RankLadder ranks={EXAMPLE_RANKS} currentPosition={8} bestPosition={9} />
+            </div>
           </Section>
 
           <Section

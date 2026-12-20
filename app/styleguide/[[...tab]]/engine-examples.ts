@@ -36,12 +36,19 @@ export const EXAMPLE_GATES: GateCheck[] = [
   { key: "g3", label: "Agreement signed", metric: "manual", target: 1, value: null, met: null, source: "example" },
 ];
 
-const EXAMPLE_RANKS: Rank[] = [
-  { position: 1, tier: 0, name: "Bronze", level: 1, mrr_cents: 9900 },
-  { position: 2, tier: 0, name: "Bronze", level: 2, mrr_cents: 19800 },
-  { position: 3, tier: 0, name: "Bronze", level: 3, mrr_cents: 29700 },
-  { position: 4, tier: 1, name: "Silver", level: 1, mrr_cents: 44500 },
-];
+/** The real ladder (public.ranks), so every badge can be reviewed. */
+export const EXAMPLE_RANKS: Rank[] = [
+  ["Bronze", 99, 198, 297],
+  ["Silver", 445, 595, 740],
+  ["Gold", 890, 1040, 1340],
+  ["Platinum", 1650, 2000, 2400],
+  ["Diamond", 2900, 3500, 4200],
+  ["Champion", 5000, 5900, 6900],
+  ["Master", 8000, 9250, 10500],
+  ["Grand Master", 12000, 13500, 15000],
+  ["Legend", 17000, 19000, 21500],
+  ["The Chosen Ones", 25000],
+].flatMap(([name, ...eur], tier) => eur.map((e, k) => ({ position: tier * 3 + k + 1, tier, name: String(name), level: eur.length > 1 ? k + 1 : null, mrr_cents: Number(e) * 100 })));
 
 export const EXAMPLE_REVENUE: Revenue = {
   mrrCents: 29800,

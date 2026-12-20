@@ -66,7 +66,7 @@ function Report({ r }: { r: PublicReport }) {
             <div key={f.k}>
               <dt className="label">{f.k}</dt>
               <dd className="tabular mt-2 text-[34px] leading-none font-medium text-ink">{f.v}</dd>
-              {f.note ? <p className="mt-2 text-[13px] text-ink-dim">{f.note}</p> : null}
+              {f.note ? <dd className="mt-2 text-[13px] text-ink-dim">{f.note}</dd> : null}
             </div>
           ))}
         </dl>

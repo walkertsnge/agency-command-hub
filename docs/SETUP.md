@@ -1,6 +1,6 @@
 # Setup
 
-How to get the Agency Command Hub running from a fresh clone. Covers M0. Later milestones add their own sections.
+How to get the Agency Command Hub running from a fresh clone, and how each part is set up. To start from nothing, follow §1 to §5 in order; §4a to §4d set up the scheduled jobs, Stripe, the digest and backups. Everyday use is in `docs/USER_GUIDE.md`.
 
 ## 1. Prerequisites
 
@@ -33,7 +33,7 @@ Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → Project Settings → API → Project URL (`https://vockfoslybwmbytjhulj.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page → API Keys → **publishable** key (`sb_publishable_…`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Same page → **secret** key. Server and tests only, never `NEXT_PUBLIC_` |
-| `SUPABASE_DB_URL` | Database → Connect → session pooler URI. Only for running the RLS tests against a real database |
+| `SUPABASE_DB_URL` | Database → Connect → session pooler URI. On your laptop only: `npm run seed`, `npm run backup`, `npm run restore` and the RLS tests |
 | `E2E_OWNER_EMAIL`, `E2E_PARTNER_EMAIL` | The two team addresses, so Playwright can sign in as each role |
 | `CRON_SECRET`, `TOKEN_ENCRYPTION_KEY` | Generate with `openssl rand -base64 32`. `CRON_SECRET` goes in three places with the same value: `.dev.vars`/`wrangler secret put` (the hub's "Run PageSpeed now" buttons), `supabase secrets set` (the functions check it) and Vault (pg_cron sends it). See §4a |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom. **Read-only** permissions: Account · Cloudflare Pages · Read; Account · Registrar: Domains · Read (only if domains are on Cloudflare Registrar); Account · Account Analytics · Read; Zone · Zone · Read; Zone · SSL and Certificates · Read. Account resources: this account only; zone resources: all zones in it |
@@ -48,6 +48,20 @@ Copy `.env.example` to `.env.local` and `.dev.vars.example` to `.dev.vars`, then
 
 The hosted project is `agency-command-hub` (ref `vockfoslybwmbytjhulj`, region eu-west-3 Paris, free plan). Every migration in `supabase/migrations` has been applied to it.
 
+### Starting from an empty project
+
+Only needed for a new project, for example to rebuild after losing the old one. Creating a Supabase project is free on the free plan (two projects per account).
+
+1. Create the project in the Supabase dashboard (region: Paris or Frankfurt). Fill in `.env.local` and `.dev.vars` from its pages (§3).
+2. `npx supabase login`, then `npx supabase link --project-ref <ref>`.
+3. `npx supabase db push`: applies every migration. The reference data comes with them.
+4. `npm run seed -- --owner you@example.com`: checks the reference data is complete and invites the first owner. It never changes rows that exist, so it is safe to run again.
+5. Set up sign-in (below), then sign in at `/login` with that address.
+6. In the hub, Settings → Team: invite your partner. Settings → Plan: set Day 1.
+7. When you need them: the scheduled jobs (§4a), Stripe (§4b), the digest (§4c).
+
+To bring back data from a backup instead of starting empty, see `docs/BACKUPS.md`.
+
 ### Auth settings (dashboard → Authentication)
 
 1. **URL Configuration**
@@ -61,15 +75,9 @@ The hosted project is `agency-command-hub` (ref `vockfoslybwmbytjhulj`, region e
 
 ### Invite the team
 
-Sign-up is invite-only. Run this once in the SQL editor with the real addresses:
+Sign-up is invite-only. The first owner comes from `npm run seed -- --owner <email>`. After that the owner invites everyone else in **Settings → Team**. Each person then signs in at `/login` with a magic link, and their profile is created with the invited role.
 
-```sql
-insert into public.allowed_emails (email, role) values
-  ('<owner email>',   'owner'),
-  ('<partner email>', 'partner');
-```
-
-After that, each person signs in at `/login` with a magic link, and their profile is created with the invited role. Only the owner can change roles later.
+On the Team page the owner can change roles and remove people. Removing someone ends their access but keeps their history (timeline, goals, approval log); inviting the same address again restores them. The database refuses to remove or demote the last owner, and an owner cannot remove themselves.
 
 ### Schema changes
 
@@ -146,6 +154,21 @@ No products or prices are needed: each checkout carries the proposal's own price
 3. Without a verified domain, Resend delivers only to the account's own address. To reach both partners, verify the agency's domain in Resend and set `DIGEST_FROM`, for example `Command Hub <hub@your-domain>`.
 4. Once the hub is deployed, set `HUB_URL` so the email can link to it.
 
+## 4d. Errors, health and backups (M6)
+
+- **Error log.** Server errors are caught by `instrumentation.ts` (`onRequestError`), and browser errors by the error pages and a listener in the hub layout. They go to `public.app_errors` through `log_app_error()`, which anyone may call, so it:
+  - hides the tokens in intake, proposal and report links, and drops query strings;
+  - groups repeats of the same error;
+  - stops at 200 errors an hour.
+
+  No outside service is involved. Errors show under Settings → Health, where "Mark fixed" closes them. Fixed errors are deleted after 30 days, and any error after 90.
+- **Health** (Settings → Health, both roles):
+  - every scheduled job, with its last run and result;
+  - open errors;
+  - database and file size against the free plan (500 MB and 1 GB);
+  - once the hub is deployed, its requests today against the Workers free plan (100,000 a day). `monitor-deploys` reads these from Cloudflare every 10 minutes (the token needs Account Analytics · Read, as in §3).
+- **Backups:** the free plan keeps none, so run `npm run backup` weekly. See `docs/BACKUPS.md`.
+
 ## 5. Run
 
 | Command | What it does |
@@ -155,6 +178,9 @@ No products or prices are needed: each checkout carries the proposal's own price
 | `npm run deploy` | Builds and deploys to Cloudflare Workers. **Only when asked.** |
 | `npm run check` | Type check, lint, unit tests |
 | `npm run test:db` | RLS tests (needs `SUPABASE_DB_URL`; skipped without it) |
+| `npm run seed` | Loads `supabase/seed.sql`. Adds what is missing, never overwrites. `-- --owner <email>` also invites the first owner |
+| `npm run backup` | Saves all data and files to `backups/<date>/` (git-ignored). See `docs/BACKUPS.md` |
+| `npm run restore -- <folder> --yes` | Puts a backup back |
 | `npm run e2e` | Playwright. Reuses a running server or starts `next dev`. Set `E2E_BASE_URL=http://localhost:8787` to test the Worker |
 
 ## 6. CI
@@ -162,10 +188,10 @@ No products or prices are needed: each checkout carries the proposal's own price
 `.github/workflows/ci.yml` runs on every push and pull request:
 
 1. Type check, lint, unit tests.
-2. Starts a local Supabase stack in Docker (all migrations applied), then runs the RLS tests. These include the `approval_log` UPDATE/DELETE rejection.
+2. Starts a local Supabase stack in Docker (all migrations applied, then `supabase/seed.sql`), then runs the database tests: RLS, including the `approval_log` UPDATE/DELETE rejection, team rules, the error log, the seed and a backup round trip.
 3. Serves the monitor Edge Functions against that stack with a throwaway `CRON_SECRET` and checks the M3 downtime path end to end: a production site whose URL refuses connections gets a critical `site_down` alert from one `monitor-uptime` run.
 4. Sends a signed Stripe event twice to the served `stripe-webhook` function (throwaway signing secret) and checks it is booked once. Nothing calls Stripe.
-5. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`, including the signed-in M2, M3 and M4 acceptance flows.
+5. Creates throwaway owner and partner accounts on that local stack (`tests/e2e/global-setup.ts`, which refuses any non-local URL) and runs the whole Playwright suite against `next dev`. First, while the database is still empty, it opens every hub page and checks that each one says what is missing, with no errors or broken values. Then the signed-in acceptance flows of every milestone.
 
 CI never touches the hosted database.
 

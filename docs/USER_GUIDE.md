@@ -74,7 +74,7 @@ Open any client for their tabs:
 | **Intake** | Send the intake link. The client fills it in on their phone, in English or Spanish, and the answers land here. |
 | **Brand & assets** | Their logo, photos and fonts. Only files marked real and approved go on the site. |
 | **Documents & evidence** | Contracts, the partnership paperwork, screenshots for the build checklist. |
-| **Build** | The checklist for their site, with progress, and the build brief. Sign-off steps need evidence attached. |
+| **Build** | The checklist for their site, with progress, the build brief and the template it starts from. Sign-off steps need evidence attached. |
 | **Sites** | Their demo and live site: uptime, deploys, SSL, domain expiry, PageSpeed. |
 | **Retainer** | Edit requests (48-hour promise), monthly reports, the quarterly review. |
 | **Money** | Proposal, payments, subscription, facturas. |
@@ -90,7 +90,25 @@ Open any client for their tabs:
 
 ## Sites
 
-Every client site with its health. The checks run by themselves:
+Three tabs.
+
+**Library** holds every build, from the first design to the live site. Each build has a **phase**:
+
+| Phase | Meaning |
+|---|---|
+| Design | Mock-ups and concepts, nothing deployed yet |
+| In progress | Being built for a client |
+| Demo | A demo site for a prospect |
+| Live | Online for a client (builds in progress turn live when the client moves to Live) |
+| Archived | Kept for reference, no longer monitored |
+
+Filter by phase, business type or template, search by client, label or tag, and sort by when a build was last worked on. Each card links to the design file (Framer or Figma), the site, and the client's Build tab. **Add picture** uploads a screenshot so builds are easy to recognise. **Edit** changes the phase, links, template and tags.
+
+**Templates** is the catalogue of designs you build from. Add each template once: its link, a screenshot, the business types and styles it suits, and its pages. **Retire** hides a template from suggestions; builds that used it keep it. For bought packs, check the licence allows client work first.
+
+On a client's **Build** tab, the template panel suggests the best matches from their business type and intake answers (the look they described, the pages they want), with the reasons. **Use this template** records the choice, and the build brief names it.
+
+**Monitoring** shows every deployed site with its health. The checks run by themselves:
 
 | Check | How often |
 |---|---|

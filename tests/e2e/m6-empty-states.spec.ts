@@ -9,6 +9,8 @@ const PAGES = [
   ["/pipeline/table", "Pipeline"],
   ["/clients", "Clients"],
   ["/sites", "Sites"],
+  ["/sites/templates", "Sites"],
+  ["/sites/monitoring", "Sites"],
   ["/revenue", "Revenue"],
   ["/goals", "Goals"],
   ["/approvals", "Approvals"],

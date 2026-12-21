@@ -19,7 +19,7 @@ async function session() {
 async function refreshClient(supabase: Awaited<ReturnType<typeof createClient>>, clientId: string) {
   const { data } = await supabase.from("clients").select("slug").eq("id", clientId).maybeSingle();
   if (data) revalidatePath(`/clients/${data.slug}`, "layout");
-  revalidatePath("/sites");
+  revalidatePath("/sites", "layout");
 }
 
 const blankToNull = (max: number) =>
@@ -126,7 +126,7 @@ export async function updateChecklistItem(input: z.input<typeof tickSchema>): Pr
 export async function generateBrief(siteId: string): Promise<ActionResult<{ brief: string }>> {
   if (!z.uuid().safeParse(siteId).success) return fail("Site not found");
   const { supabase } = await session();
-  const { data: site } = await supabase.from("sites").select("id, client_id, design_decision").eq("id", siteId).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id, client_id, design_decision, templates(name, url)").eq("id", siteId).maybeSingle();
   if (!site) return fail("Site not found");
   const [{ data: client }, { data: intake }, { data: assets }] = await Promise.all([
     supabase.from("clients").select("business_name, vertical, town, phone, whatsapp, value_per_customer_note, packages(name)").eq("id", site.client_id).single(),
@@ -159,6 +159,7 @@ export async function generateBrief(siteId: string): Promise<ActionResult<{ brie
     photos: { total: photos.length, approved: photos.filter((p) => p.is_real_and_approved).length, tags },
     logo_colors: logoColors,
     design_decision: site.design_decision,
+    template: (site.templates as { name: string; url: string | null } | null) ?? null,
   });
 
   const { error } = await supabase.from("sites").update({ brief_md: brief, brief_generated_at: new Date().toISOString() }).eq("id", siteId);

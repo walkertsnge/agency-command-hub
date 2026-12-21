@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Table, TBody, Td, TEmpty, Th, THead, Tr } from "@/components/ui/table";
 import { ago, deployView, domainView, NO_DATA, pagespeedView, sslView, uptimeView } from "@/lib/sites/format";
 import { deploysOf, lastJobRuns, listAllSites } from "@/lib/sites/queries";
 
-export const metadata: Metadata = { title: "Sites" };
+export const metadata: Metadata = { title: "Monitoring · Sites" };
 
 const JOB_LABEL: Record<string, string> = {
   "monitor-uptime": "Uptime (every 5 min)",
@@ -17,21 +16,19 @@ const JOB_LABEL: Record<string, string> = {
 
 const dim = (text = NO_DATA) => <span className="text-ink-dim">{text}</span>;
 
-export default async function SitesPage() {
-  const [sites, runs] = await Promise.all([listAllSites(), lastJobRuns()]);
-  const down = sites.filter((s) => s.status === "active" && s.uptime_status === "down").length;
+export default async function MonitoringPage() {
+  const [all, runs] = await Promise.all([listAllSites(), lastJobRuns()]);
+  // Designs have nothing deployed yet and archived builds are no longer checked.
+  const sites = all.filter((s) => s.status === "active" && s.phase !== "design");
+  const down = sites.filter((s) => s.uptime_status === "down").length;
 
   return (
     <>
-      <PageHeader
-        eyebrow="Monitor"
-        title="Sites"
-        description={
-          sites.length
-            ? `${sites.length} site${sites.length === 1 ? "" : "s"}${down ? ` · ${down} down` : ""}. Data from Cloudflare Pages, Registrar, SSL, Web Analytics, UptimeRobot and PageSpeed.`
-            : "Add a site from a client's Sites tab to start monitoring it."
-        }
-      />
+      <p className="mb-4 max-w-prose text-[14px] text-ink-dim">
+        {sites.length
+          ? `${sites.length} site${sites.length === 1 ? "" : "s"} monitored${down ? ` · ${down} down` : ""}. Data from Cloudflare Pages, Registrar, SSL, Web Analytics, UptimeRobot and PageSpeed.`
+          : "No site is monitored yet. Link a build to Cloudflare Pages on its client's Sites tab to start."}
+      </p>
       <Table caption="Every site with deploys, uptime, SSL, domain expiry, PageSpeed and visits" data-testid="sites-table">
         <THead>
           <Tr>

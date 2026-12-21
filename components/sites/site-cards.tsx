@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useToast } from "@/components/ui/toast";
+import { phaseOf } from "@/lib/sites/library";
 import { ago, deployView, domainView, NO_DATA, pagespeedView, sslView, uptimeView } from "@/lib/sites/format";
 import { runSiteCheck } from "@/lib/sites/actions";
 import type { DeployInfo } from "@/lib/sites/queries";
@@ -13,6 +14,8 @@ import { SiteDrawer, type SiteFormValues } from "./site-drawer";
 export type SiteCardView = {
   id: string;
   kind: "demo" | "production";
+  phase: string;
+  design_url: string | null;
   label: string | null;
   provider_project_id: string | null;
   production_branch: string | null;
@@ -91,7 +94,7 @@ export function SiteCards({ clientId, sites }: { clientId: string; sites: SiteCa
           <article key={s.id} className="rounded-xs border border-line p-4" data-testid="site-card">
             <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="label">{s.kind === "production" ? "Production" : "Demo"}</p>
+                <p className="label">{`${s.kind === "production" ? "Production" : "Demo"} · ${phaseOf(s.phase).label}`}</p>
                 <h3 className="truncate text-[16px] text-ink">{s.label ?? s.domain ?? s.provider_project_id ?? "Untitled site"}</h3>
                 {s.prod_url ? (
                   <a href={s.prod_url} target="_blank" rel="noreferrer" className="text-[13px] text-signal underline-offset-2 hover:underline">
@@ -100,6 +103,11 @@ export function SiteCards({ clientId, sites }: { clientId: string; sites: SiteCa
                 ) : (
                   <p className="text-[13px] text-ink-dim">No live URL yet</p>
                 )}
+                {s.design_url ? (
+                  <a href={s.design_url} target="_blank" rel="noreferrer" className="block text-[13px] text-ink-dim underline-offset-2 hover:text-ink hover:underline">
+                    Design file
+                  </a>
+                ) : null}
               </div>
               <StatusPill status={up.tone} pulse={up.tone === "danger"}>
                 {up.label}

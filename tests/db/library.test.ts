@@ -44,6 +44,9 @@ describe.skipIf(!DB_URL)("sites library", () => {
 
       await db.query("update public.sites set uptime_status = 'up', uptime_checked_at = now() where id = $1", [site]);
       expect(await at()).toBe(start);
+      // The deploy monitor writes prod_url back unchanged.
+      await db.query("update public.sites set prod_url = coalesce(prod_url, null) where id = $1", [site]);
+      expect(await at()).toBe(start);
 
       await db.query("update public.sites set label = 'Main site' where id = $1", [site]);
       expect(await at()).not.toBe(start);

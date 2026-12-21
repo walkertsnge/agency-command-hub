@@ -4,7 +4,8 @@ import { BRAND } from "@/lib/brand";
 export function PaperHeader() {
   return (
     <header className="mb-14 flex items-center justify-between border-b border-line pb-5 sm:mb-20">
-      <p className="paper-wordmark" aria-label={BRAND.name}>
+      <p className="paper-wordmark">
+        <span className="sr-only">{BRAND.name}</span>
         <span className="paper-wordmark-mark" aria-hidden>
           {BRAND.mark}
         </span>

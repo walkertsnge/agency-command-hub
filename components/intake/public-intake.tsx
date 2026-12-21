@@ -185,8 +185,8 @@ export function PublicIntake({ token, initial, initialLang }: { token: string; i
   return (
     <div>
       {header}
-      <h1 className="text-[28px] leading-tight text-ink">{initial.business_name}</h1>
-      <p className="mt-2 text-ink-dim">{t.intro(initial.business_name)}</p>
+      <h1 className="page-title text-balance">{initial.business_name}</h1>
+      <p className="mt-4 text-ink-dim">{t.intro(initial.business_name)}</p>
 
       <div className="sticky top-0 z-10 -mx-4 mt-5 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3 text-[13px]">

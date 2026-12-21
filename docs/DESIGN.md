@@ -163,6 +163,8 @@ Every other screen uses the same parts: glass panels on the warm-black canvas, h
 
 **Public pages** (proposal, monthly report) print as dark ink on white paper, so "Save as PDF" gives a page a client can keep.
 
+**Paper: the pages clients see** (intake form, proposal, monthly report). Clients never sign in to the hub; they open one page through a private link. Those pages are the daylight edition of the same system: `main.paper` lifts paper tokens to the root (`:root:has(main.paper)`): a #F6F6F3 page, white sheets with a hairline edge and no glass, black text and a black accent, deep quiet status colours, no grain or dot grid. Section headings are small, light, widely spaced Saira capitals; figures use Plex Sans with tabular numerals instead of the mono; totals are large, light, slightly widened Saira (`.paper-total`). Every page ends with `PaperFooter` ("Prepared for …" and the agency line). Tab titles never mention the hub.
+
 ## 8. Accessibility checklist
 
 - Focus always visible (2px amber); focus is never lost when a sheet, drawer or palette closes.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PaperFooter } from "@/components/public/paper-footer";
 import { PrintButton } from "@/components/report/print-button";
 import { formatInt } from "@/lib/format";
 import { publicReportSchema, reportLines, reportMonth, type PublicReport } from "@/lib/reports";
@@ -19,7 +20,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[token]"
   const { token } = await params;
   const r = await getReport(token);
   return (
-    <main id="content" className="report mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+    <main id="content" className="paper report mx-auto w-full max-w-3xl px-5 py-12 sm:py-20">
       {r ? (
         <Report r={r} />
       ) : (
@@ -28,6 +29,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[token]"
           <p className="mt-2 text-ink-dim">The link is not valid. Send us a message and we will give you a new one.</p>
         </div>
       )}
+      <PaperFooter preparedFor={r?.business_name} />
     </main>
   );
 }
@@ -65,7 +67,7 @@ function Report({ r }: { r: PublicReport }) {
           {figures.map((f) => (
             <div key={f.k}>
               <dt className="label">{f.k}</dt>
-              <dd className="tabular mt-2 text-[34px] leading-none font-medium text-ink">{f.v}</dd>
+              <dd className="tabular paper-total mt-3 text-[38px] leading-none text-ink">{f.v}</dd>
               {f.note ? <dd className="mt-2 text-[13px] text-ink-dim">{f.note}</dd> : null}
             </div>
           ))}
@@ -77,7 +79,7 @@ function Report({ r }: { r: PublicReport }) {
           <ul className="flex flex-col gap-2.5">
             {work.map((w, i) => (
               <li key={i} className="flex gap-3 text-ink">
-                <span aria-hidden className="mt-[11px] w-3 shrink-0 border-t border-amber" />
+                <span aria-hidden className="mt-[12px] w-4 shrink-0 border-t border-ink" />
                 {w}
               </li>
             ))}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicProposal } from "@/components/proposal/public-proposal";
+import { PaperFooter } from "@/components/public/paper-footer";
 import { madridDate } from "@/lib/plan";
 import { getPublicProposal } from "@/lib/proposals/public-actions";
 import { CHECKOUT_KINDS } from "@/supabase/functions/_shared/stripe";
@@ -11,7 +12,7 @@ export default async function ProposalPage({ params, searchParams }: PageProps<"
   const [{ token }, { done }] = await Promise.all([params, searchParams]);
   const proposal = await getPublicProposal(token);
   return (
-    <main id="content" className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+    <main id="content" className="paper mx-auto w-full max-w-3xl px-5 py-12 sm:py-20">
       {proposal ? (
         <PublicProposal token={token} proposal={proposal} justPaid={CHECKOUT_KINDS.find((k) => k === done) ?? null} today={madridDate(new Date().getTime())} />
       ) : (
@@ -20,6 +21,7 @@ export default async function ProposalPage({ params, searchParams }: PageProps<"
           <p className="mt-2 text-ink-dim">The link has expired or is not valid. Send us a message and we will make a new one.</p>
         </div>
       )}
+      <PaperFooter preparedFor={proposal?.business_name} />
     </main>
   );
 }

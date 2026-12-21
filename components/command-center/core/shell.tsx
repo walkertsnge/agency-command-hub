@@ -22,10 +22,10 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const BRASS = "#3a2c18";
+const BRASS = "#262626"; // graphite (kept the name: the material is the same, the metal changed)
 
 /**
- * Brass with an amber rim on its edges: a fresnel term added to the emissive in the standard shader.
+ * Graphite with a pale rim on its edges: a fresnel term added to the emissive in the standard shader.
  * uRim is raised briefly by each activity event (the ribs pulse once).
  */
 export function createBrassMaterial() {
@@ -83,7 +83,7 @@ export function Shell() {
   // The GLB is fetched only after the procedural scene has drawn its first frame (A12 load order).
   const [drawn, setDrawn] = useState(false);
   const matcap = useMatcap("/theme/matcap-brass.png");
-  const matcapMat = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#c9a46a", transparent: true }) : null), [matcap]);
+  const matcapMat = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#b0b0b0", transparent: true }) : null), [matcap]);
   useEffect(() => () => matcapMat?.dispose(), [matcapMat]);
   // GLB crossfade: 0 = procedural ribs, 1 = sculpted shell. Rises only once the GLB has mounted.
   const mix = useRef(0);

@@ -35,7 +35,7 @@ export default async function CommandCenter() {
     >
       {current ?? next ? <RankBadge position={(current ?? next)!.position} size={124} dimmed={!current} priority className="-my-5 -ml-4 -mr-2 max-sm:-my-3 max-sm:-ml-2 max-sm:-mr-1 max-sm:size-[84px]" /> : null}
       <div className="min-w-0">
-        <p className="text-[26px] leading-none font-medium tracking-[-0.01em] text-ink max-sm:text-[22px]" title="Source: MRR against the rank ladder">
+        <p className="font-display text-[26px] leading-none font-light tracking-[0.12em] uppercase text-ink max-sm:text-[22px]" title="Source: MRR against the rank ladder">
           {rankName(current)}
         </p>
         <p className="tabular mt-1.5 text-[13px] text-ink-dim" title="Source: subscriptions (active retainers)">

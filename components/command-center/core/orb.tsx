@@ -15,9 +15,9 @@ function haloTexture() {
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
   const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, "rgba(255,226,170,0.9)");
-  grad.addColorStop(0.18, "rgba(233,196,122,0.45)");
-  grad.addColorStop(0.45, "rgba(194,65,12,0.14)");
+  grad.addColorStop(0, "rgba(255,255,255,0.95)");
+  grad.addColorStop(0.18, "rgba(235,235,235,0.45)");
+  grad.addColorStop(0.45, "rgba(120,120,120,0.12)");
   grad.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
@@ -29,7 +29,7 @@ function haloTexture() {
 const REVENUE = ["revenue"] as const;
 
 /**
- * The orb, its halo and the ember light beneath it. Brightness is MRR progress; breathing is today's activity;
+ * The orb (a white sun), its halo and the light beneath it. Brightness is MRR progress; breathing is today's activity;
  * the iris follows attention (see use-core-state). Data: subscriptions, plan.targets, activity, alerts.
  */
 export function Orb({ progress }: { progress: number | null }) {
@@ -95,7 +95,7 @@ export function Orb({ progress }: { progress: number | null }) {
       <sprite ref={halo} renderOrder={-1}>
         <spriteMaterial ref={haloMat} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
-      <pointLight ref={light} color={SCENE.ember} position={[0, -1.4, 0]} intensity={8} distance={14} decay={1.6} />
+      <pointLight ref={light} color={SCENE.amber} position={[0, -1.4, 0]} intensity={8} distance={14} decay={1.6} />
     </group>
   );
 }

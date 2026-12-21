@@ -1,12 +1,15 @@
 import type { Stage } from "@/lib/pipeline";
 
-/** Mirrors the CSS tokens in app/globals.css: WebGL cannot read CSS variables. */
+/**
+ * Mirrors the CSS tokens in app/globals.css: WebGL cannot read CSS variables. Black sun: the names are the roles
+ * (amber = active, gold = money/brightest, ember = underglow), the values are white, greys and black.
+ */
 export const SCENE = {
-  bg: "#060505", deep: "#000000", veil: "#1b1430", rune: "#6e5bc9",
-  rock: "#16130f", ground: "#070605",
-  amber: "#f5a623", gold: "#e9c47a", ember: "#c2410c",
-  ink: "#f4eee4", dim: "#a49c90", faint: "#5f584e",
-  ok: "#4fd69c", warn: "#ff7a3d", danger: "#ff4d5e",
+  bg: "#050505", deep: "#000000", veil: "#0b0b0b", rune: "#6b6b6b",
+  rock: "#111111", ground: "#040404",
+  amber: "#d9d9d9", gold: "#ffffff", ember: "#4a4a4a",
+  ink: "#ececec", dim: "#9c9c9c", faint: "#555555",
+  ok: "#8fcfae", warn: "#e0a878", danger: "#ec8086",
 } as const;
 
 /** How a client node is drawn: its colour, its opacity, and whether it is a hollow ring (parked). */

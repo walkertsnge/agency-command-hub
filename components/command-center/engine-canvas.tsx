@@ -244,11 +244,11 @@ export default function EngineCanvas({ scene, running, reduced, eventSource, onR
       <fogExp2 attach="fog" args={[SCENE.veil, 0.03]} />
       <Sky />
       <hemisphereLight args={[SCENE.veil, SCENE.ember, 0.4]} />
-      {/* The only cold note: a faint rim from behind keeps the gold from going muddy. */}
-      <directionalLight color="#b9c6cf" intensity={0.15} position={[2, 6, -12]} />
+      {/* A faint rim from behind keeps the white core from going flat. */}
+      <directionalLight color="#d6d6d6" intensity={0.15} position={[2, 6, -12]} />
       <Environment resolution={64} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#ffd9a0" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#ffe2b2" position={[0, 1.6, -6]} scale={[12, 0.25, 1]} />
+        <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#f0f0f0" position={[0, 1.6, -6]} scale={[12, 0.25, 1]} />
       </Environment>
       <Rig running={running} coarse={coarse} contained={contained} />
       <Floor running={running} />

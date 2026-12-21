@@ -72,7 +72,7 @@ export function SitesLibrary({ builds, templates, clients, initialPhase }: { bui
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Phase" className="flex flex-wrap gap-2">
           {(["active", ...PHASES.map((p) => p.id)] as View[]).map((id) => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={chipCls(view === id)} title={id === "active" ? "Everything except archived" : phaseOf(id).hint}>
+            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={chipCls(view === id)}>
               {id === "active" ? "All active" : phaseOf(id).label}
               <span className="tabular text-[12px] text-ink-dim">{counts[id] ?? 0}</span>
             </button>

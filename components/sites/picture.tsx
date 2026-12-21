@@ -67,7 +67,8 @@ export function Preview({ src, name, className }: { src: string | null; name: st
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
+    .map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase())
+    .filter(Boolean)
     .join("");
   return (
     <div className={cn("relative aspect-[16/10] overflow-hidden rounded-xs border border-line bg-bg-deep/40", className)}>

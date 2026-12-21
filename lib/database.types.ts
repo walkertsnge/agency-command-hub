@@ -141,6 +141,70 @@ export type Database = {
         }
         Relationships: []
       }
+      app_errors: {
+        Row: {
+          count: number
+          detail: string | null
+          digest: string | null
+          fingerprint: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          message: string
+          path: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          source: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          detail?: string | null
+          digest?: string | null
+          fingerprint: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          message: string
+          path?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          source: string
+          user_id?: string | null
+        }
+        Update: {
+          count?: number
+          detail?: string | null
+          digest?: string | null
+          fingerprint?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          message?: string
+          path?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          source?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_errors_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_errors_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           digest_enabled: boolean
@@ -774,6 +838,25 @@ export type Database = {
           },
         ]
       }
+      health_metrics: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       intake_responses: {
         Row: {
           client_id: string
@@ -1124,6 +1207,7 @@ export type Database = {
           full_name: string | null
           goals_seeded_on: string | null
           id: string
+          removed_at: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
         }
@@ -1137,6 +1221,7 @@ export type Database = {
           full_name?: string | null
           goals_seeded_on?: string | null
           id: string
+          removed_at?: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -1149,6 +1234,7 @@ export type Database = {
           full_name?: string | null
           goals_seeded_on?: string | null
           id?: string
+          removed_at?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -1736,6 +1822,7 @@ export type Database = {
         Args: { p_daily: Json; p_weekly: Json }
         Returns: undefined
       }
+      health_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       intake_get: { Args: { p_token: string }; Returns: Json }
       intake_register_upload: {
         Args: { p_kind: string; p_meta?: Json; p_path: string; p_token: string }
@@ -1754,12 +1841,33 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_member: {
+        Args: {
+          p_email: string
+          p_role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: string
+      }
+      log_app_error: {
+        Args: {
+          p_detail?: string
+          p_digest?: string
+          p_message: string
+          p_path: string
+          p_source: string
+        }
+        Returns: undefined
+      }
       monitor_job_error: {
         Args: { p_error: string; p_job: string; p_site: string }
         Returns: undefined
       }
       monitor_record_deploys: {
         Args: { p_preview: Json; p_production: Json; p_site: string }
+        Returns: undefined
+      }
+      monitor_record_health: {
+        Args: { p_key: string; p_value: Json }
         Returns: undefined
       }
       monitor_record_uptime: {
@@ -1787,7 +1895,15 @@ export type Database = {
       proposal_decline: { Args: { p_token: string }; Returns: boolean }
       proposal_get: { Args: { p_token: string }; Returns: Json }
       proposal_mark_viewed: { Args: { p_token: string }; Returns: undefined }
+      remove_member: { Args: { p_user: string }; Returns: undefined }
       report_get: { Args: { p_token: string }; Returns: Json }
+      set_member_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["user_role"]
+          p_user: string
+        }
+        Returns: undefined
+      }
       stripe_process_event: { Args: { p_event_id: string }; Returns: string }
       stripe_store_event: { Args: { p_event: Json }; Returns: boolean }
     }

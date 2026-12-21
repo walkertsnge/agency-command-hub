@@ -19,8 +19,10 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    // First, on the still-empty database: every page with no data (M6).
+    { name: "empty", testMatch: /m6-empty-states\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", testIgnore: /m6-empty-states/, dependencies: ["empty"], use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", testIgnore: /m6-empty-states/, dependencies: ["empty"], use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
   ],
   // Reuses a server you already started (`npm run dev` or `npm run preview`); otherwise starts `next dev`.
   webServer: process.env.E2E_BASE_URL

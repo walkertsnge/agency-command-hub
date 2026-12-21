@@ -38,6 +38,9 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# backups hold client data: never commit them
+/backups/
 next-env.d.ts
 
 # cloudflare / opennext

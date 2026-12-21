@@ -292,3 +292,53 @@ export function hostnameOf(value: string | null | undefined) {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// The hub's own Worker: requests and errors since midnight Madrid (free plan: 100,000 requests a day).
+// Dataset workersInvocationsAdaptive, as in Cloudflare's "Querying Workers metrics" tutorial.
+// ---------------------------------------------------------------------------
+export type WorkerUsage = { requests: number; errors: number; cpuP99Ms: number | null; since: string };
+
+export async function workerUsage(cfg: CloudflareConfig, scriptName: string, since: Date, now = new Date()): Promise<WorkerUsage | null> {
+  const query = `query ($account: string!, $script: string!, $since: Time!, $until: Time!) {
+    viewer { accounts(filter: { accountTag: $account }) {
+      workersInvocationsAdaptive(limit: 100, filter: { scriptName: $script, datetime_geq: $since, datetime_leq: $until }) {
+        sum { requests errors }
+        quantiles { cpuTimeP99 }
+      }
+    } }
+  }`;
+  try {
+    const res = await (cfg.fetch ?? fetch)(`${CF_API}/graphql`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables: { account: cfg.accountId, script: scriptName, since: since.toISOString(), until: now.toISOString() } }),
+    });
+    const body = (await res.json()) as {
+      data?: { viewer?: { accounts?: { workersInvocationsAdaptive?: { sum?: { requests?: number; errors?: number }; quantiles?: { cpuTimeP99?: number } }[] }[] } };
+      errors?: unknown[];
+    };
+    const rows = body.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive;
+    if (!res.ok || body.errors?.length || !rows) return null;
+    const p99 = rows.map((r) => r.quantiles?.cpuTimeP99).filter((v): v is number => typeof v === "number");
+    return {
+      requests: rows.reduce((n, r) => n + (r.sum?.requests ?? 0), 0),
+      errors: rows.reduce((n, r) => n + (r.sum?.errors ?? 0), 0),
+      // cpuTimeP99 is in microseconds.
+      cpuP99Ms: p99.length ? Math.round(Math.max(...p99) / 100) / 10 : null,
+      since: since.toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Midnight in Madrid, as an instant. */
+export function madridMidnight(now = new Date()): Date {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+    .formatToParts(now)
+    .reduce<Record<string, string>>((acc, p) => ((acc[p.type] = p.value), acc), {});
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  const offset = asUtc - Math.floor(now.getTime() / 1000) * 1000;
+  return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day) - offset);
+}

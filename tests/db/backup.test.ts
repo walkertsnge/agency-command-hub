@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain JavaScript module shared with the backup script
 import { buildBackupSql } from "../../scripts/backup-sql.mjs";
 import { createMember, DB_URL, inRollback, tryQuery } from "./helpers";
 

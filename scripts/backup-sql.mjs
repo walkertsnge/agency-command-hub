@@ -22,6 +22,7 @@ export async function buildBackupSql(db, now = new Date()) {
     "-- Restore into a database that has the migrations applied: npm run restore -- <this folder> --yes (docs/BACKUPS.md)",
     "set session_replication_role = replica;",
   ];
+  /** @type {Record<string, number>} */
   const counts = {};
 
   // Sign-in accounts: only what a profile needs to exist. People sign in again with a new link.

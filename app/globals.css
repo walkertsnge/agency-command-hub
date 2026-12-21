@@ -8,13 +8,13 @@
   /* Canvas */
   --bg: #050505; /* neutral black: the void around the core */
   --bg-deep: #000000; /* vignette edges, focus-mode backdrop */
-  /* Glass surfaces (always over something) */
-  --glass: rgb(14 14 14 / 0.62); /* panel fill */
-  --glass-2: rgb(24 24 24 / 0.72); /* raised: hover, popovers, docked panel */
-  --glass-solid: #111111; /* fallback when backdrop-filter is unsupported or perf tier is low */
+  /* Surfaces: near-solid slabs (the names stay "glass"; the scene no longer shows through behind text) */
+  --glass: rgb(10 10 10 / 0.94); /* panel fill */
+  --glass-2: rgb(18 18 18 / 0.97); /* raised: hover, popovers, docked panel, drawers */
+  --glass-solid: #0c0c0c; /* fallback when backdrop-filter is unsupported or perf tier is low */
   --glass-edge: rgb(255 255 255 / 0.09); /* 1px panel border */
   --glass-edge-hi: rgb(255 255 255 / 0.24); /* border on hover/focus */
-  --glass-sheen: rgb(255 255 255 / 0.05); /* top inner highlight + cursor sheen */
+  --glass-sheen: rgb(255 255 255 / 0.04); /* top inner highlight + cursor sheen */
   /* Lines */
   --line: rgb(255 255 255 / 0.08);
   --line-hi: rgb(255 255 255 / 0.17);
@@ -37,11 +37,11 @@
   --chart-retainer: #e6e6e6; /* recurring money: light */
   --chart-build: #6e6e6e; /* one-off build money: mid grey */
 
-  /* Shape */
-  --r-panel: 20px;
-  --r-inner: 12px; /* cards inside panels */
-  --r-control: 10px;
-  --r-pill: 999px;
+  /* Shape: hard edges. Slabs, not glass pebbles; chips and "pills" are rectangles too. */
+  --r-panel: 4px;
+  --r-inner: 2px; /* cards inside panels */
+  --r-control: 2px;
+  --r-pill: 2px;
   --rail-width: 232px;
 
   /* Motion (A11) */
@@ -546,10 +546,10 @@ html[data-boot-hold] {
   }
 }
 
-/* Black sun: badges and rank bars keep their metals, drained to silver and graphite. Shape and brightness still tell
+/* Black sun: badges and rank bars keep their metals, turned to silver and graphite. Shape and brightness still tell
    the tiers apart, and the rank name is always written next to them. */
 .rank-mono {
-  filter: saturate(0.08) contrast(1.08);
+  filter: grayscale(1) contrast(1.1);
 }
 
 .engine-readout {
@@ -710,13 +710,7 @@ html[data-boot-hold] {
 /* Focus mode (A10): the other panels and the hero text step back 16px and fade over 320 ms. */
 #engine-root[data-focus] [data-panel],
 #engine-root[data-focus] .engine-fade,
-#engine-root[data-focus] /* Black sun: badges and rank bars keep their metals, drained to silver and graphite. Shape and brightness still tell
-   the tiers apart, and the rank name is always written next to them. */
-.rank-mono {
-  filter: saturate(0.18) contrast(1.06);
-}
-
-.engine-readout {
+#engine-root[data-focus] .engine-readout {
   opacity: 0 !important;
   transform: translateY(16px);
   pointer-events: none;

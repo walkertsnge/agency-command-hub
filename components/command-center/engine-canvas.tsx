@@ -187,7 +187,7 @@ function Effects() {
   useFrame((_, delta) => {
     if (low !== (frame.perf === "low")) setLow(frame.perf === "low");
     const e = easeInOut(frame.p);
-    if (bloom.current) bloom.current.intensity = 0.9 * (1 - 0.45 * e);
+    if (bloom.current) bloom.current.intensity = 1.35 * (1 - 0.45 * e);
     // Depth of field only in focus, on the high tier: the bokeh opens from 0 to 4 on the dataset.
     bokeh.current += ((focused ? 4 : 0) - bokeh.current) * (1 - Math.exp(-3 * Math.min(delta, 0.1)));
     if (dof.current) {
@@ -198,10 +198,10 @@ function Effects() {
   if (low) return null;
   return (
     <EffectComposer multisampling={0}>
-      <Bloom ref={bloom} mipmapBlur intensity={0.9} luminanceThreshold={0.6} luminanceSmoothing={0.2} />
+      <Bloom ref={bloom} mipmapBlur intensity={1.35} luminanceThreshold={0.7} luminanceSmoothing={0.15} />
       {focused ? <DepthOfField ref={dof} worldFocusRange={3} bokehScale={0} /> : <></>}
-      <Noise opacity={0.035} />
-      <Vignette offset={0.25} darkness={0.75} />
+      <Noise opacity={0.05} />
+      <Vignette offset={0.2} darkness={0.9} />
     </EffectComposer>
   );
 }
@@ -241,14 +241,15 @@ export default function EngineCanvas({ scene, running, reduced, eventSource, onR
     >
       <Driver running={running} />
       <color attach="background" args={[SCENE.bg]} />
-      <fogExp2 attach="fog" args={[SCENE.veil, 0.03]} />
+      <fogExp2 attach="fog" args={[SCENE.veil, 0.045]} />
       <Sky />
-      <hemisphereLight args={[SCENE.veil, SCENE.ember, 0.4]} />
+      {/* Black sun: almost no ambient fill, so the core is the light source and everything else falls to black. */}
+      <hemisphereLight args={[SCENE.veil, SCENE.ember, 0.12]} />
       {/* A faint rim from behind keeps the white core from going flat. */}
       <directionalLight color="#d6d6d6" intensity={0.15} position={[2, 6, -12]} />
       <Environment resolution={64} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#f0f0f0" position={[0, 1.6, -6]} scale={[12, 0.25, 1]} />
+        <Lightformer form="rect" intensity={1.1} color="#ffffff" position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
+        <Lightformer form="rect" intensity={0.7} color="#f0f0f0" position={[0, 1.6, -6]} scale={[12, 0.25, 1]} />
       </Environment>
       <Rig running={running} coarse={coarse} contained={contained} />
       <Floor running={running} />

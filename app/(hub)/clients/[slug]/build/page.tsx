@@ -78,7 +78,7 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
             </nav>
           ) : null}
         </div>
-        <div className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-line" aria-hidden>
+        <div className="mb-5 h-1.5 w-full overflow-hidden bg-line" aria-hidden>
           <div className="h-full bg-signal transition-[width] duration-500" style={{ width: `${pct?.pct ?? 0}%` }} />
         </div>
         {items.length ? (

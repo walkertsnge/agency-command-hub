@@ -15,9 +15,11 @@ function haloTexture() {
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
   const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, "rgba(255,255,255,0.95)");
-  grad.addColorStop(0.18, "rgba(235,235,235,0.45)");
-  grad.addColorStop(0.45, "rgba(120,120,120,0.12)");
+  // A hard white glare: bright and tight near the sun, then a fast fall-off (harsh light, not a warm glow).
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.12, "rgba(255,255,255,0.75)");
+  grad.addColorStop(0.2, "rgba(240,240,240,0.22)");
+  grad.addColorStop(0.42, "rgba(160,160,160,0.05)");
   grad.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
@@ -84,7 +86,7 @@ export function Orb({ progress }: { progress: number | null }) {
       haloMat.current.opacity = Math.min(1, (0.35 + 0.65 * core.intensity) * fade.current.opacity);
     }
     // Never dead: the ember light keeps at least 0.3 of its strength.
-    if (light.current) light.current.intensity = (6 + 30 * Math.max(0.3, p)) * core.intensity * (0.9 + 0.1 * core.breath);
+    if (light.current) light.current.intensity = (10 + 40 * Math.max(0.3, p)) * core.intensity * (0.9 + 0.1 * core.breath);
   });
 
   return (

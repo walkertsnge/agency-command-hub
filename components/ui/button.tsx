@@ -5,7 +5,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "border-amber bg-amber-soft text-amber hover:bg-amber/25",
+  primary: "border-ink bg-ink text-bg hover:border-white hover:bg-white", // solid white slab, black text: the one main action
   secondary: "border-glass-edge-hi bg-glass text-ink hover:border-amber/50 hover:bg-glass-2",
   ghost: "border-transparent bg-transparent text-ink-dim hover:bg-amber-soft hover:text-ink",
   danger: "border-danger/70 bg-danger/10 text-danger hover:bg-danger/20",

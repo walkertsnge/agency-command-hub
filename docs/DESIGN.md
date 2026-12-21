@@ -33,7 +33,7 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 | `--ok` / `--warn` / `--danger` | `#8FCFAE` / `#E0A878` / `#EC8086` (desaturated) | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
 | `--veil` / `--rune` | `#0B0B0B` / `#6B6B6B` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM** |
 
-**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). In the Black sun palette badges and rank bars are drained to silver and graphite (`.rank-mono`, 8% saturation), so the tiers differ by shape and brightness. Names, money and borders around them use ink and hairlines: names, money and borders around it use ink, gold and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
+**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). In the Black sun palette badges and rank bars are turned to silver and graphite (`.rank-mono`, greyscale), so the tiers differ by shape and brightness. Names, money and borders around them use ink and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
 
 The only hues left in the hub are the three desaturated status colours, and they always come with a glyph and a word. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero glow fallback, the halo.
 
@@ -43,16 +43,19 @@ Thin, wide and technical, never round. **Saira** (variable, with a width axis) f
 ### Shape, glass and texture
 | Token | Value | Use |
 |---|---|---|
-| `--r-panel` | 20px | Panels, drawers, palette, focus sheet |
-| `--r-inner` | 12px | Cards inside panels |
-| `--r-control` | 10px | Buttons, inputs, menu items |
-| `--r-pill` | 999px | Pills, chips, indicators |
+| `--r-panel` | 4px | Panels, drawers, palette, focus sheet |
+| `--r-inner` | 2px | Cards inside panels |
+| `--r-control` | 2px | Buttons, inputs, menu items |
+| `--r-pill` | 2px | Chips and indicators: rectangles, not pills |
 
-- **Glass** (`.glass`, `.glass-raised`, `.panel`): `--glass` fill, 1px `--glass-edge`, `backdrop-filter: blur(var(--blur, 28px)) saturate(1.35)`, an inner top highlight and a long soft drop shadow. `--blur` is 12px on perf tier low; `--glass-solid` where backdrop-filter is unsupported. A cursor sheen (radial, `--glass-sheen`) follows the pointer on hover. Part B's `panel-sheen.webp` sits inside at 5%.
-- **Grain**: one static layer at 3.5%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
+Hard edges everywhere: slabs, not pebbles. Only dots (legend, node markers) and the spinner stay round.
+
+- **Slabs** (`.glass`, `.glass-raised`, `.panel`; the class names are historic): a near-solid `--glass` fill (94%, raised 97%), so the scene never shows through behind text, 1px `--glass-edge`, `backdrop-filter: blur(var(--blur, 28px)) saturate(1.35)`, an inner top highlight and a long soft drop shadow. `--blur` is 12px on perf tier low; `--glass-solid` where backdrop-filter is unsupported. A cursor sheen (radial, `--glass-sheen`) follows the pointer on hover. Part B's `panel-sheen.webp` sits inside at 5%.
+- **Grain**: one static layer at 6%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
 - **Dot grid**: 8px dots in `--line-hi` (`body::before`), masked so it shows only toward the viewport edges; the centre belongs to the core.
 - **Glyphs**: status is ● ▲ ■ with a word; gates and milestones are diamonds; "in progress" is a diagonal hatch.
-- **Focus ring**: 2px `--amber` outline, 3px offset, on every focusable element (checked in e2e).
+- **Primary button**: a solid `--ink` slab with `--bg` text, one per screen for its main action.
+- **Focus ring**: 2px `--amber` (white) outline, 3px offset, on every focusable element (checked in e2e).
 
 ### Motion
 | Token | Value | Used for |
@@ -95,7 +98,7 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 |---|---|---|
 | Orb | Shader sphere. Brightness 0.25 + 0.75 × MRR progress (0.25 while MRR is unknown, 15% dormant). Breathing period 6 s, down to 2.5 s with today's activity; a double beat on a critical alert. An iris looks at the cursor (≤0.35 rad), at the hovered dataset, or wanders slowly | `subscriptions`, `plan.targets`, `activity`, alerts |
 | Halo | Additive sprite that scales with brightness (Part B `core-halo.png`, else a canvas radial) | MRR |
-| Shell | Open cage of graphite ribs with a pale fresnel rim, counter-rotating 0.02 rad/s (half when attentive); the rim pulses on each activity event. Part B `core-shell.glb` crossfades in over 0.8 s after the first frame; `matcap-brass.png` stands in on perf tier low | activity |
+| Shell | Angular cage of straight square-section graphite bars on the 30 edges of an icosahedron, with a faceted joint at each vertex and a pale fresnel rim, counter-rotating 0.02 rad/s (half when attentive); the rim pulses on each activity event. Part B `core-shell.glb` crossfades in over 0.8 s after the first frame; `matcap-brass.png` stands in on perf tier low | activity |
 | Phase rings | One arc per plan phase: done solid, current bright, future dashed. A tick marks today; diamonds mark gates | `plan` |
 | Orbits | Four shells at r 3.0 / 4.2 / 5.6 / 7.2: live → won/building → sit-down/proposal → prospects and parked. Closer = closer to paying. Clients are sorted by stage within a shell | `clients.stage` |
 | Nodes | One per client (lost excluded). Prospect `--ink-dim`; sit-down and proposal amber 60%; won and building amber; live gold; parked a faint hollow ring | `clients` |

@@ -54,6 +54,7 @@ Hard edges everywhere: slabs, not pebbles. Only dots (legend, node markers) and 
 - **Grain**: one static layer at 6%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
 - **Dot grid**: 8px dots in `--line-hi` (`body::before`), masked so it shows only toward the viewport edges; the centre belongs to the core.
 - **Glyphs**: status is ● ▲ ■ with a word; gates and milestones are diamonds; "in progress" is a diagonal hatch.
+- **Drop-down menus**: native `<select>` everywhere (keyboard, screen readers and phone pickers keep working). In Chrome and Edge (`appearance: base-select`) the open list is a square `--glass-solid` slab with a hairline edge, Plex 14px options, a white wash on hover and a 2px white bar on the chosen option, and one thin chevron that turns over when open. Safari and Firefox keep their native list.
 - **Primary button**: a solid `--ink` slab with `--bg` text, one per screen for its main action.
 - **Focus ring**: 2px `--amber` (white) outline, 3px offset, on every focusable element (checked in e2e).
 

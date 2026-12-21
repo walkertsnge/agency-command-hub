@@ -320,6 +320,99 @@ nav,
   content: attr(data-glyph) / "";
 }
 
+/* ---------- Drop-down menus ----------
+   Still native <select> elements (keyboard, screen readers and phone pickers keep working). Where the browser allows
+   it (Chrome and Edge, appearance: base-select) the open list is drawn by us as a square black slab in the hub's own
+   fonts instead of the system's rounded list. Safari and Firefox keep their native list, dark via color-scheme. */
+select {
+  font-family: var(--font-plex), system-ui, sans-serif;
+  font-weight: 300;
+}
+option {
+  background: var(--glass-solid);
+  color: var(--ink);
+}
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline-end: 12px; /* the picker icon sits inside the padding the old overlaid chevron needed */
+    cursor: pointer;
+  }
+  select:hover:not(:disabled) {
+    border-color: var(--glass-edge-hi);
+  }
+  /* One chevron for every drop-down: a thin, sharp V that turns over when the list is open. */
+  select::picker-icon {
+    content: "";
+    width: 10px;
+    height: 6px;
+    margin-inline-start: auto;
+    background: currentColor;
+    color: var(--ink-dim);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6' fill='none' stroke='black' stroke-width='1.2'/></svg>") center / contain no-repeat;
+    transition: rotate var(--dur-ui) var(--ease-out);
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+    color: var(--ink);
+  }
+  /* The Select component draws its own chevron for browsers without base-select; here the picker icon replaces it. */
+  .select-chevron {
+    display: none;
+  }
+  ::picker(select) {
+    margin-block: 4px;
+    padding: 4px 0;
+    min-width: anchor-size(width);
+    max-height: min(320px, 60dvh);
+    background: var(--glass-solid);
+    color: var(--ink);
+    border: 1px solid var(--line-hi);
+    border-radius: var(--r-control);
+    box-shadow:
+      inset 0 1px 0 var(--glass-sheen),
+      0 24px 60px -24px rgb(0 0 0 / 0.95);
+  }
+  option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 14px;
+    color: var(--ink-dim);
+    background: transparent;
+    cursor: pointer;
+  }
+  option:hover,
+  option:focus-visible {
+    background: var(--amber-soft);
+    color: var(--ink);
+    outline: none;
+  }
+  /* The chosen option: white text and a 2px white bar on its left edge, instead of a tick. */
+  option:checked {
+    color: var(--ink);
+    box-shadow: inset 2px 0 0 var(--ink);
+  }
+  option::checkmark {
+    display: none;
+  }
+  option:disabled {
+    color: var(--ink-faint);
+    cursor: default;
+  }
+  option:disabled:hover {
+    background: transparent;
+  }
+}
+
 /* Native <dialog> backdrop for drawers and the command palette: static, fades by opacity only. */
 dialog::backdrop {
   background: rgb(0 0 0 / 0.55);

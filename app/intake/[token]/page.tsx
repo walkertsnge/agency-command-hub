@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { PublicIntake } from "@/components/intake/public-intake";
-import { PaperFooter } from "@/components/public/paper-footer";
+import { PaperFooter, PaperHeader } from "@/components/public/paper-footer";
 import { getIntakeState } from "@/lib/intake/actions";
 
 // The token is in the URL: never index it and never send it on as a referrer.
-export const metadata: Metadata = { title: { absolute: "Website intake" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: { absolute: "Website intake · Saga Web Studio" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default async function IntakePage({ params }: PageProps<"/intake/[token]">) {
   const { token } = await params;
@@ -14,6 +14,7 @@ export default async function IntakePage({ params }: PageProps<"/intake/[token]"
   const lang = /^es\b/i.test(h.get("accept-language") ?? "") ? "es" : "en";
   return (
     <main id="content" className="paper mx-auto w-full max-w-2xl px-5 py-10 sm:py-16">
+      <PaperHeader />
       {state ? (
         <PublicIntake token={token} initial={state} initialLang={lang} />
       ) : (

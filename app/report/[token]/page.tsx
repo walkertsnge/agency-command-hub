@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { PaperFooter } from "@/components/public/paper-footer";
+import { PaperFooter, PaperHeader } from "@/components/public/paper-footer";
 import { PrintButton } from "@/components/report/print-button";
 import { formatInt } from "@/lib/format";
 import { publicReportSchema, reportLines, reportMonth, type PublicReport } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 
 // The token is in the URL: never index it and never send it on as a referrer.
-export const metadata: Metadata = { title: { absolute: "Website report" }, description: "Your monthly website report", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: { absolute: "Website report · Saga Web Studio" }, description: "Your monthly website report", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 async function getReport(token: string): Promise<PublicReport | null> {
   if (!/^[a-f0-9]{32,64}$/.test(token)) return null;
@@ -21,6 +21,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[token]"
   const r = await getReport(token);
   return (
     <main id="content" className="paper report mx-auto w-full max-w-3xl px-5 py-12 sm:py-20">
+      <PaperHeader />
       {r ? (
         <Report r={r} />
       ) : (

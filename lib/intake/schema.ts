@@ -21,7 +21,6 @@ const t = (en: string, es: string): L => ({ en, es });
 
 /** A one-line box for a link: shown as such in the form, with a https:// placeholder. */
 const link = (key: string, label: L, hint?: L): IntakeField => ({ key, kind: "url", max: 500, label, hint });
-const pasteLink = t("Paste the full link.", "Pega el enlace completo.");
 
 export const SECTIONS: IntakeSection[] = [
   {
@@ -125,17 +124,17 @@ export const SECTIONS: IntakeSection[] = [
         label: t("Pages you already know you need", "Páginas que ya sabéis que necesitáis"),
         hint: t("Optional. For example a menu, a gallery or an events page.", "Opcional. Por ejemplo una carta, una galería o una página de eventos."),
       },
-      link("liked_site_1", t("A website you like (1)", "Una web que os guste (1)"), pasteLink),
-      link("liked_site_2", t("A website you like (2)", "Una web que os guste (2)")),
-      link("liked_site_3", t("A website you like (3)", "Una web que os guste (3)")),
       {
-        key: "liked_sites_why",
+        // Optional: we research the local competition ourselves; names help when the client knows them.
+        key: "competitors",
         kind: "textarea",
-        max: 800,
-        label: t("What do you like about those websites?", "¿Qué os gusta de esas webs?"),
+        max: 600,
+        label: t("Your main competitors", "Vuestros principales competidores"),
+        hint: t(
+          "Optional. Names, or links if you have them. We look at them so your website stands out.",
+          "Opcional. Nombres, o enlaces si los tenéis. Los miramos para que vuestra web destaque.",
+        ),
       },
-      link("competitor_site_1", t("A competitor's website (1)", "La web de un competidor (1)"), pasteLink),
-      link("competitor_site_2", t("A competitor's website (2)", "La web de un competidor (2)")),
     ],
   },
   {

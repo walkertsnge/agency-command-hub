@@ -18,7 +18,7 @@ describe("questions", () => {
   it("have unique keys, and every link question is a one-line url box", () => {
     const keys = FIELDS.map((f) => f.key);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const key of ["liked_site_1", "competitor_site_1", "instagram", "google_profile"]) {
+    for (const key of ["instagram", "facebook", "tiktok", "google_profile"]) {
       expect(FIELDS.find((f) => f.key === key)?.kind).toBe("url");
     }
   });

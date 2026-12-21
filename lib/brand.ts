@@ -6,5 +6,5 @@ export const BRAND = {
   name: "Saga Web Studio",
   mark: "SAGA",
   descriptor: "WEB STUDIO",
-  tagline: "Websites for businesses on the Costa del Sol",
+  tagline: "Telling the stories of businesses on the Costa del Sol",
 } as const;

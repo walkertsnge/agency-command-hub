@@ -187,3 +187,26 @@ describe("PageSpeed and the job wrapper", () => {
     expect(secretMatches("anything", "")).toBe(false);
   });
 });
+
+describe("hub Worker usage", async () => {
+  const { madridMidnight, workerUsage } = await import("@/supabase/functions/_shared/cloudflare");
+
+  it("finds midnight in Madrid in winter and summer", () => {
+    expect(madridMidnight(new Date("2026-12-21T10:00:00Z")).toISOString()).toBe("2026-12-20T23:00:00.000Z");
+    expect(madridMidnight(new Date("2026-07-01T21:30:00Z")).toISOString()).toBe("2026-06-30T22:00:00.000Z");
+    expect(madridMidnight(new Date("2026-07-01T22:30:00Z")).toISOString()).toBe("2026-07-01T22:00:00.000Z");
+  });
+
+  it("adds up requests and errors, and gives up quietly on an API error", async () => {
+    const ok = async () =>
+      Response.json({ data: { viewer: { accounts: [{ workersInvocationsAdaptive: [
+        { sum: { requests: 40, errors: 1 }, quantiles: { cpuTimeP99: 4200 } },
+        { sum: { requests: 2, errors: 0 }, quantiles: { cpuTimeP99: 9100 } },
+      ] }] } } });
+    const usage = await workerUsage({ token: "t", accountId: "a", fetch: ok as typeof fetch }, "agency-command-hub", new Date("2026-12-20T23:00:00Z"));
+    expect(usage).toMatchObject({ requests: 42, errors: 1, cpuP99Ms: 9.1 });
+
+    const bad = async () => Response.json({ errors: [{ message: "no" }] });
+    expect(await workerUsage({ token: "t", accountId: "a", fetch: bad as typeof fetch }, "x", new Date())).toBeNull();
+  });
+});

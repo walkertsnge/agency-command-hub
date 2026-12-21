@@ -1,3 +1,4 @@
+import { BrowserErrors } from "@/components/errors/browser-errors";
 import { AppShell } from "@/components/shell/app-shell";
 import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,7 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
 
   return (
     <AppShell user={{ name: profile.full_name ?? profile.email, role: profile.role }} openAlerts={error ? null : (count ?? 0)}>
+      <BrowserErrors />
       {children}
     </AppShell>
   );

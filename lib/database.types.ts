@@ -172,6 +172,55 @@ export type Database = {
         }
         Relationships: []
       }
+      app_errors: {
+        Row: {
+          count: number
+          detail: string | null
+          digest: string | null
+          fingerprint: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          message: string
+          path: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          source: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          detail?: string | null
+          digest?: string | null
+          fingerprint: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          message: string
+          path?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          source: string
+          user_id?: string | null
+        }
+        Update: {
+          count?: number
+          detail?: string | null
+          digest?: string | null
+          fingerprint?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          message?: string
+          path?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          source?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       approval_log: {
         Row: {
           action_type: string
@@ -774,6 +823,25 @@ export type Database = {
           },
         ]
       }
+      health_metrics: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       intake_responses: {
         Row: {
           client_id: string
@@ -1125,6 +1193,7 @@ export type Database = {
           goals_seeded_on: string | null
           id: string
           role: Database["public"]["Enums"]["user_role"]
+          removed_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1138,6 +1207,7 @@ export type Database = {
           goals_seeded_on?: string | null
           id: string
           role: Database["public"]["Enums"]["user_role"]
+          removed_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -1150,6 +1220,7 @@ export type Database = {
           goals_seeded_on?: string | null
           id?: string
           role?: Database["public"]["Enums"]["user_role"]
+          removed_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1730,6 +1801,21 @@ export type Database = {
       digest_claim: { Args: Record<PropertyKey, never>; Returns: Json }
       digest_content: { Args: Record<PropertyKey, never>; Returns: Json }
       digest_release: { Args: { p_user: string }; Returns: undefined }
+      health_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      invite_member: {
+        Args: { p_email: string; p_role: Database["public"]["Enums"]["user_role"] }
+        Returns: string
+      }
+      log_app_error: {
+        Args: { p_detail?: string; p_digest?: string; p_message: string; p_path: string; p_source: string }
+        Returns: undefined
+      }
+      monitor_record_health: { Args: { p_key: string; p_value: Json }; Returns: undefined }
+      remove_member: { Args: { p_user: string }; Returns: undefined }
+      set_member_role: {
+        Args: { p_role: Database["public"]["Enums"]["user_role"]; p_user: string }
+        Returns: undefined
+      }
       goal_add: { Args: { p_delta: number; p_metric: string }; Returns: number }
       goals_open: { Args: Record<PropertyKey, never>; Returns: undefined }
       goals_set_targets: {

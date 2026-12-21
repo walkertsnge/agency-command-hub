@@ -52,7 +52,10 @@ test.describe("M6 settings", () => {
 
   test("the owner invites, removes and restores someone, who is told when access is gone", async ({ page, browser }) => {
     test.skip(!local, "creates and removes accounts: local Supabase only");
-    const email = `m6-${Date.now()}@test.invalid`;
+    const stamp = Date.now();
+    const email = `m6-${stamp}@test.invalid`;
+    // Each run (desktop, phone, retries) leaves a restored member behind, so the name is unique too.
+    const name = `Temp Helper ${stamp}`;
     await signInAs(page, ownerEmail!);
     await page.goto("/settings/team");
     await hydrated(page);
@@ -63,14 +66,14 @@ test.describe("M6 settings", () => {
 
     // They sign in once, so they have a profile.
     const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-    await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { full_name: "Temp Helper" } });
+    await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { full_name: name } });
     await page.reload();
-    await expect(page.getByRole("table", { name: "Team members" })).toContainText("Temp Helper");
+    await expect(page.getByRole("table", { name: "Team members" })).toContainText(name);
 
-    const row = page.getByRole("row", { name: /Temp Helper/ });
+    const row = page.getByRole("row", { name: new RegExp(name) });
     await row.getByRole("button", { name: "Remove" }).click();
-    await row.getByRole("button", { name: "Remove Temp Helper" }).click();
-    await expect(page.getByText("Temp Helper no longer has access")).toBeVisible();
+    await row.getByRole("button", { name: `Remove ${name}` }).click();
+    await expect(page.getByText(`${name} no longer has access`)).toBeVisible();
 
     const theirs = await browser.newPage();
     const { data } = await admin.auth.admin.generateLink({ type: "magiclink", email });

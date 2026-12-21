@@ -72,7 +72,9 @@ export default async function HealthPage() {
             value={worker ? formatInt(worker.requests) : "Not online yet"}
             detail={
               worker
-                ? `of ${formatInt(LIMITS.workerRequestsPerDay)} a day · ${worker.errors} errors · slowest CPU ${worker.cpuP99Ms ?? "–"} ms of ${LIMITS.workerCpuMs} · updated ${ago(worker.updated_at, now)}`
+                ? worker.requests === 0
+                  ? `of ${formatInt(LIMITS.workerRequestsPerDay)} a day · no requests yet today (or the hub is not deployed) · updated ${ago(worker.updated_at, now)}`
+                  : `of ${formatInt(LIMITS.workerRequestsPerDay)} a day · ${worker.errors} errors${worker.cpuP99Ms != null ? ` · slowest CPU ${worker.cpuP99Ms} ms of ${LIMITS.workerCpuMs}` : ""} · updated ${ago(worker.updated_at, now)}`
                 : "Counted from Cloudflare once the hub is deployed"
             }
             pct={requests?.pct ?? null}

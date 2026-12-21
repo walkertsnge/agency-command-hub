@@ -28,8 +28,13 @@ test.describe("every page with no data", () => {
     test.setTimeout(180_000);
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`));
+    // Failed requests are checked by address below; the console's copy of them carries no URL.
     page.on("console", (m) => {
-      if (m.type() === "error" && !/favicon|Download the React DevTools|WebGL|THREE/i.test(m.text())) problems.push(`${page.url()}: ${m.text()}`);
+      if (m.type() === "error" && !/Failed to load resource|favicon|Download the React DevTools|WebGL|THREE/i.test(m.text())) problems.push(`${page.url()}: ${m.text()}`);
+    });
+    // The theme images in public/theme/ are optional (docs/ENGINE-ASSETS.md): without them the design falls back.
+    page.on("response", (r) => {
+      if (r.status() >= 400 && !new URL(r.url()).pathname.startsWith("/theme/")) problems.push(`${page.url()}: ${r.status()} ${r.url()}`);
     });
 
     await signInAs(page, process.env.E2E_OWNER_EMAIL!);

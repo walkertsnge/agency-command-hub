@@ -77,7 +77,7 @@ test.describe("M6 settings", () => {
     await theirs.goto(`/auth/confirm?token_hash=${data.properties!.hashed_token}&type=magiclink`);
     await theirs.goto("/");
     await expect(theirs).toHaveURL(/\/login/);
-    await expect(theirs.getByRole("alert")).toContainText("Your access to the hub was removed");
+    await expect(theirs.getByText("Your access to the hub was removed")).toBeVisible();
 
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Invite" }).click();

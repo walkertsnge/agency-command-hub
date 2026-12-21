@@ -85,7 +85,7 @@ export async function runDeploys(db: Db, body: Record<string, unknown>, cf: Clou
   if (!cf) return { sites: 0, ok: 0, failed: 0, skipped: 0, note: "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not set" };
   // The hub's own requests today, for the health page. Best effort: it never fails the job.
   const usage = await workerUsage(cf, hubWorker, madridMidnight());
-  if (usage) await db.rpc("monitor_record_health", { p_key: "worker", p_value: { ...usage, script: hubWorker } });
+  if (usage) await db.rpc("monitor_record_health", { p_key: "worker", p_value: { ...usage, script: hubWorker } }).catch(() => {});
   const sites = await activeSites(db, `${onlySite(body)}&provider=eq.cloudflare_pages&provider_project_id=not.is.null`);
   return eachSite(db, sites, "deploys", async (site) => {
     const project = site.provider_project_id!;

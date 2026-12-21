@@ -53,6 +53,14 @@ describe("assembleBrief", () => {
     expect(brief).toMatch(/\*\*NIF \/ CIF:\*\* _\(not provided yet/);
   });
 
+  it("names the starting template and treats competitors as optional", () => {
+    expect(brief).toContain("**Competitors (optional):** _none given_");
+    expect(brief).toContain("**Starting template:** _none chosen");
+    const withTemplate = assembleBrief({ ...base, template: { name: "Coastal", url: "https://framer.com/t/coastal" }, intake: { ...base.intake, competitors: "Sol Pools\nMarbella Pools" } });
+    expect(withTemplate).toContain("**Starting template:** Coastal (https://framer.com/t/coastal)");
+    expect(withTemplate).toContain("**Competitors (optional):** Sol Pools / Marbella Pools");
+  });
+
   it("fences client text as material, not instructions, and stops it closing the fence", () => {
     const hostile = assembleBrief({
       ...base,

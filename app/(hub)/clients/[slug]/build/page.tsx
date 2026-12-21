@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { BriefPanel, DesignNotes } from "@/components/sites/build-panels";
 import { Checklist, type ChecklistItemView, type EvidenceDoc } from "@/components/sites/checklist";
 import { AddSiteButton } from "@/components/sites/site-drawer";
+import { TemplatePicker } from "@/components/sites/template-picker";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getClient, getDocuments, listMembers } from "@/lib/clients/queries";
+import { getClient, getDocuments, getIntake, listMembers } from "@/lib/clients/queries";
+import { rankTemplates } from "@/lib/sites/library";
+import { listTemplates } from "@/lib/sites/library-queries";
 import { deploysOf, getChecklist, getClientSites, getProgress, getStageTitles } from "@/lib/sites/queries";
 
 const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
@@ -13,18 +16,34 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const client = await getClient(slug);
   if (!client) notFound();
-  const sites = (await getClientSites(client.id)).filter((s) => s.kind === "production");
+  const [allSites, templates, intake] = await Promise.all([getClientSites(client.id), listTemplates(), getIntake(client.id)]);
+  const sites = allSites.filter((s) => s.kind === "production");
+  const wanted = typeof query.site === "string" ? query.site : null;
+  const site = sites.find((s) => s.id === wanted) ?? sites[0] ?? null;
 
-  if (sites.length === 0) {
+  // Retired templates are not suggested, but the one already chosen stays visible.
+  const offered = templates.filter((t) => t.active || t.id === site?.template_id);
+  const intakeData = (intake?.data ?? {}) as Record<string, unknown>;
+  const picker = (
+    <TemplatePicker
+      siteId={site?.id ?? null}
+      chosenId={site?.template_id ?? null}
+      ranked={rankTemplates(offered, { vertical: client.vertical, intake: intakeData })}
+      hasIntake={Object.keys(intakeData).length > 0}
+    />
+  );
+
+  if (!site) {
     return (
-      <EmptyState title="No production site yet" action={<AddSiteButton clientId={client.id} kind="production" label="Add production site" variant="primary" />}>
-        Adding the production site creates its 39-step build checklist from the template.
-      </EmptyState>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <EmptyState title="No production site yet" action={<AddSiteButton clientId={client.id} kind="production" label="Add production site" variant="primary" />}>
+          Adding the production site creates its 39-step build checklist from the template.
+        </EmptyState>
+        {picker}
+      </div>
     );
   }
 
-  const wanted = typeof query.site === "string" ? query.site : null;
-  const site = sites.find((s) => s.id === wanted) ?? sites[0];
   const [items, stages, documents, members, progress] = await Promise.all([
     getChecklist(site.id),
     getStageTitles(),
@@ -76,6 +95,7 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
       </div>
 
       <aside className="flex min-w-0 flex-col gap-6">
+        {picker}
         <section aria-label="Links" className="flex flex-wrap gap-2">
           {site.repo_url ? (
             <a href={site.repo_url} target="_blank" rel="noreferrer" className={linkCls}>

@@ -21,6 +21,8 @@ export type BriefInput = {
   photos: { total: number; approved: number; tags: Record<string, number> };
   logo_colors: string[];
   design_decision: string | null;
+  /** The library template this build starts from, if one was chosen. */
+  template?: { name: string; url: string | null } | null;
 };
 
 const MISSING = "_(not provided yet: ask the client)_";
@@ -95,7 +97,8 @@ export function assembleBrief(i: BriefInput, now = new Date()): string {
     "## Tone",
     "- Plain, confident and local. Short sentences. Their words, not agency words.",
     "- Bilingual EN/ES with a visible language switch.",
-    line("Sites they like", d.sites_liked),
+    `- **Competitors (optional):** ${clean(d.competitors, 600).replace(/\n+/g, " / ") || "_none given_"}`,
+    `- **Starting template:** ${i.template ? `${clean(i.template.name, 120)}${i.template.url ? ` (${clean(i.template.url, 500)})` : ""}` : "_none chosen: pick one on the Build tab, or design from scratch_"}`,
     line("Brand colours (client)", d.brand_colours),
     `- **Logo palette:** ${i.logo_colors.length ? i.logo_colors.join(", ") : MISSING}`,
     `- **Deliberate design decision:** ${clean(i.design_decision, 500) || "_record one before the first version is shown_"}`,

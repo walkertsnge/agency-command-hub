@@ -123,7 +123,7 @@ export function Select({ label, hint, error, id, className, options, placeholder
             </option>
           ))}
         </select>
-        <svg aria-hidden viewBox="0 0 10 6" className="pointer-events-none absolute top-1/2 right-3 h-1.5 w-2.5 -translate-y-1/2 text-ink-dim">
+        <svg aria-hidden viewBox="0 0 10 6" className="select-chevron pointer-events-none absolute top-1/2 right-3 h-1.5 w-2.5 -translate-y-1/2 text-ink-dim">
           <path d="M0 0l5 6 5-6" fill="none" stroke="currentColor" strokeWidth="1.2" />
         </svg>
       </div>

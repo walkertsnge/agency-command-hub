@@ -1,28 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Saira } from "next/font/google";
 import { HydrationMark } from "@/components/hydration-mark";
 import { BOOT_DECIDER_SCRIPT } from "@/lib/boot-script";
 import "./globals.css";
 
 // next/font downloads these at build time and serves them from the app (self-hosted).
-// Geist for headings and UI; Geist Mono for every number, ID, date and timestamp.
-const geist = Geist({
-  variable: "--font-geist",
+// Saira (variable, with a width axis) for titles, navigation and buttons: thin, wide and technical.
+const saira = Saira({
+  variable: "--font-saira",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  axes: ["wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// IBM Plex Sans for body text: light, clear and readable at 15px on a phone.
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["300", "400", "500"],
 });
 
-// Inter stays for body text: it reads better at 15px for long notes.
-const inter = Inter({
-  variable: "--font-inter",
+// IBM Plex Mono for every number, ID, date and timestamp.
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} ${inter.variable} h-full antialiased`}
+      className={`${saira.variable} ${plex.variable} ${plexMono.variable} h-full antialiased`}
     >
       <head>
         {/* Decides before first paint whether the boot sequence plays (see lib/boot-script.ts). */}

@@ -25,8 +25,8 @@ export function PublicProposal({ token, proposal: p, justPaid, today }: { token:
   }, [token, p.status]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
+    <div className="flex flex-col gap-8">
+      <header className="mb-4">
         <p className="label mb-3">Website proposal</p>
         <h1 className="page-title text-balance">{p.business_name}</h1>
         <p className="mt-3 text-ink-dim">
@@ -42,7 +42,7 @@ export function PublicProposal({ token, proposal: p, justPaid, today }: { token:
         <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
           {p.scope.map((s) => (
             <li key={s} className="flex gap-3 text-ink">
-              <span aria-hidden className="mt-[9px] h-px w-3 shrink-0 bg-amber" />
+              <span aria-hidden className="mt-[11px] h-px w-4 shrink-0 bg-ink" />
               {s}
             </li>
           ))}
@@ -85,7 +85,7 @@ function Term({ when, what, amount }: { when: string; what: string; amount: stri
     <div className="grid gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[150px_1fr_auto]">
       <dt className="font-medium text-ink">{when}</dt>
       <dd className="text-ink-dim">{what}</dd>
-      <dd className="tabular text-gold sm:text-right">{amount}</dd>
+      <dd className="tabular text-ink sm:text-right">{amount}</dd>
     </div>
   );
 }

@@ -117,6 +117,7 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
   return (
     <>
       <DndContext
+        id="pipeline-board"
         sensors={sensors}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}

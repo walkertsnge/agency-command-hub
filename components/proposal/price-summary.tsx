@@ -17,7 +17,7 @@ export function PriceSummary({ title, items, netCents, suffix = "", testId }: { 
           <Row label="IVA 21%" value={formatEurExact(sum.ivaCents)} dim />
           <div className="flex items-baseline justify-between gap-4">
             <dt className="font-medium text-ink">Total</dt>
-            <dd className="tabular text-[24px] leading-tight font-medium text-gold">
+            <dd className="tabular paper-total text-[28px] leading-tight text-gold">
               {formatEur(sum.totalCents)}
               {suffix ? <span className="text-[14px] text-ink-dim">{suffix}</span> : null}
             </dd>

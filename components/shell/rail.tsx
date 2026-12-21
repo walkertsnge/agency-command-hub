@@ -106,7 +106,7 @@ function MobileQuickAdd() {
       type="button"
       onClick={open}
       aria-label="Quick add lead"
-      className="grid size-11 place-items-center rounded-xs border border-amber/60 bg-amber-soft text-amber hover:bg-amber/25"
+      className="grid size-11 place-items-center rounded-xs border border-ink bg-ink text-bg hover:bg-white"
     >
       <svg aria-hidden viewBox="0 0 12 12" className="size-3">
         <path d="M6 0v12M0 6h12" stroke="currentColor" strokeWidth="1.4" />

@@ -30,7 +30,7 @@ float fbm(vec3 p){float a=.5;float s=0.;for(int i=0;i<4;i++){s+=a*snoise(p);p*=2
 `;
 
 /**
- * The orb (A6): layered fbm flowing over the surface, a hot gold centre, an ember edge, and an "iris": a soft
+ * The orb (A6): layered fbm flowing over the surface, a white-hot centre, a grey edge, and an "iris": a soft
  * brighter disc that drifts toward whatever has its attention. uIntensity is the MRR brightness (0.15 dormant,
  * 0.25–1 otherwise); uBreath is the breathing envelope; uAlert tints the edge danger at 25% (never the only signal).
  */
@@ -80,7 +80,7 @@ export function createOrbMaterial() {
         float flow = fbm(p + vec3(0.0, uTime * 0.07, uTime * 0.05));
         float swirl = fbm(p * 2.1 - vec3(uTime * 0.11, 0.0, uTime * 0.04) + flow);
         float plasma = clamp(0.55 + 0.45 * flow + 0.35 * swirl, 0.0, 1.0);
-        // Hot gold centre, ember toward the edge.
+        // White-hot centre, grey toward the edge (the uniform names keep their old roles).
         vec3 col = mix(uEmber, uAmber, smoothstep(0.15, 0.75, facing));
         col = mix(col, uGold * 1.25, smoothstep(0.6, 1.0, facing) * plasma);
         // The iris: a soft brighter disc around the direction of attention.

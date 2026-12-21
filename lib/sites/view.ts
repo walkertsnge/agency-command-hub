@@ -8,6 +8,8 @@ export function toCardView(s: SiteRow): SiteCardView {
   return {
     id: s.id,
     kind: s.kind,
+    phase: s.phase,
+    design_url: s.design_url,
     label: s.label,
     provider_project_id: s.provider_project_id,
     production_branch: s.production_branch,

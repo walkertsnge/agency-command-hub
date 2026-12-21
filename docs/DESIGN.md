@@ -2,7 +2,7 @@
 
 This is the visual spec for the hub. It replaces "the cave". When this file and older text disagree, this file wins. Code is the source of truth for values: `app/globals.css` (tokens, glass, motion, bento map), `components/command-center/palette.ts` (3D colours and node looks), `components/command-center/engine-store.ts` (datasets and focus state). Every token and component below is shown live in `/styleguide`.
 
-**The feel in one line:** a warm-black chamber with one engine at its centre. The core is a reactor with an aware orb; every client orbits it, and value flows inward as light. Glass panels float over it, and each panel is a lens on part of the engine. It must feel built, not themed: no logos, no arc-reactor or helmet shapes, no film or comic references, no decorative gradients.
+**The feel in one line:** a black chamber lit by one white sun at its centre (the "Black sun" palette, December 2026: black, white and greys only, harsh white light, oily blacks, grey stone and film grain). The core is a reactor with an aware orb; every client orbits it, and value flows inward as light. Glass panels float over it, and each panel is a lens on part of the engine. It must feel built, not themed: no logos, no arc-reactor or helmet shapes, no film or comic references, no decorative gradients.
 
 ## 0. Principles that never bend
 
@@ -17,42 +17,46 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#060505` | Warm black: the void around the core |
+| `--bg` | `#050505` | Neutral black: the void around the core |
 | `--bg-deep` | `#000000` | Vignette edges |
-| `--glass` | `rgb(20 17 13 / .56)` | Panel fill (always over something) |
-| `--glass-2` | `rgb(30 25 19 / .64)` | Raised: hover, popovers, the docked focus sheet |
-| `--glass-solid` | `#14110D` | Fallback without `backdrop-filter` |
-| `--glass-edge` / `--glass-edge-hi` | warm 10% / 22% | 1px panel border; border on hover and focus |
-| `--glass-sheen` | warm 6% | Top inner highlight and the cursor sheen |
-| `--line` / `--line-hi` | warm 8% / 18% | Hairlines inside panels; control borders |
-| `--ink` / `--ink-dim` / `--ink-faint` | `#F4EEE4` / `#A49C90` / `#5F584E` | Text 17.6:1, secondary 7.5:1; faint is decoration and disabled only |
-| `--amber` | `#F5A623` | **The one accent**: interactive, focus, active, selected, progress |
-| `--amber-soft` / `--amber-glow` | 14% / 45% | Selected fills and hover washes; glow on active elements only |
-| `--gold` | `#E9C47A` | **Money only**: MRR, collected, euro figures, live retainers, revenue streams |
-| `--ember` | `#C2410C` | Underglow in the core and the fog floor; never text |
-| `--ok` / `--warn` / `--danger` | `#4FD69C` / `#FF7A3D` / `#FF4D5E` | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
-| `--veil` / `--rune` | `#1B1430` / `#6E5BC9` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM.** No purple anywhere else |
+| `--glass` | `rgb(14 14 14 / .62)` | Panel fill (always over something) |
+| `--glass-2` | `rgb(24 24 24 / .72)` | Raised: hover, popovers, the docked focus sheet |
+| `--glass-solid` | `#111111` | Fallback without `backdrop-filter` |
+| `--glass-edge` / `--glass-edge-hi` | white 9% / 24% | 1px panel border; border on hover and focus |
+| `--glass-sheen` | white 5% | Top inner highlight and the cursor sheen |
+| `--line` / `--line-hi` | white 8% / 17% | Hairlines inside panels; control borders |
+| `--ink` / `--ink-dim` / `--ink-faint` | `#ECECEC` / `#9C9C9C` / `#555555` | Text 16.9:1, secondary 7.4:1; faint is decoration and disabled only |
+| `--amber` | `#FFFFFF` | **The one accent** (the name is the role; the value is white light): interactive, focus, active, selected, progress |
+| `--amber-soft` / `--amber-glow` | white 10% / 35% | Selected fills and hover washes; glow on active elements only |
+| `--gold` | `#FFFFFF` | **Money only** (set apart by size and weight, not hue): MRR, collected, euro figures, live retainers, revenue streams |
+| `--ember` | `#3A3A3A` | Grey underglow in the core and the fog floor; never text |
+| `--ok` / `--warn` / `--danger` | `#8FCFAE` / `#E0A878` / `#EC8086` (desaturated) | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
+| `--veil` / `--rune` | `#0B0B0B` / `#6B6B6B` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM** |
 
-**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). Those colours stay with the badge: names, money and borders around it use ink, gold and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
+**One exception, the rank badges** (`public/ranks`): they are pictures of metal and gems, and each tier has its own colour (teal, blue, violet, red, green). In the Black sun palette badges and rank bars are turned to silver and graphite (`.rank-mono`, greyscale), so the tiers differ by shape and brightness. Names, money and borders around them use ink and hairlines. The one exception is the rank bar, which is built from the badge's own material (a rail of the tier's metal with cut ends, and the level gems), so it reads as part of the badge.
 
-No cyan. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero ember fallback, the halo.
+The only hues left in the hub are the three desaturated status colours, and they always come with a glyph and a word. No gradients on text or buttons. The only gradients are light itself: the cursor sheen, the hero glow fallback, the halo.
 
 ### Type
-Geist (headings, UI), Geist Mono (every number, ID, date, timestamp, HUD label), Inter (body text). Figures use tabular numerals. HUD labels (`.hud-label`) are Geist Mono 10.5px, 500, uppercase, tracked 0.14em.
+Thin, wide and technical, never round. **Saira** (variable, with a width axis) for page titles, headings, navigation, buttons and labels: page titles are Saira 200 at 115% width in capitals tracked 0.1em; labels (`.label`) are Saira 11.5px capitals tracked 0.14em. **IBM Plex Sans Light** (300) for body text. **IBM Plex Mono** for every number, ID, date, timestamp and HUD label. Figures use tabular numerals. HUD labels (`.hud-label`) are Plex Mono 10.5px, 500, uppercase, tracked 0.14em. All three are open-licensed and self-hosted by `next/font`.
 
 ### Shape, glass and texture
 | Token | Value | Use |
 |---|---|---|
-| `--r-panel` | 20px | Panels, drawers, palette, focus sheet |
-| `--r-inner` | 12px | Cards inside panels |
-| `--r-control` | 10px | Buttons, inputs, menu items |
-| `--r-pill` | 999px | Pills, chips, indicators |
+| `--r-panel` | 4px | Panels, drawers, palette, focus sheet |
+| `--r-inner` | 2px | Cards inside panels |
+| `--r-control` | 2px | Buttons, inputs, menu items |
+| `--r-pill` | 2px | Chips and indicators: rectangles, not pills |
 
-- **Glass** (`.glass`, `.glass-raised`, `.panel`): `--glass` fill, 1px `--glass-edge`, `backdrop-filter: blur(var(--blur, 28px)) saturate(1.35)`, an inner top highlight and a long soft drop shadow. `--blur` is 12px on perf tier low; `--glass-solid` where backdrop-filter is unsupported. A cursor sheen (radial, `--glass-sheen`) follows the pointer on hover. Part B's `panel-sheen.webp` sits inside at 5%.
-- **Grain**: one static layer at 3.5%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
+Hard edges everywhere: slabs, not pebbles. Only dots (legend, node markers) and the spinner stay round.
+
+- **Slabs** (`.glass`, `.glass-raised`, `.panel`; the class names are historic): a near-solid `--glass` fill (94%, raised 97%), so the scene never shows through behind text, 1px `--glass-edge`, `backdrop-filter: blur(var(--blur, 28px)) saturate(1.35)`, an inner top highlight and a long soft drop shadow. `--blur` is 12px on perf tier low; `--glass-solid` where backdrop-filter is unsupported. A cursor sheen (radial, `--glass-sheen`) follows the pointer on hover. Part B's `panel-sheen.webp` sits inside at 5%.
+- **Grain**: one static layer at 6%, overlay blend (`body::after`; Part B `grain.png`, else an inline SVG turbulence). Never animated.
 - **Dot grid**: 8px dots in `--line-hi` (`body::before`), masked so it shows only toward the viewport edges; the centre belongs to the core.
 - **Glyphs**: status is ● ▲ ■ with a word; gates and milestones are diamonds; "in progress" is a diagonal hatch.
-- **Focus ring**: 2px `--amber` outline, 3px offset, on every focusable element (checked in e2e).
+- **Drop-down menus**: native `<select>` everywhere (keyboard, screen readers and phone pickers keep working). In Chrome and Edge (`appearance: base-select`) the open list is a square `--glass-solid` slab with a hairline edge, Plex 14px options, a white wash on hover and a 2px white bar on the chosen option, and one thin chevron that turns over when open. Safari and Firefox keep their native list.
+- **Primary button**: a solid `--ink` slab with `--bg` text, one per screen for its main action.
+- **Focus ring**: 2px `--amber` (white) outline, 3px offset, on every focusable element (checked in e2e).
 
 ### Motion
 | Token | Value | Used for |
@@ -95,7 +99,7 @@ Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order
 |---|---|---|
 | Orb | Shader sphere. Brightness 0.25 + 0.75 × MRR progress (0.25 while MRR is unknown, 15% dormant). Breathing period 6 s, down to 2.5 s with today's activity; a double beat on a critical alert. An iris looks at the cursor (≤0.35 rad), at the hovered dataset, or wanders slowly | `subscriptions`, `plan.targets`, `activity`, alerts |
 | Halo | Additive sprite that scales with brightness (Part B `core-halo.png`, else a canvas radial) | MRR |
-| Shell | Open cage of dark-brass ribs with an amber fresnel rim, counter-rotating 0.02 rad/s (half when attentive); the rim pulses on each activity event. Part B `core-shell.glb` crossfades in over 0.8 s after the first frame; `matcap-brass.png` stands in on perf tier low | activity |
+| Shell | Angular cage of straight square-section graphite bars on the 30 edges of an icosahedron, with a faceted joint at each vertex and a pale fresnel rim, counter-rotating 0.02 rad/s (half when attentive); the rim pulses on each activity event. Part B `core-shell.glb` crossfades in over 0.8 s after the first frame; `matcap-brass.png` stands in on perf tier low | activity |
 | Phase rings | One arc per plan phase: done solid, current bright, future dashed. A tick marks today; diamonds mark gates | `plan` |
 | Orbits | Four shells at r 3.0 / 4.2 / 5.6 / 7.2: live → won/building → sit-down/proposal → prospects and parked. Closer = closer to paying. Clients are sorted by stage within a shell | `clients.stage` |
 | Nodes | One per client (lost excluded). Prospect `--ink-dim`; sit-down and proposal amber 60%; won and building amber; live gold; parked a faint hollow ring | `clients` |
@@ -158,6 +162,8 @@ Every other screen uses the same parts: glass panels on the warm-black canvas, h
 **Ranks** (Command Center, Goals). The rank is the main thing to work towards; the 90-day plan is a reference further down the page. The badge is decorative: the rank's name, its MRR and "€X to the next rank" are always written out. Reached badges are lit; the rest are grey at 35%. The progress bar is gold because it measures money. A new rank fills the screen once per device and then flares the core; reduced motion shows the same screen without movement. A lost rank is one quiet line. The badges are rendered by `node scripts/rank-badges/render.mjs` (three.js in Playwright's Chromium) and committed.
 
 **Public pages** (proposal, monthly report) print as dark ink on white paper, so "Save as PDF" gives a page a client can keep.
+
+**Paper: the pages clients see** (intake form, proposal, monthly report). Clients never sign in to the hub; they open one page through a private link. Those pages are the daylight edition of the same system: `main.paper` lifts paper tokens to the root (`:root:has(main.paper)`): a #F6F6F3 page, white sheets with a hairline edge and no glass, black text and a black accent, deep quiet status colours, no grain or dot grid. Section headings are small, light, widely spaced Saira capitals; figures use Plex Sans with tabular numerals instead of the mono; totals are large, light, slightly widened Saira (`.paper-total`). Every page ends with `PaperFooter` ("Prepared for …" and the agency line). Tab titles never mention the hub.
 
 ## 8. Accessibility checklist
 

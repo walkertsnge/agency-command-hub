@@ -15,9 +15,11 @@ function haloTexture() {
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
   const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, "rgba(255,226,170,0.9)");
-  grad.addColorStop(0.18, "rgba(233,196,122,0.45)");
-  grad.addColorStop(0.45, "rgba(194,65,12,0.14)");
+  // A hard white glare: bright and tight near the sun, then a fast fall-off (harsh light, not a warm glow).
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.12, "rgba(255,255,255,0.75)");
+  grad.addColorStop(0.2, "rgba(240,240,240,0.22)");
+  grad.addColorStop(0.42, "rgba(160,160,160,0.05)");
   grad.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
@@ -29,7 +31,7 @@ function haloTexture() {
 const REVENUE = ["revenue"] as const;
 
 /**
- * The orb, its halo and the ember light beneath it. Brightness is MRR progress; breathing is today's activity;
+ * The orb (a white sun), its halo and the light beneath it. Brightness is MRR progress; breathing is today's activity;
  * the iris follows attention (see use-core-state). Data: subscriptions, plan.targets, activity, alerts.
  */
 export function Orb({ progress }: { progress: number | null }) {
@@ -84,7 +86,7 @@ export function Orb({ progress }: { progress: number | null }) {
       haloMat.current.opacity = Math.min(1, (0.35 + 0.65 * core.intensity) * fade.current.opacity);
     }
     // Never dead: the ember light keeps at least 0.3 of its strength.
-    if (light.current) light.current.intensity = (6 + 30 * Math.max(0.3, p)) * core.intensity * (0.9 + 0.1 * core.breath);
+    if (light.current) light.current.intensity = (10 + 40 * Math.max(0.3, p)) * core.intensity * (0.9 + 0.1 * core.breath);
   });
 
   return (
@@ -95,7 +97,7 @@ export function Orb({ progress }: { progress: number | null }) {
       <sprite ref={halo} renderOrder={-1}>
         <spriteMaterial ref={haloMat} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
-      <pointLight ref={light} color={SCENE.ember} position={[0, -1.4, 0]} intensity={8} distance={14} decay={1.6} />
+      <pointLight ref={light} color={SCENE.amber} position={[0, -1.4, 0]} intensity={8} distance={14} decay={1.6} />
     </group>
   );
 }

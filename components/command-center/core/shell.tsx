@@ -22,10 +22,10 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const BRASS = "#3a2c18";
+const BRASS = "#262626"; // graphite (kept the name: the material is the same, the metal changed)
 
 /**
- * Brass with an amber rim on its edges: a fresnel term added to the emissive in the standard shader.
+ * Graphite with a pale rim on its edges: a fresnel term added to the emissive in the standard shader.
  * uRim is raised briefly by each activity event (the ribs pulse once).
  */
 export function createBrassMaterial() {
@@ -44,32 +44,39 @@ export function createBrassMaterial() {
   return { mat, uniforms };
 }
 
-/** Curved ribs along the edges of an icosahedron (detail 1), bent onto the sphere: the procedural shell. */
-function ribGeometry(radius = 1.6, tube = 0.016) {
-  const ico = new THREE.IcosahedronGeometry(radius, 1);
+/**
+ * Black sun shell: straight, square-section bars along the 30 edges of an icosahedron, with a heavy faceted joint at
+ * each of its 12 vertices. Angular and machined, closer to armour than to a wire cage.
+ */
+function ribGeometry(radius = 1.6, bar = 0.042) {
+  const ico = new THREE.IcosahedronGeometry(radius, 0);
   const edges = new THREE.EdgesGeometry(ico);
   const pos = edges.getAttribute("position");
   const parts: THREE.BufferGeometry[] = [];
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
+  const corners = new Map<string, THREE.Vector3>();
   for (let i = 0; i < pos.count; i += 2) {
-    a.fromBufferAttribute(pos, i);
-    b.fromBufferAttribute(pos, i + 1);
-    const pts = Array.from({ length: 9 }, (_, k) => {
-      const t = k / 8;
-      return new THREE.Vector3().lerpVectors(a, b, t).setLength(radius * (1 + 0.04 * Math.sin(t * Math.PI)));
-    });
-    parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, tube, 5, false));
+    const a = new THREE.Vector3().fromBufferAttribute(pos, i);
+    const b = new THREE.Vector3().fromBufferAttribute(pos, i + 1);
+    // Four radial segments: a square bar, rotated 45° so an edge faces the camera and catches the light.
+    parts.push(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, bar, 4, false));
+    for (const v of [a, b]) corners.set(v.toArray().map((n) => n.toFixed(3)).join(","), v);
+  }
+  for (const v of corners.values()) {
+    const joint = new THREE.OctahedronGeometry(bar * 2.6, 0);
+    joint.lookAt(v);
+    joint.translate(v.x, v.y, v.z);
+    parts.push(joint.toNonIndexed());
   }
   ico.dispose();
   edges.dispose();
-  const merged = mergeGeometries(parts)!;
+  const merged = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
   parts.forEach((g) => g.dispose());
+  merged.computeVertexNormals();
   return merged;
 }
 
 /**
- * The shell (A6): an open cage of dark-brass ribs around the orb, counter-rotating at 0.02 rad/s (half while
+ * The shell (A6): an angular graphite cage around the orb, counter-rotating at 0.02 rad/s (half while
  * attentive). Procedural first; public/theme/core-shell.glb, when present, loads after the first frame and
  * crossfades in over 0.8 s (A12). On perf tier low the procedural ribs use matcap-brass.png if it exists.
  */
@@ -83,7 +90,7 @@ export function Shell() {
   // The GLB is fetched only after the procedural scene has drawn its first frame (A12 load order).
   const [drawn, setDrawn] = useState(false);
   const matcap = useMatcap("/theme/matcap-brass.png");
-  const matcapMat = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#c9a46a", transparent: true }) : null), [matcap]);
+  const matcapMat = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#b0b0b0", transparent: true }) : null), [matcap]);
   useEffect(() => () => matcapMat?.dispose(), [matcapMat]);
   // GLB crossfade: 0 = procedural ribs, 1 = sculpted shell. Rises only once the GLB has mounted.
   const mix = useRef(0);

@@ -66,33 +66,33 @@ const SECTIONS = [
 
 // Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
-  ["--bg", "#060505", "Warm black: the void around the core"],
+  ["--bg", "#050505", "Neutral black: the void around the core"],
   ["--bg-deep", "#000000", "Vignette edges, focus-mode backdrop"],
-  ["--glass", "rgb(20 17 13 / 0.56)", "Panel fill (always over something)"],
-  ["--glass-2", "rgb(30 25 19 / 0.64)", "Raised: hover, popovers, docked panel"],
-  ["--glass-solid", "#14110D", "Fallback without backdrop-filter, or perf tier low"],
-  ["--glass-edge", "rgb(255 226 178 / 0.10)", "1px panel border"],
-  ["--glass-edge-hi", "rgb(255 226 178 / 0.22)", "Border on hover and focus"],
-  ["--glass-sheen", "rgb(255 236 204 / 0.06)", "Top inner highlight, cursor sheen"],
-  ["--line", "rgb(255 226 178 / 0.08)", "Hairlines inside panels"],
-  ["--line-hi", "rgb(255 226 178 / 0.18)", "Hairline on hover, control borders"],
-  ["--ink", "#F4EEE4", "Primary text (17.6:1)"],
-  ["--ink-dim", "#A49C90", "Secondary text (7.5:1)"],
-  ["--ink-faint", "#5F584E", "Decoration and disabled only"],
-  ["--amber", "#F5A623", "The one accent: interactive, focus, active, progress"],
-  ["--amber-soft", "rgb(245 166 35 / 0.14)", "Selected fills, hover washes"],
-  ["--amber-glow", "rgb(245 166 35 / 0.45)", "Glow on active elements only"],
-  ["--gold", "#E9C47A", "Money only: MRR, collected, euro figures"],
-  ["--ember", "#C2410C", "Underglow in the core and fog floor; never text"],
-  ["--ok", "#4FD69C", "● Healthy, Live, Paid"],
-  ["--warn", "#FF7A3D", "▲ Due soon, Degraded (always hatched)"],
-  ["--danger", "#FF4D5E", "■ Overdue, Down, Unpaid"],
+  ["--glass", "rgb(14 14 14 / 0.62)", "Panel fill (always over something)"],
+  ["--glass-2", "rgb(24 24 24 / 0.72)", "Raised: hover, popovers, docked panel"],
+  ["--glass-solid", "#111111", "Fallback without backdrop-filter, or perf tier low"],
+  ["--glass-edge", "rgb(255 255 255 / 0.09)", "1px panel border"],
+  ["--glass-edge-hi", "rgb(255 255 255 / 0.24)", "Border on hover and focus"],
+  ["--glass-sheen", "rgb(255 255 255 / 0.05)", "Top inner highlight, cursor sheen"],
+  ["--line", "rgb(255 255 255 / 0.08)", "Hairlines inside panels"],
+  ["--line-hi", "rgb(255 255 255 / 0.17)", "Hairline on hover, control borders"],
+  ["--ink", "#ECECEC", "Primary text (16.9:1)"],
+  ["--ink-dim", "#9C9C9C", "Secondary text (7.4:1)"],
+  ["--ink-faint", "#555555", "Decoration and disabled only"],
+  ["--amber", "#FFFFFF", "The one accent (white light): interactive, focus, active, progress"],
+  ["--amber-soft", "rgb(255 255 255 / 0.10)", "Selected fills, hover washes"],
+  ["--amber-glow", "rgb(255 255 255 / 0.35)", "Glow on active elements only"],
+  ["--gold", "#FFFFFF", "Money only: MRR, collected, euro figures (set apart by weight)"],
+  ["--ember", "#3A3A3A", "Grey underglow in the core and fog floor; never text"],
+  ["--ok", "#8FCFAE", "● Healthy, Live, Paid"],
+  ["--warn", "#E0A878", "▲ Due soon, Degraded (always hatched)"],
+  ["--danger", "#EC8086", "■ Overdue, Down, Unpaid"],
 ] as const;
 
 // Scene-only colours: they give the 3D its depth and never appear in DOM UI, so they are listed, not drawn.
 const SCENE_TOKENS = [
-  ["--veil", "#1B1430", "Fog tint, shadow tint inside the scene"],
-  ["--rune", "#6E5BC9", "Orbital glyph lines at 10–25% opacity"],
+  ["--veil", "#181818", "Fog tint, shadow tint inside the scene"],
+  ["--rune", "#6B6B6B", "Orbital glyph lines at 10–25% opacity"],
 ] as const;
 
 const SHAPE = [
@@ -223,32 +223,32 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
           <Section
             id="type"
             title="Typography"
-            note="Geist for headings and UI, Geist Mono for every number, ID, date and timestamp, Inter for body text. Euro figures are gold."
+            note="Saira for titles, navigation and labels, IBM Plex Sans Light for body text, IBM Plex Mono for every number, ID, date and timestamp. Euro figures are white."
           >
             <div className="flex flex-col gap-5">
               <div>
                 <p className="tabular text-readout leading-none font-medium tracking-[-0.02em] text-gold">€1,340</p>
-                <p className="label mt-1">Hero readout: Geist Mono 500, clamp(40px, 5vw, 72px), on the core overlay</p>
+                <p className="label mt-1">Hero readout: Plex Mono 500, clamp(40px, 5vw, 72px), on the core overlay</p>
               </div>
               <div>
                 <p className="page-title">Page title</p>
-                <p className="label mt-1">Geist 600, clamp(30px, 3.6vw, 48px), line-height 1.05, tracking −0.025em</p>
+                <p className="label mt-1">Saira 200 at 115% width, clamp(28px, 3.4vw, 44px), capitals tracked 0.1em</p>
               </div>
               <div>
                 <p className="tabular text-hero leading-none font-medium">42</p>
-                <p className="label mt-1">Panel hero figure: Geist Mono 500, clamp(36px, 3.2vw, 52px)</p>
+                <p className="label mt-1">Panel hero figure: Plex Mono 500, clamp(36px, 3.2vw, 52px)</p>
               </div>
               <div>
-                <p className="text-[15px] font-medium" style={{ fontFamily: "var(--font-geist)" }}>
+                <p className="text-[15px] font-medium" style={{ fontFamily: "var(--font-saira)" }}>
                   Panel title
                 </p>
-                <p className="label mt-1">Geist 500, 15px, sentence case</p>
+                <p className="label mt-1">Saira 400, 15px, sentence case</p>
               </div>
-              <p className="max-w-[70ch] text-[15px]">Body 15px/1.55: Inter 400. Sold in English, face to face, to expat-owned businesses.</p>
-              <p className="label">Label: Inter 500, 12px, sentence case</p>
+              <p className="max-w-[70ch] text-[15px]">Body 15px/1.55: IBM Plex Sans 300. Sold in English, face to face, to expat-owned businesses.</p>
+              <p className="label">Label: Saira 400, 11.5px, tracked capitals</p>
               <div>
                 <p className="hud-label">Node tag · day 23 · ring tick</p>
-                <p className="label mt-1">HUD micro-label: Geist Mono 500, 10.5px, tracked capitals. Only on the 3D overlay</p>
+                <p className="label mt-1">HUD micro-label: Plex Mono 500, 10.5px, tracked capitals. Only on the 3D overlay</p>
               </div>
               <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0xf5a623</p>
             </div>
@@ -351,7 +351,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
           </Section>
 
           <Section id="glass" title="Glass and HUD" note="Glass is always over something. Raised glass is for hover, popovers and the docked focus sheet. HUD labels are mono, uppercase, tracked. Status glyphs carry a word; gates are diamonds; in progress is hatched.">
-            <div className="relative grid gap-4 rounded-xl p-6 sm:grid-cols-2" style={{ background: "radial-gradient(60% 80% at 30% 40%, rgb(194 65 12 / 0.35), transparent 70%), var(--bg)" }}>
+            <div className="relative grid gap-4 rounded-xl p-6 sm:grid-cols-2" style={{ background: "radial-gradient(60% 80% at 30% 40%, rgb(255 255 255 / 0.14), transparent 70%), var(--bg)" }}>
               <div className="glass p-5">
                 <p className="hud-label">.glass</p>
                 <p className="mt-2 text-ink-dim">Panel fill, 1px edge, 28px blur (12px on perf tier low).</p>

@@ -45,7 +45,7 @@ export function Floor({ running }: { running: boolean }) {
   // Perf tier low: a matcap (Part B's matcap-basalt.png) costs far less than the lit material.
   const lit = useMemo(() => new THREE.MeshStandardMaterial({ color: SCENE.rock, roughness: 0.82, metalness: 0.15 }), []);
   const matcap = useMatcap("/theme/matcap-basalt.png");
-  const cheap = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#8a8178" }) : null), [matcap]);
+  const cheap = useMemo(() => (matcap ? new THREE.MeshMatcapMaterial({ matcap, color: "#7c7c7c" }) : null), [matcap]);
   useEffect(() => () => lit.dispose(), [lit]);
   useEffect(() => () => cheap?.dispose(), [cheap]);
 

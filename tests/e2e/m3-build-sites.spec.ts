@@ -97,7 +97,7 @@ test.describe.serial("M3: build checklist and sites", () => {
     await expect(card).toContainText("e2e-build-site · main");
     await expect(card).toContainText("No data yet");
 
-    await page.goto("/sites");
+    await page.goto("/sites/monitoring");
     const row = page.getByTestId("sites-table").getByRole("row").filter({ hasText: name });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("e2e-build-site");

@@ -110,7 +110,7 @@ test.describe.serial("M2: pipeline and intake", () => {
     await page.getByLabel("What don't you offer, or don't want to be known for?").fill("Above-ground pools.");
     await page.getByLabel("Who are your customers?").fill("Villa owners and holiday-let managers.");
     await page.getByLabel("What is the main purpose of the website?").selectOption("enquiries");
-    await page.getByLabel("A website you like (1)").fill("https://example.com");
+    await page.getByLabel("Your main competitors").fill("Sol Pools, Marbella Pools");
     await page.getByLabel("Fiscal name").fill("E2E Pools S.L.");
     await page.getByLabel("NIF / CIF").fill("B12345678");
     await page.getByLabel("Does your email run on that domain?").selectOption("yes");

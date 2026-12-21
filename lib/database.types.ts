@@ -1514,6 +1514,12 @@ export type Database = {
           uptime_status: string | null
           visits_30d: number | null
           zone_id: string | null
+          design_url: string | null
+          phase: string
+          preview_path: string | null
+          tags: string[]
+          template_id: string | null
+          worked_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1556,6 +1562,12 @@ export type Database = {
           uptime_status?: string | null
           visits_30d?: number | null
           zone_id?: string | null
+          design_url?: string | null
+          phase?: string | null
+          preview_path?: string | null
+          tags?: string[]
+          template_id?: string | null
+          worked_at?: string
         }
         Update: {
           analytics_excludes_eu?: boolean | null
@@ -1597,8 +1609,21 @@ export type Database = {
           uptime_status?: string | null
           visits_30d?: number | null
           zone_id?: string | null
+          design_url?: string | null
+          phase?: string | null
+          preview_path?: string | null
+          tags?: string[]
+          template_id?: string | null
+          worked_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sites_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sites_client_id_fkey"
             columns: ["client_id"]
@@ -1702,6 +1727,63 @@ export type Database = {
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          notes: string | null
+          pages: string[]
+          preview_path: string | null
+          source: string
+          styles: string[]
+          updated_at: string
+          url: string | null
+          verticals: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          pages?: string[]
+          preview_path?: string | null
+          source?: string
+          styles?: string[]
+          updated_at?: string
+          url?: string | null
+          verticals?: string[]
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          pages?: string[]
+          preview_path?: string | null
+          source?: string
+          styles?: string[]
+          updated_at?: string
+          url?: string | null
+          verticals?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

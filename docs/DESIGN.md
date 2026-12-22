@@ -14,11 +14,24 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 
 ## 1. Tokens
 
+### House rules (December 2026)
+
+These hold on every hub screen, and win over older numbers further down. Client pages (`.paper`) keep their own values.
+
+- **No pure white or black.** The brightest value is `#FAFAFA`, the darkest `#050505`.
+- **Seven font sizes:** 12, 14, 16, 20, 24, 32, 48px. Page titles and hero figures use `--size-title` (32px on phones, 48px from 768px).
+- **Spacing in multiples of 8px** (even Tailwind steps: 2, 4, 6, 8…).
+- **Corners** are 2px or 4px, never square; only dots and the spinner are round.
+- **One dark shadow** (`0 16px 48px`, 16%) on drawers, menus and raised sheets; panels have none.
+- **White glow:** everything white gives off a faint light. `--glow-text` for text, `--glow-text-hi` for page titles and big figures, `--glow-fill` for buttons, bars and marks, `--glow-fill-hi` for the main button under the pointer. Grey and coloured text has none.
+- **One easing curve**, no springs.
+- **Pictures share one light:** greyscale. Template and site cards show true colours on hover and focus; a client's own logos and photos always do (`data-true-colour`).
+
 ### Colour
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | `#050505` | Neutral black: the void around the core |
-| `--bg-deep` | `#000000` | Vignette edges |
+| `--bg-deep` | `#050505` | Vignette edges |
 | `--glass` | `rgb(14 14 14 / .62)` | Panel fill (always over something) |
 | `--glass-2` | `rgb(24 24 24 / .72)` | Raised: hover, popovers, the docked focus sheet |
 | `--glass-solid` | `#111111` | Fallback without `backdrop-filter` |
@@ -26,9 +39,9 @@ This is the visual spec for the hub. It replaces "the cave". When this file and 
 | `--glass-sheen` | white 5% | Top inner highlight and the cursor sheen |
 | `--line` / `--line-hi` | white 8% / 17% | Hairlines inside panels; control borders |
 | `--ink` / `--ink-dim` / `--ink-faint` | `#ECECEC` / `#9C9C9C` / `#555555` | Text 16.9:1, secondary 7.4:1; faint is decoration and disabled only |
-| `--amber` | `#FFFFFF` | **The one accent** (the name is the role; the value is white light): interactive, focus, active, selected, progress |
+| `--amber` | `#FAFAFA` | **The one accent** (the name is the role; the value is white light): interactive, focus, active, selected, progress |
 | `--amber-soft` / `--amber-glow` | white 10% / 35% | Selected fills and hover washes; glow on active elements only |
-| `--gold` | `#FFFFFF` | **Money only** (set apart by size and weight, not hue): MRR, collected, euro figures, live retainers, revenue streams |
+| `--gold` | `#FAFAFA` | **Money only** (set apart by size and weight, not hue): MRR, collected, euro figures, live retainers, revenue streams |
 | `--ember` | `#3A3A3A` | Grey underglow in the core and the fog floor; never text |
 | `--ok` / `--warn` / `--danger` | `#8FCFAE` / `#E0A878` / `#EC8086` (desaturated) | ● Healthy, Live, Paid / ▲ Due soon, Degraded (fills hatched) / ■ Overdue, Down, Unpaid |
 | `--veil` / `--rune` | `#0B0B0B` / `#6B6B6B` | 3D only (fog tint, faint orbital glyphs). **Never in the DOM** |
@@ -66,10 +79,11 @@ Hard edges everywhere: slabs, not pebbles. Only dots (legend, node markers) and 
 | `--dur-panel` | 520ms | Panel entry |
 | `--dur-focus` | 1100ms | Camera flight and sheet dock |
 | `--stagger` | 60ms | Per step of `--i` |
-| `--ease-out` | `cubic-bezier(.2,.7,.2,1)` | Default |
-| `--ease-expo` | `cubic-bezier(.16,1,.3,1)` | Arrivals, camera |
-| `--ease-in-out` | `cubic-bezier(.65,0,.35,1)` | Scroll-linked scaling |
-| `--ease-glass` | `cubic-bezier(.32,.72,0,1)` | Sheet dock, panel lift |
+| `--ease` | `cubic-bezier(.2,.7,.2,1)` | The one curve, no bounce. The four names below all point to it; `lib/motion.ts` holds it for Motion, GSAP, counters and the 3D scene |
+| `--ease-out` | `var(--ease)` | Default |
+| `--ease-expo` | `var(--ease)` | Arrivals, camera |
+| `--ease-in-out` | `var(--ease)` | Scroll-linked scaling |
+| `--ease-glass` | `var(--ease)` | Sheet dock, panel lift |
 
 Never animate `filter` or `backdrop-filter`. Scrims fade by opacity over a static blur. Layout changes go through Motion's layout system only. The boot sequence is kept (under 1.1 s, first load of a session, any key skips it) and hands off to the core: the orb fades from 0 to idle over 900ms.
 
@@ -91,7 +105,7 @@ The page is a single scene. The canvas is fixed behind everything (portalled to 
 
 Panels enter rising 32px from 0.98 scale and fading, 60ms apart in reading order (scroll-driven, with an on-load fallback). Each panel header: an 18px line icon (`--ink-dim`, amber on hover; Part B icons replace the set), the title, and on the right a **Focus ↗** button (shown on hover or keyboard focus, always on touch screens).
 
-**Panel hover (pointer: fine):** lifts 2px, the shadow deepens, the border goes `--glass-edge-hi`, the icon goes amber, the sheen follows the cursor. A 3D tilt (≤2.5°) was specified "only if all seven panels hold 60 fps"; it was dropped because that could not be proven on target hardware, and the lift reads well without it.
+**Panel hover (pointer: fine):** lifts 2px, the border goes `--glass-edge-hi`, the icon goes amber, the sheen follows the cursor. A 3D tilt (≤2.5°) was specified "only if all seven panels hold 60 fps"; it was dropped because that could not be proven on target hardware, and the lift reads well without it.
 
 ## 3. The core
 

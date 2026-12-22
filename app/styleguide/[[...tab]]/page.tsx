@@ -67,7 +67,7 @@ const SECTIONS = [
 // Every colour token, with its job. Swatches are drawn on the canvas colour so glass and lines read true.
 const TOKENS = [
   ["--bg", "#050505", "Neutral black: the void around the core"],
-  ["--bg-deep", "#000000", "Vignette edges, focus-mode backdrop"],
+  ["--bg-deep", "#050505", "Vignette edges, focus-mode backdrop"],
   ["--glass", "rgb(14 14 14 / 0.62)", "Panel fill (always over something)"],
   ["--glass-2", "rgb(24 24 24 / 0.72)", "Raised: hover, popovers, docked panel"],
   ["--glass-solid", "#111111", "Fallback without backdrop-filter, or perf tier low"],
@@ -79,10 +79,10 @@ const TOKENS = [
   ["--ink", "#ECECEC", "Primary text (16.9:1)"],
   ["--ink-dim", "#9C9C9C", "Secondary text (7.4:1)"],
   ["--ink-faint", "#555555", "Decoration and disabled only"],
-  ["--amber", "#FFFFFF", "The one accent (white light): interactive, focus, active, progress"],
+  ["--amber", "#fafafa", "The one accent (white light): interactive, focus, active, progress"],
   ["--amber-soft", "rgb(255 255 255 / 0.10)", "Selected fills, hover washes"],
   ["--amber-glow", "rgb(255 255 255 / 0.35)", "Glow on active elements only"],
-  ["--gold", "#FFFFFF", "Money only: MRR, collected, euro figures (set apart by weight)"],
+  ["--gold", "#fafafa", "Money only: MRR, collected, euro figures (set apart by weight)"],
   ["--ember", "#3A3A3A", "Grey underglow in the core and fog floor; never text"],
   ["--ok", "#8FCFAE", "● Healthy, Live, Paid"],
   ["--warn", "#E0A878", "▲ Due soon, Degraded (always hatched)"],
@@ -110,9 +110,9 @@ const MOTION = [
   ["--dur-breath", "2.5–6s", "Orb breathing (computed from today’s activity)"],
   ["--stagger", "60ms", "Per step of --i"],
   ["--ease-out", "cubic-bezier(.2,.7,.2,1)", "Default"],
-  ["--ease-expo", "cubic-bezier(.16,1,.3,1)", "Arrivals, camera"],
-  ["--ease-in-out", "cubic-bezier(.65,0,.35,1)", "Scroll-linked scaling"],
-  ["--ease-glass", "cubic-bezier(.32,.72,0,1)", "Sheet dock and panel lift"],
+  ["--ease-expo", "the same curve", "Arrivals, camera"],
+  ["--ease-in-out", "the same curve", "Scroll-linked scaling"],
+  ["--ease-glass", "the same curve", "Sheet dock and panel lift"],
   ["Spring", "380 / 36 / 0.9", "Sheet dock, indicators (Motion)"],
 ] as const;
 
@@ -195,7 +195,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                 </li>
               ))}
             </ul>
-            <h3 className="mt-8 text-[15px] font-medium">Shape</h3>
+            <h3 className="mt-8 text-[16px] font-medium">Shape</h3>
             <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {SHAPE.map(([name, value, use]) => (
                 <li key={name} className="flex flex-col gap-2">
@@ -207,7 +207,7 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
                 </li>
               ))}
             </ul>
-            <h3 className="mt-8 text-[15px] font-medium">Motion</h3>
+            <h3 className="mt-8 text-[16px] font-medium">Motion</h3>
             <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {MOTION.map(([name, value, use]) => (
                 <div key={name} className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 border-t border-line pt-2">
@@ -228,27 +228,27 @@ export default async function StyleguidePage({ params }: PageProps<"/styleguide/
             <div className="flex flex-col gap-5">
               <div>
                 <p className="tabular text-readout leading-none font-medium tracking-[-0.02em] text-gold">€1,340</p>
-                <p className="label mt-1">Hero readout: Plex Mono 500, clamp(40px, 5vw, 72px), on the core overlay</p>
+                <p className="label mt-1">Hero readout: Plex Mono 500, 32px on phones, 48px up, on the core overlay</p>
               </div>
               <div>
                 <p className="page-title">Page title</p>
-                <p className="label mt-1">Saira 200 at 115% width, clamp(28px, 3.4vw, 44px), capitals tracked 0.1em</p>
+                <p className="label mt-1">Saira 200 at 115% width, 32px on phones, 48px up, capitals tracked 0.1em</p>
               </div>
               <div>
                 <p className="tabular text-hero leading-none font-medium">42</p>
-                <p className="label mt-1">Panel hero figure: Plex Mono 500, clamp(36px, 3.2vw, 52px)</p>
+                <p className="label mt-1">Panel hero figure: Plex Mono 500, 32px on phones, 48px up</p>
               </div>
               <div>
-                <p className="text-[15px] font-medium" style={{ fontFamily: "var(--font-saira)" }}>
+                <p className="text-[16px] font-medium" style={{ fontFamily: "var(--font-saira)" }}>
                   Panel title
                 </p>
-                <p className="label mt-1">Saira 400, 15px, sentence case</p>
+                <p className="label mt-1">Saira 400, 16px, sentence case</p>
               </div>
-              <p className="max-w-[70ch] text-[15px]">Body 15px/1.55: IBM Plex Sans 300. Sold in English, face to face, to expat-owned businesses.</p>
-              <p className="label">Label: Saira 400, 11.5px, tracked capitals</p>
+              <p className="max-w-[70ch] text-[16px]">Body 16px/1.55: IBM Plex Sans 300. Sold in English, face to face, to expat-owned businesses.</p>
+              <p className="label">Label: Saira 400, 12px, tracked capitals</p>
               <div>
                 <p className="hud-label">Node tag · day 23 · ring tick</p>
-                <p className="label mt-1">HUD micro-label: Plex Mono 500, 10.5px, tracked capitals. Only on the 3D overlay</p>
+                <p className="label mt-1">HUD micro-label: Plex Mono 500, 12px, tracked capitals. Only on the 3D overlay</p>
               </div>
               <p className="tabular text-[13px] text-ink-dim">2026-12-12 10:30 · INV-2026-014 · 0xf5a623</p>
             </div>

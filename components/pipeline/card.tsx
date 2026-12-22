@@ -1,5 +1,6 @@
 "use client";
 
+import { GLIDE } from "@/lib/motion";
 import { useDraggable } from "@dnd-kit/core";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -32,20 +33,20 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
         </Link>
         {dragHandle}
       </div>
-      <p className="mt-0.5 text-[12px] text-ink-dim">
+      <p className="mt-0 text-[12px] text-ink-dim">
         {VERTICAL_LABEL[card.vertical as Vertical] ?? card.vertical}
         {card.town ? ` · ${card.town}` : ""}
       </p>
-      <div className="mt-3 flex items-center justify-between gap-2 text-[12px]">
+      <div className="mt-4 flex items-center justify-between gap-2 text-[12px]">
         <span className="tabular text-ink">
           {card.package ? `${formatEur(card.package.build_cents)} + ${formatEur(card.package.monthly_cents)}/mo` : <span className="text-ink-dim">No package</span>}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="tabular border border-line-hi px-1 text-[11px] text-ink-dim" title={`Track ${card.track}`}>
+        <span className="flex items-center gap-2">
+          <span className="tabular rounded-xs border border-line-hi px-2 text-[12px] text-ink-dim" title={`Track ${card.track}`}>
             {card.track}
           </span>
           {card.holder ? (
-            <span className="tabular grid size-5 place-items-center border border-line-hi text-[10px] text-ink-dim" title={`Relationship holder: ${card.holder.name}`}>
+            <span className="tabular grid size-5 place-items-center rounded-xs border border-line-hi text-[12px] text-ink-dim" title={`Relationship holder: ${card.holder.name}`}>
               {initials(card.holder.name)}
             </span>
           ) : null}
@@ -53,11 +54,11 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
       </div>
 
       {c ? (
-        <div className="mt-3 flex items-center gap-2 text-[12px] text-ink-dim" title={card.touches.map((t) => shortDate(t)).join(", ") || "No touches yet"}>
+        <div className="mt-4 flex items-center gap-2 text-[12px] text-ink-dim" title={card.touches.map((t) => shortDate(t)).join(", ") || "No touches yet"}>
           <span className="sr-only">{`${c.touches} of 3 follow-up touches`}</span>
-          <span aria-hidden className="flex gap-1">
+          <span aria-hidden className="flex gap-2">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={cn("size-2 border", i < c.touches ? "border-amber bg-amber" : "border-line-hi")} />
+              <span key={i} className={cn("size-2 rounded-xs border", i < c.touches ? "border-ink bg-ink" : "border-line-hi")} />
             ))}
           </span>
           <span aria-hidden className="tabular">{c.touches}/3</span>
@@ -73,10 +74,10 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
         </p>
       ) : null}
 
-      <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-ink-dim">
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-2 text-[12px] text-ink-dim">
         <span className="tabular">{daysSince(card.stage_changed_at)}d in stage</span>
         {onMove ? (
-          <button type="button" onClick={onMove} className="rounded-xs px-1 text-ink-dim hover:text-amber" aria-label={`Move ${card.business_name} to another stage`}>
+          <button type="button" onClick={onMove} className="rounded-xs px-2 text-ink-dim hover:text-amber" aria-label={`Move ${card.business_name} to another stage`}>
             Move…
           </button>
         ) : null}
@@ -91,12 +92,12 @@ export function DraggableCard({ card, onMove, landed = false }: { card: Pipeline
     // layoutId: after a move the card glides from its old column into the new one.
     <motion.article
       layoutId={card.id}
-      transition={{ type: "spring", stiffness: 420, damping: 38 }}
+      transition={GLIDE}
       ref={setNodeRef}
       {...listeners}
       data-testid="pipeline-card"
       data-slug={card.slug}
-      className={cn("panel panel-interactive relative bg-glass-solid p-3", isDragging && "opacity-30", landed && "card-landed")}
+      className={cn("panel panel-interactive relative bg-glass-solid p-4", isDragging && "opacity-30", landed && "card-landed")}
     >
       <CardBody
         card={card}

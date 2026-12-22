@@ -73,7 +73,7 @@ export function Documents({ clientId, documents, names }: { clientId: string; do
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <div className="mb-4 flex flex-wrap items-end gap-4">
         <Select label="Category" className="w-64" value={filter} onChange={(e) => setFilter(e.target.value)} options={[{ value: "", label: "All categories" }, ...DOCUMENT_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))]} />
         <Button variant="primary" className="ml-auto" onClick={() => setOpen(true)}>
           Upload file
@@ -110,16 +110,16 @@ export function Documents({ clientId, documents, names }: { clientId: string; do
           ))}
         </TBody>
       </Table>
-      <p className="mt-3 text-[12px] text-ink-dim">Files are private. Each open creates a link that works for 60 seconds.</p>
+      <p className="mt-4 text-[12px] text-ink-dim">Files are private. Each open creates a link that works for 60 seconds.</p>
 
       {open ? (
         <Drawer open onClose={() => setOpen(false)} title="Upload file" description="Recordings, sign-offs, contracts, facturas, DNS snapshots. Up to 100 MB.">
           <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
             <Select label="Category" name="category" defaultValue="written_approval" options={DOCUMENT_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))} />
             <Input label="Title" name="title" maxLength={200} hint="Leave empty to use the file name." />
-            <label className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-2">
               <span className="label">File</span>
-              <input type="file" name="file" required data-testid="document-file" className="text-[14px] text-ink-dim file:mr-3 file:h-9 file:rounded-xs file:border file:border-line-hi file:bg-glass-2 file:px-3 file:text-ink" />
+              <input type="file" name="file" required data-testid="document-file" className="text-[14px] text-ink-dim file:mr-4 file:h-9 file:rounded-xs file:border file:border-line-hi file:bg-glass-2 file:px-4 file:text-ink" />
             </label>
             {error ? (
               <p role="alert" className="text-[14px] text-danger">

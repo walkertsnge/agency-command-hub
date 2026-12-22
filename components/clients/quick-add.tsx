@@ -74,7 +74,7 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
 
   return (
     <Drawer open onClose={onClose} title="Quick add lead" description="Five fields. Everything else can wait." width="min(440px, 100vw)">
-      <form ref={formRef} onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      <form ref={formRef} onSubmit={submit} className="flex flex-col gap-6" noValidate>
         <Input label="Business name" name="business_name" required autoComplete="off" autoCapitalize="words" enterKeyHint="next" maxLength={120} autoFocus />
         <Input label="Phone or WhatsApp" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="+34 600 000 000" enterKeyHint="next" />
         <Select label="Vertical" name="vertical" defaultValue="renovation" options={VERTICALS.map((v) => ({ value: v.id, label: v.label }))} />
@@ -85,7 +85,7 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
           ))}
         </datalist>
         <fieldset>
-          <legend className="label mb-1.5">Track</legend>
+          <legend className="label mb-2">Track</legend>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -97,7 +97,7 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
                 key={id}
                 className={cn(
                   "flex h-12 cursor-pointer items-center justify-center rounded-xs border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
-                  track === id ? "border-amber bg-amber/10 text-ink" : "border-line-hi text-ink-dim hover:text-ink",
+                  track === id ? "border-amber bg-amber-soft text-ink" : "border-line-hi text-ink-dim hover:text-ink",
                 )}
               >
                 <input type="radio" name="track" value={id} checked={track === id} onChange={() => setTrack(id)} className="sr-only" />
@@ -111,11 +111,11 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
             {error}
           </p>
         ) : null}
-        <div className="flex flex-col gap-2 pt-1">
+        <div className="flex flex-col gap-2 pt-2">
           <Button type="submit" variant="primary" size="lg" loading={pending}>
             Add lead
           </Button>
-          <button type="submit" name="another" value="1" className="h-10 rounded-xs text-[13px] text-ink-dim hover:text-amber" disabled={pending}>
+          <button type="submit" name="another" value="1" className="h-10 rounded-xs text-[14px] text-ink-dim hover:text-amber" disabled={pending}>
             Add and start another
           </button>
           <Link href="/pipeline" onClick={onClose} className="self-center rounded-xs text-[12px] text-ink-dim hover:text-amber">

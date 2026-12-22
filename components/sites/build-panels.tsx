@@ -35,7 +35,7 @@ export function BriefPanel({ siteId, brief, generatedAt }: { siteId: string; bri
 
   return (
     <section aria-labelledby="brief-h" className="rounded-xs border border-line p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 id="brief-h" className="text-[16px] text-ink">
             Claude build brief
@@ -54,7 +54,7 @@ export function BriefPanel({ siteId, brief, generatedAt }: { siteId: string; bri
         </div>
       </div>
       {text ? (
-        <pre data-testid="brief" className="max-h-[520px] overflow-auto rounded-xs bg-surface p-3 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink">
+        <pre data-testid="brief" className="max-h-[520px] overflow-auto rounded-xs bg-surface p-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink">
           {text}
         </pre>
       ) : (
@@ -82,10 +82,10 @@ export function DesignNotes({ siteId, decision, notes }: { siteId: string; decis
 
   return (
     <section aria-labelledby="design-h" className="rounded-xs border border-line p-4">
-      <h2 id="design-h" className="mb-3 text-[16px] text-ink">
+      <h2 id="design-h" className="mb-4 text-[16px] text-ink">
         Design notes
       </h2>
-      <form onSubmit={submit} className="flex flex-col gap-3">
+      <form onSubmit={submit} className="flex flex-col gap-4">
         <Input
           label="One deliberate design decision"
           name="decision"

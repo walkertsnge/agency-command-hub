@@ -169,18 +169,18 @@ function NodeTag({ slots }: { slots: Slot[] }) {
   return (
     <group ref={group}>
       <Html position={[0, 0.34, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-        <div className="w-max max-w-64 rounded-xs border border-glass-edge-hi bg-glass-solid/90 px-2.5 py-1.5 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.9)]">
-          <p className="text-[13px] font-medium text-ink">{c.name}</p>
-          <p className="hud-label mt-0.5">
+        <div className="w-max max-w-64 rounded-xs border border-glass-edge-hi bg-bg px-2 py-2">
+          <p className="text-[14px] font-medium text-ink">{c.name}</p>
+          <p className="hud-label mt-0">
             {STAGE_LABEL[c.stage]}
             {value ? (
               <>
                 {" · "}
-                <span className="text-gold">{value}</span>
+                <span className="text-ink">{value}</span>
               </>
             ) : null}
           </p>
-          {c.nextAction ? <p className="mt-0.5 text-[12px] text-ink-dim">Next: {c.nextAction}</p> : null}
+          {c.nextAction ? <p className="mt-0 text-[12px] text-ink-dim">Next: {c.nextAction}</p> : null}
         </div>
       </Html>
     </group>

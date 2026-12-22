@@ -14,7 +14,7 @@ import { Chips } from "./templates";
 
 export type RankedTemplate = { template: TemplateView; score: number; reasons: string[] };
 
-const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
+const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink";
 const SHOWN = 3;
 
 /**
@@ -42,7 +42,7 @@ export function TemplatePicker({ siteId, chosenId, ranked, hasIntake }: { siteId
 
   return (
     <section aria-labelledby="tpl-h" className="rounded-xs border border-line p-4" data-testid="template-picker">
-      <div className="mb-3">
+      <div className="mb-4">
         <h2 id="tpl-h" className="text-[16px] text-ink">
           Template
         </h2>
@@ -62,7 +62,7 @@ export function TemplatePicker({ siteId, chosenId, ranked, hasIntake }: { siteId
       ) : (
         <div className="flex flex-col gap-4">
           {chosen ? (
-            <div className="flex flex-col gap-2 rounded-xs border border-amber/50 bg-amber-soft/40 p-3" data-testid="chosen-template">
+            <div className="flex flex-col gap-2 rounded-xs border border-ink bg-transparent p-4" data-testid="chosen-template">
               <p className="label">Chosen</p>
               <Option r={chosen} />
               <div className="flex flex-wrap gap-2">
@@ -80,9 +80,9 @@ export function TemplatePicker({ siteId, chosenId, ranked, hasIntake }: { siteId
             </div>
           ) : null}
 
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {list.map((r) => (
-              <li key={r.template.id} className="flex flex-col gap-2 border-t border-line pt-3 first:border-0 first:pt-0" data-testid="template-option">
+              <li key={r.template.id} className="true-on-hover flex flex-col gap-2 border-t border-line pt-4 first:border-0 first:pt-0" data-testid="template-option">
                 <Option r={r} />
                 <div className="flex flex-wrap gap-2">
                   {r.template.url ? (
@@ -114,20 +114,20 @@ export function TemplatePicker({ siteId, chosenId, ranked, hasIntake }: { siteId
 function Option({ r }: { r: RankedTemplate }) {
   const t = r.template;
   return (
-    <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-3">
+    <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-4">
       <Preview src={t.image} name={t.name} />
       <div className="min-w-0">
         <p className="truncate text-[14px] text-ink">{t.name}</p>
         {r.reasons.length ? (
-          <ul className="mt-1 flex flex-col gap-0.5 text-[12px] text-ok">
+          <ul className="mt-2 flex flex-col gap-0 text-[12px] text-ok">
             {r.reasons.map((why) => (
               <li key={why}>{`✓ ${why}`}</li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-[12px] text-ink-dim">No direct match with this client.</p>
+          <p className="mt-2 text-[12px] text-ink-dim">No direct match with this client.</p>
         )}
-        <div className="mt-2 flex flex-col gap-1">
+        <div className="mt-2 flex flex-col gap-2">
           <Chips label="Suits" items={t.verticals.map((v) => VERTICAL_LABEL[v as Vertical] ?? v)} />
           <Chips label="Style" items={t.styles.map(styleLabel)} />
         </div>

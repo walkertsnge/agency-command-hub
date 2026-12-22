@@ -69,13 +69,13 @@ export default async function RevenuePage() {
 
       {alertsQ.data.length ? (
         <section aria-label="Needs attention" className="mb-8">
-          <h2 className="mb-3 text-lg">Needs attention</h2>
+          <h2 className="mb-4 text-[20px]">Needs attention</h2>
           <ul className="glass divide-y divide-line px-4">
             {alertsQ.data.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-[14px]">
+              <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-[14px]">
                 <StatusPill status={a.severity === "critical" ? "danger" : "warn"}>{a.severity === "critical" ? "Failed" : "Check"}</StatusPill>
                 <span className="min-w-0 flex-1 text-ink">{a.link && a.link !== "/revenue" ? <Link href={a.link} className="hover:text-amber">{a.message}</Link> : a.message}</span>
-                <span className="tabular text-[13px] text-ink-dim">{formatDate(a.created_at)}</span>
+                <span className="tabular text-[14px] text-ink-dim">{formatDate(a.created_at)}</span>
               </li>
             ))}
           </ul>
@@ -119,10 +119,10 @@ export default async function RevenuePage() {
             </Panel>
           </div>
 
-          <section aria-label="Tax reserve" className="panel flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-5" data-testid="tax-reserve">
+          <section aria-label="Tax reserve" className="panel flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-6" data-testid="tax-reserve">
             <div>
-              <h2 className="text-lg">Tax reserve</h2>
-              <p className="tabular mt-2 text-[32px] leading-none font-medium text-gold">{reserve == null ? <span className="text-[15px] text-ink-dim">No data yet</span> : formatEur(reserve)}</p>
+              <h2 className="text-[20px]">Tax reserve</h2>
+              <p className="tabular mt-2 text-[32px] leading-none font-medium text-ink">{reserve == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(reserve)}</p>
               <p className="mt-2 max-w-prose text-[14px] text-ink-dim">Still to set aside: 21% IVA plus 20% IRPF on everything collected, minus what you have moved. A guide, not tax advice.</p>
             </div>
             <ReserveTransferButton suggestedCents={reserve ?? 0} />
@@ -130,7 +130,7 @@ export default async function RevenuePage() {
 
           {owed.length ? (
             <section aria-label="Outstanding">
-              <h2 className="mb-3 text-lg">Outstanding deposits and balances</h2>
+              <h2 className="mb-4 text-[20px]">Outstanding deposits and balances</h2>
               <Table caption="Outstanding deposits and balances, IVA included" data-testid="outstanding-table">
                 <THead>
                   <Tr>
@@ -150,7 +150,7 @@ export default async function RevenuePage() {
                       <Td className="tabular text-ink-dim">{formatDate(p.accepted_at!)}</Td>
                       <Td numeric>{p.depositGross ? formatEur(p.depositGross) : <span className="text-ink-dim">Paid</span>}</Td>
                       <Td numeric>{p.balanceGross ? formatEur(p.balanceGross) : <span className="text-ink-dim">Paid</span>}</Td>
-                      <Td numeric className="text-gold">
+                      <Td numeric className="text-ink">
                         {formatEur(p.totalGross)}
                       </Td>
                     </Tr>
@@ -162,7 +162,7 @@ export default async function RevenuePage() {
 
           {churned.length ? (
             <section aria-label="Churned retainers">
-              <h2 className="mb-3 text-lg">Churned retainers</h2>
+              <h2 className="mb-4 text-[20px]">Churned retainers</h2>
               <Table caption="Retainers that ended">
                 <THead>
                   <Tr>
@@ -189,7 +189,7 @@ export default async function RevenuePage() {
           ) : null}
 
           <section aria-label="Payments">
-            <h2 className="mb-3 text-lg">{payments.length > RECENT ? `Latest ${RECENT} of ${payments.length} payments` : "Payments"}</h2>
+            <h2 className="mb-4 text-[20px]">{payments.length > RECENT ? `Latest ${RECENT} of ${payments.length} payments` : "Payments"}</h2>
             <PaymentsTable rows={payments.slice(0, RECENT).map((p) => ({ ...p, client: ref(p.clients) }))} showClient empty="No payments yet" />
           </section>
         </div>
@@ -200,8 +200,8 @@ export default async function RevenuePage() {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="panel min-w-0 p-5">
-      <h2 className="mb-4 text-lg">{title}</h2>
+    <section aria-label={title} className="panel min-w-0 p-6">
+      <h2 className="mb-4 text-[20px]">{title}</h2>
       {children}
     </section>
   );

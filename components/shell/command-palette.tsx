@@ -171,7 +171,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
       }}
       className="palette glass-raised fixed mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden p-0 text-ink"
     >
-      <div className="flex items-center gap-3 border-b border-line px-4">
+      <div className="flex items-center gap-4 border-b border-line px-4">
         <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-dim">
           <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
           <path d="M11 11l4 4" stroke="currentColor" strokeWidth="1.2" />
@@ -191,15 +191,15 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-12 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-dim focus:outline-none"
+          className="h-12 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-dim focus:outline-none"
         />
-        {pending ? <span className="tabular text-[11px] text-ink-dim">searching</span> : null}
-        <kbd className="tabular text-[11px] text-ink-dim">Esc</kbd>
+        {pending ? <span className="tabular text-[12px] text-ink-dim">searching</span> : null}
+        <kbd className="tabular text-[12px] text-ink-dim">Esc</kbd>
       </div>
-      <div id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto py-1">
+      <div id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto py-2">
         {groups.map(([group, items]) => (
           <div key={group} role="group" aria-label={group}>
-            <p aria-hidden className="label px-4 pt-3 pb-1">
+            <p aria-hidden className="label px-4 pt-4 pb-2">
               {group}
             </p>
             {items.map((c) => {
@@ -214,14 +214,14 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                   aria-selected={selected}
                   onMouseMove={() => setActive(index)}
                   onClick={() => choose(c)}
-                  className={cn("relative mx-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xs px-3 py-2", selected ? "bg-amber-soft text-ink" : "text-ink-dim")}
+                  className={cn("relative mx-2 flex cursor-pointer items-center justify-between gap-4 rounded-xs px-4 py-2", selected ? "bg-amber-soft text-ink" : "text-ink-dim")}
                 >
                   {selected ? <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-pill bg-amber" /> : null}
                   <span className="min-w-0 truncate">
                     <span className="text-[14px]">{c.label}</span>
                     {c.detail ? <span className="ml-2 text-[12px] text-ink-dim">{c.detail}</span> : null}
                   </span>
-                  {c.hint ? <kbd className="tabular shrink-0 text-[11px] text-ink-dim">{c.hint}</kbd> : null}
+                  {c.hint ? <kbd className="tabular shrink-0 text-[12px] text-ink-dim">{c.hint}</kbd> : null}
                 </div>
               );
             })}

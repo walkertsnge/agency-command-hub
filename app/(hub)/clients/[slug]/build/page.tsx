@@ -10,7 +10,7 @@ import { rankTemplates } from "@/lib/sites/library";
 import { listTemplates } from "@/lib/sites/library-queries";
 import { deploysOf, getChecklist, getClientSites, getProgress, getStageTitles } from "@/lib/sites/queries";
 
-const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
+const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink";
 
 export default async function BuildPage({ params, searchParams }: PageProps<"/clients/[slug]/build">) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
@@ -58,10 +58,10 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
       <div className="min-w-0">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label">Build checklist</p>
-            <p className="mt-1 text-[28px] text-ink">
+            <p className="mt-2 text-[32px] text-ink">
               <span className="tabular" data-testid="build-progress">
                 {pct?.pct ?? 0}%
               </span>
@@ -78,8 +78,8 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
             </nav>
           ) : null}
         </div>
-        <div className="mb-5 h-1.5 w-full overflow-hidden bg-line" aria-hidden>
-          <div className="h-full bg-signal transition-[width] duration-500" style={{ width: `${pct?.pct ?? 0}%` }} />
+        <div className="mb-6 h-2 w-full overflow-hidden rounded-xs bg-line" aria-hidden>
+          <div className="h-full rounded-xs bg-ink transition-[width] duration-500" style={{ width: `${pct?.pct ?? 0}%` }} />
         </div>
         {items.length ? (
           <Checklist
@@ -112,7 +112,7 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
               Production
             </a>
           ) : null}
-          {!site.repo_url && !previewUrl && !site.prod_url ? <p className="text-[13px] text-ink-dim">No repo, preview or production links yet. Add them on the Sites tab.</p> : null}
+          {!site.repo_url && !previewUrl && !site.prod_url ? <p className="text-[14px] text-ink-dim">No repo, preview or production links yet. Add them on the Sites tab.</p> : null}
         </section>
         <BriefPanel siteId={site.id} brief={site.brief_md} generatedAt={site.brief_generated_at} />
         <DesignNotes siteId={site.id} decision={site.design_decision} notes={site.design_notes} />

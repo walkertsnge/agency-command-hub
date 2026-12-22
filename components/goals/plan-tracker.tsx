@@ -61,58 +61,58 @@ export function PlanTracker({
           "The plan has no start date yet."
         )}
       </p>
-      <ol className="grid gap-3 xl:grid-cols-3">
+      <ol className="grid gap-4 xl:grid-cols-3">
         {phases.map((p, k) => {
           const state = day == null ? "ahead" : k === current ? "current" : (current == null ? day > p.end_day : k < current) ? "done" : "ahead";
           const left = day == null ? null : p.end_day - day;
           const open = p.gate.filter((g) => !gates[g.key]?.met).length;
           return (
-            <li key={p.key} className={cn("panel flex flex-col gap-4 p-5", state === "current" && "border-amber/50")} data-phase={p.key} aria-current={state === "current" ? "step" : undefined}>
+            <li key={p.key} className={cn("panel flex flex-col gap-4 p-6", state === "current" && "border-ink")} data-phase={p.key} aria-current={state === "current" ? "step" : undefined}>
               <div>
                 <p className="label">
                   Phase {k + 1} · days {p.start_day}–{p.end_day} · {state === "current" ? "now" : state}
                 </p>
-                <h3 className="mt-1 text-[18px] font-medium text-ink">{p.name}</h3>
-                {p.focus ? <p className="mt-1 text-[14px] text-ink-dim">{p.focus}</p> : null}
-                {startDate ? <p className="tabular mt-1 text-[12px] text-ink-dim">Until {formatDate(addDays(startDate, p.end_day - 1))}</p> : null}
+                <h3 className="mt-2 text-[20px] font-medium text-ink">{p.name}</h3>
+                {p.focus ? <p className="mt-2 text-[14px] text-ink-dim">{p.focus}</p> : null}
+                {startDate ? <p className="tabular mt-2 text-[12px] text-ink-dim">Until {formatDate(addDays(startDate, p.end_day - 1))}</p> : null}
               </div>
-              <ul aria-label={`Gate ${k + 1}`} className="flex flex-col gap-3">
+              <ul aria-label={`Gate ${k + 1}`} className="flex flex-col gap-4">
                 {p.gate.map((g) => {
                   const st = gates[g.key] ?? { value: null, met: false };
                   const money = g.metric.endsWith("_cents");
                   const fmt = money ? formatEur : formatInt;
                   return (
                     <li key={g.key} data-gate={g.key} title={COUNTED.has(g.metric) ? "Source: counted from the hub's own rows" : "Source: entered by hand"}>
-                      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+                      <div className="flex items-baseline justify-between gap-4 text-[14px]">
                         <span className={st.met ? "text-ink" : "text-ink-dim"}>
-                          <span aria-hidden className={st.met ? "text-gold" : undefined}>
+                          <span aria-hidden className={st.met ? "text-ink" : undefined}>
                             {st.met ? "✓" : "○"}{" "}
                           </span>
                           {g.label}
                           <span className="sr-only">{st.met ? ", met" : ", not met"}</span>
                         </span>
                         {COUNTED.has(g.metric) ? (
-                          <span className="tabular shrink-0 text-[13px] text-ink-dim">{st.value == null ? "No data yet" : `${fmt(st.value)} / ${fmt(g.target)}`}</span>
+                          <span className="tabular shrink-0 text-[14px] text-ink-dim">{st.value == null ? "No data yet" : `${fmt(st.value)} / ${fmt(g.target)}`}</span>
                         ) : (
                           <GateInput gateKey={g.key} label={g.label} target={g.target} value={st.value ?? 0} />
                         )}
                       </div>
-                      <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-pill bg-line-hi">
-                        <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${Math.min(100, ((st.value ?? 0) / Math.max(g.target, 1)) * 100)}%` }} />
+                      <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-pill bg-line-hi">
+                        <div className="plan-fill h-full rounded-pill bg-ink" style={{ width: `${Math.min(100, ((st.value ?? 0) / Math.max(g.target, 1)) * 100)}%` }} />
                       </div>
                     </li>
                   );
                 })}
               </ul>
               {state === "current" && left != null && left <= 3 && open > 0 ? (
-                <div className="mt-auto border-t border-line pt-3 text-[14px]">
+                <div className="mt-auto border-t border-line pt-4 text-[14px]">
                   <p className="text-ink">
-                    <span aria-hidden className="text-amber">
+                    <span aria-hidden className="text-ink">
                       {STATUS_GLYPH.info}{" "}
                     </span>
                     {left < 0 ? `The gate was due ${-left} day${left === -1 ? "" : "s"} ago` : left === 0 ? "The gate is today" : `${left} day${left === 1 ? "" : "s"} to the gate`}, {open} of {p.gate.length} still open.
                   </p>
-                  {canEdit ? <ExtendPhase phaseKey={p.key} /> : <p className="mt-1 text-ink-dim">The owner can extend the phase.</p>}
+                  {canEdit ? <ExtendPhase phaseKey={p.key} /> : <p className="mt-2 text-ink-dim">The owner can extend the phase.</p>}
                 </div>
               ) : null}
             </li>
@@ -121,7 +121,7 @@ export function PlanTracker({
       </ol>
       {checkpoints.length ? (
         <div>
-          <h3 className="mb-2 text-[15px] font-medium text-ink">Suggested checkpoints</h3>
+          <h3 className="mb-2 text-[16px] font-medium text-ink">Suggested checkpoints</h3>
           <Table caption="Suggested checkpoints">
             <THead>
               <tr>
@@ -140,10 +140,10 @@ export function PlanTracker({
                     {c.clients ?? "–"}
                     {c.note ? <span className="text-ink-dim"> ({c.note})</span> : null}
                   </Td>
-                  <Td numeric className="text-gold">
+                  <Td numeric className="text-ink">
                     {c.collectedCents == null ? "–" : formatEur(c.collectedCents)}
                   </Td>
-                  <Td numeric className="text-gold">
+                  <Td numeric className="text-ink">
                     {c.mrrCents == null ? "–" : formatEur(c.mrrCents)}
                   </Td>
                   <Td>{c.activity}</Td>
@@ -151,7 +151,7 @@ export function PlanTracker({
               ))}
             </TBody>
           </Table>
-          <p className="mt-2 text-[13px] text-ink-dim">
+          <p className="mt-2 text-[14px] text-ink-dim">
             These are suggestions, not results. {note} {canEdit ? "Edit them in Settings." : null}
           </p>
         </div>

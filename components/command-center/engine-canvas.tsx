@@ -1,5 +1,6 @@
 "use client";
 
+import { ease } from "@/lib/motion";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, DepthOfField, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
@@ -30,7 +31,6 @@ export type EngineCanvasProps = {
   contained?: boolean;
 };
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // --ease-in-out, close enough
 const MAX_YAW = (6 * Math.PI) / 180;
 const MAX_PITCH = (3 * Math.PI) / 180;
 
@@ -138,7 +138,7 @@ function Rig({ running, coarse, contained }: { running: boolean; coarse: boolean
     const tp = coarse || !inside ? 0 : -frame.ndc.y * MAX_PITCH;
     yaw.current += (ty - yaw.current) * 0.045;
     pitch.current += (tp - pitch.current) * 0.045;
-    const e = easeInOut(frame.p);
+    const e = ease(frame.p);
     v.off.copy(v.base).sub(v.target).applyAxisAngle(v.up, -yaw.current).multiplyScalar(1 + 0.08 * e);
     v.off.y += pitch.current * 16;
     const { width: w, height: h } = state.size;
@@ -186,7 +186,7 @@ function Effects() {
   const focused = useEngine((s) => s.focused);
   useFrame((_, delta) => {
     if (low !== (frame.perf === "low")) setLow(frame.perf === "low");
-    const e = easeInOut(frame.p);
+    const e = ease(frame.p);
     if (bloom.current) bloom.current.intensity = 1.35 * (1 - 0.45 * e);
     // Depth of field only in focus, on the high tier: the bokeh opens from 0 to 4 on the dataset.
     bokeh.current += ((focused ? 4 : 0) - bokeh.current) * (1 - Math.exp(-3 * Math.min(delta, 0.1)));

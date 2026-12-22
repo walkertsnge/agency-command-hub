@@ -40,7 +40,7 @@ export function PictureButton({ target, id, hasPicture, className }: { target: "
   return (
     <label
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
+        "inline-flex h-8 cursor-pointer items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
         busy && "cursor-wait opacity-70",
         className,
       )}
@@ -71,14 +71,14 @@ export function Preview({ src, name, className }: { src: string | null; name: st
     .filter(Boolean)
     .join("");
   return (
-    <div className={cn("relative aspect-[16/10] overflow-hidden rounded-xs border border-line bg-bg-deep/40", className)}>
+    <div className={cn("relative aspect-[16/10] overflow-hidden rounded-xs border border-line bg-bg", className)}>
       {src ? (
         // Signed, short-lived URLs from our own storage: next/image would cache them past expiry.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={`Preview of ${name}`} loading="lazy" className="size-full object-cover object-top" />
       ) : (
         <div className="grid size-full place-items-center">
-          <span aria-hidden className="text-[28px] tracking-wide text-ink-faint">
+          <span aria-hidden className="text-[32px] tracking-wide text-ink-faint">
             {initials || "—"}
           </span>
           <span className="sr-only">No picture yet</span>

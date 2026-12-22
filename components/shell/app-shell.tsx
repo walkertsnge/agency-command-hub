@@ -11,7 +11,7 @@ export function AppShell({ user, openAlerts, children }: { user: ShellUser; open
     <Providers>
       <a
         href="#content"
-        className="sr-only-focusable fixed top-2 left-2 z-[110] rounded-xs border border-amber bg-bg px-3 py-2 text-amber"
+        className="sr-only-focusable fixed top-2 left-2 z-[110] rounded-xs border border-amber bg-bg px-4 py-2 text-amber"
       >
         Skip to content
       </a>

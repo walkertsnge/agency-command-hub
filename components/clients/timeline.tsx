@@ -66,7 +66,7 @@ export function Timeline({ items, names }: { items: Item[]; names: Map<string, s
         <li key={i.id} className="relative border-l border-line pb-4 pl-4 last:pb-0">
           <span aria-hidden className="absolute top-1.5 -left-[3px] size-[5px] bg-line-hi" />
           <p className="text-[14px] break-words whitespace-pre-line text-ink">{describeActivity(i.kind, i.payload)}</p>
-          <p className="tabular mt-0.5 text-[12px] text-ink-dim">
+          <p className="tabular mt-0 text-[12px] text-ink-dim">
             {new Date(i.at).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}
             {i.actor ? ` · ${names.get(i.actor) ?? "Someone"}` : CLIENT_DID.includes(i.kind) ? " · the client" : ""}
           </p>

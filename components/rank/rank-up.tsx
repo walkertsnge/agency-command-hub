@@ -1,5 +1,6 @@
 "use client";
 
+import { EASE } from "@/lib/motion";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -50,19 +51,19 @@ export function RankUp({ id, rank, next, remember = true }: { id: string; rank: 
         e.preventDefault();
         close();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg-deep/90 p-6 text-center text-ink backdrop-blur-md"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-6 text-center text-ink backdrop-blur-md"
     >
       <div className="flex min-h-full flex-col items-center justify-center">
-        <motion.div initial={reduced ? false : { opacity: 0, scale: 0.55, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 120, damping: 15, mass: 1.1 }}>
+        <motion.div initial={reduced ? false : { opacity: 0, scale: 0.55, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
           <RankBadge position={rank.position} size={420} priority className="h-auto w-[min(420px,80vw)]" />
         </motion.div>
-        <motion.div initial={reduced ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.45, duration: 0.5 }}>
+        <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.45, duration: 0.5, ease: EASE }}>
           <p className="label">New rank</p>
-          <h2 id="rank-up-title" className="mt-2 text-[clamp(32px,6vw,60px)] leading-none font-medium tracking-[-0.02em]">
+          <h2 id="rank-up-title" className="mt-2 text-hero leading-none font-medium tracking-[-0.02em]">
             You reached {rankName(rank)}
           </h2>
           <p className="tabular mt-4 text-ink-dim">
-            <span className="text-gold">{formatEur(rank.mrr_cents)}</span> a month.
+            <span className="text-ink">{formatEur(rank.mrr_cents)}</span> a month.
             {next ? (
               <>
                 {" "}

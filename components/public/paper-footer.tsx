@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 /** The wordmark at the top of every page a client opens: SAGA, with WEB STUDIO small beneath it. */
 export function PaperHeader() {
   return (
-    <header className="mb-14 flex items-center justify-between border-b border-line pb-5 sm:mb-20">
+    <header className="mb-14 flex items-center justify-between border-b border-line pb-6 sm:mb-20">
       <p className="paper-wordmark">
         <span className="sr-only">{BRAND.name}</span>
         <span className="paper-wordmark-mark" aria-hidden>

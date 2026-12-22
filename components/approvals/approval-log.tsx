@@ -46,11 +46,11 @@ export function ApprovalLog({ rows, limited }: { rows: ApprovalRow[]; limited: b
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <div className="mb-4 flex flex-wrap items-end gap-4">
         <Select label="Client" value={client} onChange={(e) => setClient(e.target.value)} options={options("All clients", rows.flatMap((r) => (r.client ? [r.client.name] : [])))} className="w-52" />
         <Select label="Type" value={type} onChange={(e) => setType(e.target.value)} options={options("All types", rows.map((r) => r.type), approvalLabel)} className="w-52" />
         <Select label="Person" value={person} onChange={(e) => setPerson(e.target.value)} options={options("Everyone", rows.map((r) => r.person))} className="w-52" />
-        <p className="tabular ml-auto text-[13px] text-ink-dim" aria-live="polite">
+        <p className="tabular ml-auto text-[14px] text-ink-dim" aria-live="polite">
           {shown.length} of {rows.length}
         </p>
         <Button onClick={exportCsv} disabled={!shown.length}>
@@ -87,7 +87,7 @@ export function ApprovalLog({ rows, limited }: { rows: ApprovalRow[]; limited: b
                 )}
               </Td>
               <Td className="min-w-[260px]">
-                <dl className="flex flex-col gap-0.5 text-[13px]">
+                <dl className="flex flex-col gap-0 text-[14px]">
                   {r.fields.map((f) => (
                     <div key={f.key} className="flex gap-2">
                       <dt className="shrink-0 text-ink-dim">{f.name}</dt>
@@ -103,9 +103,9 @@ export function ApprovalLog({ rows, limited }: { rows: ApprovalRow[]; limited: b
                   ))}
                 </dl>
                 {r.diff ? (
-                  <details className="mt-1">
-                    <summary className="cursor-pointer text-[13px] text-ink-dim hover:text-ink">What was edited</summary>
-                    <pre className="mt-1 max-h-60 overflow-auto text-[12px] whitespace-pre-wrap">{r.diff}</pre>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-[14px] text-ink-dim hover:text-ink">What was edited</summary>
+                    <pre className="mt-2 max-h-60 overflow-auto text-[12px] whitespace-pre-wrap">{r.diff}</pre>
                   </details>
                 ) : null}
               </Td>
@@ -116,7 +116,7 @@ export function ApprovalLog({ rows, limited }: { rows: ApprovalRow[]; limited: b
           ))}
         </TBody>
       </Table>
-      <p className="mt-3 text-[13px] text-ink-dim">
+      <p className="mt-4 text-[14px] text-ink-dim">
         {limited ? "The newest 1,000 entries. " : ""}The database refuses any change or deletion here, also from the owner.
       </p>
     </>

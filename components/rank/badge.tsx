@@ -34,7 +34,7 @@ export function RankBar({ progress, label, from, to, className }: { progress: nu
   const style = { "--metal": m.metal, "--metal-hi": m.light, "--face": m.face, "--gem": m.gem, "--glow": m.glow } as CSSProperties;
   const next = { "--metal": n.metal, "--metal-hi": n.light, "--face": n.face, "--gem": n.gem, "--glow": n.glow } as CSSProperties;
   return (
-    <div className={cn("rank-mono flex items-center gap-1.5", className)} style={style}>
+    <div className={cn("rank-mono flex items-center gap-2", className)} style={style}>
       <Gem lit={!!from} />
       <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="rank-rail">
         <div className="rank-track">

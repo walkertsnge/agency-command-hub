@@ -29,7 +29,7 @@ export function MyNameForm({ name }: { name: string }) {
   const { pending, run } = useRun();
   return (
     <form
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-end gap-4"
       onSubmit={(e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const value = String(new FormData(e.currentTarget).get("name") ?? "");
@@ -48,7 +48,7 @@ export function InviteForm() {
   return (
     <form
       key={key}
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-end gap-4"
       onSubmit={(e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -78,7 +78,7 @@ export function RoleSelect({ userId, role, name }: { userId: string; role: strin
         const el = e.currentTarget;
         run(() => setMemberRole(userId, next).then((r) => (r.ok ? r : ((el.value = role), r))), `${name} is now ${next === "owner" ? "an owner" : "a partner"}`);
       }}
-      className="h-8 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-[13px] text-ink focus:border-amber focus:outline-none"
+      className="h-8 rounded-xs border border-line-hi bg-bg px-2 text-[14px] text-ink focus:border-amber focus:outline-none"
     >
       {ROLES.map((r) => (
         <option key={r.value} value={r.value}>{r.label}</option>

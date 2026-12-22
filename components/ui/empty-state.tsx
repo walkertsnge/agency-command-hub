@@ -23,11 +23,11 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-start gap-3 rounded-lg border border-dashed border-line-hi", compact ? "px-4 py-5" : "px-6 py-8", className)}>
+    <div className={cn("flex flex-col items-start gap-4 rounded-lg border border-dashed border-line-hi", compact ? "px-4 py-6" : "px-6 py-8", className)}>
       {art ? <ThemeArt src={`/theme/empty/${art}.webp`} className="w-[160px] opacity-70" /> : null}
-      <h3 className={cn("font-medium text-ink", compact ? "text-[15px]" : "text-lg")}>{title}</h3>
+      <h3 className={cn("font-medium text-ink", compact ? "text-[16px]" : "text-[20px]")}>{title}</h3>
       {children ? <div className="max-w-prose text-[14px] text-ink-dim">{children}</div> : null}
-      {action ? <div className="mt-1">{action}</div> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }

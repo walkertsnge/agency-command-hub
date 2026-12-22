@@ -29,7 +29,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ k, v, source, className }: { k: ReactNode; v: ReactNode; source?: string; className?: string }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-4 py-1 text-[14px]", className)} title={source ? `Source: ${source}` : undefined}>
+    <div className={cn("flex items-baseline justify-between gap-4 py-2 text-[14px]", className)} title={source ? `Source: ${source}` : undefined}>
       <dt className="text-ink-dim">{k}</dt>
       <dd className="tabular text-right text-ink">{v}</dd>
     </div>
@@ -63,19 +63,19 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
           const state = k === plan.current ? "current" : (plan.current == null ? plan.day > p.end_day : k < plan.current) ? "done" : "ahead";
           return (
             <Section key={p.key} title={`Phase ${k + 1} · days ${p.start_day}–${p.end_day} · ${state}`}>
-              <p className="text-[15px] text-ink">{p.name}</p>
-              {p.focus ? <p className="mt-1 text-[14px] text-ink-dim">{p.focus}</p> : null}
-              <ul className="mt-2 flex flex-col gap-1">
+              <p className="text-[16px] text-ink">{p.name}</p>
+              {p.focus ? <p className="mt-2 text-[14px] text-ink-dim">{p.focus}</p> : null}
+              <ul className="mt-2 flex flex-col gap-2">
                 {p.gate.map((g) => {
                   const check = k === plan.current ? gateChecks.find((c) => c.key === g.key) : undefined;
                   return (
                     <li key={g.key} className="flex items-baseline gap-2 text-[14px]" title={check ? `Source: ${check.source}` : undefined}>
-                      <span aria-hidden className={check?.met ? "text-gold" : "text-ink-dim"}>
+                      <span aria-hidden className={check?.met ? "text-ink" : "text-ink-dim"}>
                         {check?.met ? "✓" : "○"}
                       </span>
                       <span className={check?.met ? "text-ink" : "text-ink-dim"}>{g.label}</span>
                       {check ? (
-                        <span className="tabular ml-auto text-[13px] text-ink-dim">
+                        <span className="tabular ml-auto text-[14px] text-ink-dim">
                           {check.value == null ? "No data yet" : g.metric.endsWith("_cents") ? `${formatEur(check.value)} / ${formatEur(g.target)}` : `${formatInt(check.value)} / ${formatInt(g.target)}`}
                         </span>
                       ) : null}
@@ -99,13 +99,13 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
     revenue: (
       <div className="flex flex-col gap-4">
         <dl>
-          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
-          <Row k="Total revenue" v={r.collectedToDate == null ? none : <span className="text-gold">{formatEur(splitTotal(r.collectedToDate)!)}</span>} source="payments, all time, ex-IVA" />
+          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-ink">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
+          <Row k="Total revenue" v={r.collectedToDate == null ? none : <span className="text-ink">{formatEur(splitTotal(r.collectedToDate)!)}</span>} source="payments, all time, ex-IVA" />
           <Row k="Rank" v={rankName(r.rank.current)} source="MRR against the rank ladder" />
           <Row k="Highest rank reached" v={rankName(rankHistory.best)} source="rank history" />
           {r.rank.next ? <Row k={`To ${rankName(r.rank.next)}`} v={`${formatEur(r.rank.toGoCents)} a month`} source="rank ladder" /> : null}
           <Row k="Active clients" v={formatInt(r.activeClients)} source="clients in Won, Building or Live" />
-          <Row k="Open pipeline at package prices" v={<span className="text-gold">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
+          <Row k="Open pipeline at package prices" v={<span className="text-ink">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
         </dl>
         <Section title="Collected this month">
           <dl>
@@ -113,15 +113,15 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
             <Row k="Retainers" v={r.collected ? formatEur(r.collected.retainerCents) : none} source="payments this month" />
             <Row k="Tax reserve to set aside" v={r.reserveCents == null ? none : formatEur(r.reserveCents)} source="payments × (21% IVA + 20% IRPF) − reserve transfers" />
           </dl>
-          <p className="mt-1 text-[12px] text-ink-faint">The reserve is a guide, not tax advice.</p>
+          <p className="mt-2 text-[12px] text-ink-faint">The reserve is a guide, not tax advice.</p>
         </Section>
         <Section title="MRR by week of the plan">
           {r.mrrByWeek.length ? (
             <ol className="grid grid-cols-2 gap-x-6">
               {r.mrrByWeek.map((c, k) => (
-                <li key={k} className="flex justify-between py-0.5 text-[13px]">
+                <li key={k} className="flex justify-between py-0 text-[14px]">
                   <span className="text-ink-dim">Week {k + 1}</span>
-                  <span className="tabular text-gold">{formatEur(c)}</span>
+                  <span className="tabular text-ink">{formatEur(c)}</span>
                 </li>
               ))}
             </ol>
@@ -138,12 +138,12 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
           {today.all.length ? (
             <ol className="flex flex-col divide-y divide-line">
               {today.all.map((t) => (
-                <li key={t.key} className="flex items-center gap-3 py-2">
+                <li key={t.key} className="flex items-center gap-4 py-2">
                   <div className="min-w-0 flex-1">
                     <Link href={t.href} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
                       {t.name}
                     </Link>
-                    <p className="text-[13px] text-ink-dim">
+                    <p className="text-[14px] text-ink-dim">
                       {t.action}
                       {t.holder ? ` · ${t.holder}` : ""}
                     </p>
@@ -167,23 +167,23 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
         <caption className="sr-only">Clients by stage</caption>
         <thead>
           <tr className="text-left text-[12px] text-ink-dim">
-            <th className="py-1 font-medium">Stage</th>
-            <th className="py-1 text-right font-medium">Cards</th>
-            <th className="py-1 text-right font-medium">Stale</th>
-            <th className="py-1 text-right font-medium">Value</th>
-            <th className="py-1 text-right font-medium">Reached next</th>
+            <th className="py-2 font-medium">Stage</th>
+            <th className="py-2 text-right font-medium">Cards</th>
+            <th className="py-2 text-right font-medium">Stale</th>
+            <th className="py-2 text-right font-medium">Value</th>
+            <th className="py-2 text-right font-medium">Reached next</th>
           </tr>
         </thead>
         <tbody>
           {pipeline.map((s, k) => (
             <tr key={s.stage} className="border-t border-line">
-              <td className="py-1.5 text-ink">{s.label}</td>
-              <td className="tabular py-1.5 text-right">{s.count}</td>
-              <td className={cn("tabular py-1.5 text-right", s.stale ? "text-warn" : "text-ink-dim")}>{s.stale ? `${STATUS_GLYPH.warn} ${s.stale}` : "0"}</td>
-              <td className="tabular py-1.5 text-right text-gold" title="Source: package build price">
+              <td className="py-2 text-ink">{s.label}</td>
+              <td className="tabular py-2 text-right">{s.count}</td>
+              <td className={cn("tabular py-2 text-right", s.stale ? "text-warn" : "text-ink-dim")}>{s.stale ? `${STATUS_GLYPH.warn} ${s.stale}` : "0"}</td>
+              <td className="tabular py-2 text-right text-ink" title="Source: package build price">
                 {s.valueCents ? formatEur(s.valueCents) : "–"}
               </td>
-              <td className="tabular py-1.5 text-right text-ink-dim">{k < pipeline.length - 1 && reached[k] ? `${Math.round((reached[k + 1] / reached[k]) * 100)}%` : "–"}</td>
+              <td className="tabular py-2 text-right text-ink-dim">{k < pipeline.length - 1 && reached[k] ? `${Math.round((reached[k + 1] / reached[k]) * 100)}%` : "–"}</td>
             </tr>
           ))}
         </tbody>
@@ -217,11 +217,11 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       <div className="flex flex-col gap-4">
         {builds.map((b) => (
           <Section key={b.id} title={`${b.stage === "won" ? "Won" : "Building"} · deposit ${b.deposit === "none" ? "unpaid" : b.deposit}`}>
-            <Link href={`/clients/${b.slug}`} className="rounded-xs text-[15px] text-ink hover:underline">
+            <Link href={`/clients/${b.slug}`} className="rounded-xs text-[16px] text-ink hover:underline">
               {b.name}
             </Link>
             {b.stages ? (
-              <ol className="mt-2 grid grid-cols-4 gap-x-4 gap-y-1">
+              <ol className="mt-2 grid grid-cols-4 gap-x-4 gap-y-2">
                 {b.stages.map((f, k) => (
                   <li key={k} className="flex justify-between text-[12px]">
                     <span className="text-ink-dim">Stage {k + 1}</span>
@@ -230,7 +230,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
                 ))}
               </ol>
             ) : (
-              <p className="mt-1 text-[13px] text-ink-dim">No checklist yet.</p>
+              <p className="mt-2 text-[14px] text-ink-dim">No checklist yet.</p>
             )}
           </Section>
         ))}
@@ -243,19 +243,19 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       <div className="flex flex-col gap-4">
         {health.map((h) => (
           <Section key={h.siteId} title={h.domain ?? "No domain yet"}>
-            <Link href={`/clients/${h.slug}`} className="rounded-xs text-[15px] text-ink hover:underline">
+            <Link href={`/clients/${h.slug}`} className="rounded-xs text-[16px] text-ink hover:underline">
               {h.name}
             </Link>
-            <dl className="mt-1">
+            <dl className="mt-2">
               <Row k="Uptime, 30 days" v={h.uptimePct == null ? none : `${h.uptimePct}%`} source="uptime monitor" />
               <Row k="Last deploy" v={h.lastDeployAt ? `${when(h.lastDeployAt)} · ${h.lastDeployStatus ?? "status unknown"}` : none} source="host" />
               <Row k="PageSpeed mobile" v={h.pagespeed ?? none} source="PageSpeed Insights" />
               <Row k="Open edit requests" v={h.edits.length} />
             </dl>
             {h.alerts.length ? (
-              <ul className="mt-1 flex flex-col gap-0.5">
+              <ul className="mt-2 flex flex-col gap-0">
                 {h.alerts.map((a, k) => (
-                  <li key={k} className={cn("text-[13px]", a.severity === "critical" ? "text-danger" : "text-warn")}>
+                  <li key={k} className={cn("text-[14px]", a.severity === "critical" ? "text-danger" : "text-warn")}>
                     <span aria-hidden>{a.severity === "critical" ? STATUS_GLYPH.danger : STATUS_GLYPH.warn} </span>
                     {a.message}
                   </li>

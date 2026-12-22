@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xs border bg-bg-deep/40 px-3 text-ink placeholder:text-ink-dim/70 " +
+  "w-full rounded-xs border bg-bg px-4 text-ink placeholder:text-ink-dim/70 " +
   "transition-colors duration-150 focus:border-amber focus:outline-none " +
   "disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint";
 
@@ -18,7 +18,7 @@ type FieldShellProps = {
 /** Label, control, hint and error wired together with aria attributes. */
 function FieldShell({ label, hint, error, id, children, className }: FieldShellProps) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <label htmlFor={id} className="label">
         {label}
       </label>
@@ -109,7 +109,7 @@ export function Select({ label, hint, error, id, className, options, placeholder
           id={fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, hint)}
-          className={cn(control, "h-10 appearance-none pr-9", error ? "border-danger" : "border-line-hi")}
+          className={cn(control, "h-10 appearance-none pr-10", error ? "border-danger" : "border-line-hi")}
           {...props}
         >
           {placeholder ? (

@@ -17,9 +17,9 @@ const CHANNEL = Object.fromEntries(CHANNELS.map((c) => [c.id, c.label]));
 
 function Panel({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-title`} id={id} className="panel scroll-mt-20 p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id={`${id}-title`} className="text-lg">
+    <section aria-labelledby={`${id}-title`} id={id} className="panel scroll-mt-20 p-6">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 id={`${id}-title`} className="text-[20px]">
           {title}
         </h2>
         {action}
@@ -67,7 +67,7 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
 
   const facts = [
     { k: "Package", v: client.packages?.name ?? "Not chosen", source: "client record" },
-    { k: "Monthly", v: sub ? <span className="text-gold">{formatEur(sub.monthly_cents)}</span> : "No direct debit yet", source: "subscriptions" },
+    { k: "Monthly", v: sub ? <span className="text-ink">{formatEur(sub.monthly_cents)}</span> : "No direct debit yet", source: "subscriptions" },
     { k: "Contract start", v: sub?.started_at ? formatDate(sub.started_at) : "No data yet", source: "subscriptions" },
     { k: "Minimum term until", v: sub?.min_term_end ? formatDate(sub.min_term_end) : sub ? "No minimum" : "No data yet", source: "subscriptions" },
     ...(sub?.canceled_at ? [{ k: "Ended", v: formatDate(sub.canceled_at), source: "subscriptions" }] : []),
@@ -75,17 +75,17 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
 
   return (
     <div className="flex flex-col gap-6">
-      <dl aria-label="Contract" className="panel flex flex-wrap gap-x-12 gap-y-4 p-5">
+      <dl aria-label="Contract" className="panel flex flex-wrap gap-x-12 gap-y-4 p-6">
         {facts.map((f) => (
           <div key={f.k} title={`Source: ${f.source}`}>
             <dt className="label">{f.k}</dt>
-            <dd className="tabular mt-1 text-ink">{f.v}</dd>
+            <dd className="tabular mt-2 text-ink">{f.v}</dd>
           </div>
         ))}
       </dl>
 
       {included ? null : (
-        <p className="panel p-5 text-[14px] text-ink-dim" data-testid="no-retainer">
+        <p className="panel p-6 text-[14px] text-ink-dim" data-testid="no-retainer">
           {client.packages?.name} has no edits, monthly reports or quarterly reviews. If they ask for a change, quote it or offer Core.
         </p>
       )}
@@ -97,10 +97,10 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
               {open.map((e) => {
                 const sla = slaView(e.due_at, now);
                 return (
-                  <li key={e.id} data-testid="edit-request" className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+                  <li key={e.id} data-testid="edit-request" className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 first:pt-0 last:pb-0">
                     <div className="min-w-[220px] flex-1">
                       <p className="whitespace-pre-line text-ink">{e.request}</p>
-                      <p className="mt-0.5 text-[13px] text-ink-dim">
+                      <p className="mt-0 text-[14px] text-ink-dim">
                         {CHANNEL[e.channel]}, {formatDate(e.received_at)}
                       </p>
                     </div>
@@ -114,9 +114,9 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
             <p className="text-[14px] text-ink-dim">{finished.length ? "Nothing open." : "No requests yet. Log each one as it arrives: the 48 hours start when they ask."}</p>
           )}
           {finished.length ? (
-            <details className="mt-5 border-t border-line pt-4">
+            <details className="mt-6 border-t border-line pt-4">
               <summary className="cursor-pointer text-[14px] text-ink-dim hover:text-ink">Done ({finished.length})</summary>
-              <div className="mt-3">
+              <div className="mt-4">
                 <Table caption="Finished requests">
                   <THead>
                     <tr>
@@ -160,14 +160,14 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
       ) : null}
 
       {included || reviewsQ.data.length ? (
-        <Panel id="review" title="Quarterly review" action={review ? <span className="tabular text-[13px] text-ink-dim">Due on {formatDate(review.due_on)}</span> : null}>
+        <Panel id="review" title="Quarterly review" action={review ? <span className="tabular text-[14px] text-ink-dim">Due on {formatDate(review.due_on)}</span> : null}>
           {review ? (
             <QuarterlyReview key={review.id} review={{ id: review.id, tier: review.tier_checked, referrals: review.referrals_asked, domain: review.domain_checked, notes: review.notes ?? "" }} />
           ) : (
             <p className="text-[14px] text-ink-dim">The first review is planned three months after launch.</p>
           )}
           {pastReviews.length ? (
-            <ul className="mt-5 flex flex-col gap-3 border-t border-line pt-4 text-[14px]">
+            <ul className="mt-6 flex flex-col gap-4 border-t border-line pt-4 text-[14px]">
               {pastReviews.map((r) => (
                 <li key={r.id}>
                   <span className="text-ink">Done on {formatDate(r.done_at!)}</span>

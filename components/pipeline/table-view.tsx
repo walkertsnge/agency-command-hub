@@ -40,8 +40,8 @@ export function PipelineTable({ cards }: { cards: PipelineCard[] }) {
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="tabular text-[13px] text-ink-dim" aria-live="polite">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <p className="tabular text-[14px] text-ink-dim" aria-live="polite">
           {rows.length} {rows.length === 1 ? "client" : "clients"}
         </p>
         <Button size="sm" onClick={exportCsv} disabled={rows.length === 0}>
@@ -78,7 +78,7 @@ export function PipelineTable({ cards }: { cards: PipelineCard[] }) {
               <Td numeric className="whitespace-nowrap">{c.package ? `${formatEur(c.package.build_cents)} + ${formatEur(c.package.monthly_cents)}` : "–"}</Td>
               <Td className="text-ink-dim">{c.holder?.name}</Td>
               <Td numeric>{daysSince(c.stage_changed_at)}</Td>
-              <Td className={cn("text-[13px]", isOverdue(c.next_action_due) ? "text-danger" : "text-ink-dim")}>
+              <Td className={cn("text-[14px]", isOverdue(c.next_action_due) ? "text-danger" : "text-ink-dim")}>
                 {c.next_action}
                 {c.next_action_due ? <span className="tabular">{` · ${date(c.next_action_due)}`}</span> : null}
               </Td>

@@ -29,17 +29,17 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
   return (
     <figure>
       {series.length > 1 ? (
-        <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-dim">
+        <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-ink-dim">
           {series.map((s) => (
             <li key={s.key} className="flex items-center gap-2">
-              <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: s.color }} />
+              <span aria-hidden className="size-2.5 rounded-xs" style={{ background: s.color }} />
               {s.label}
             </li>
           ))}
         </ul>
       ) : null}
 
-      <div className="flex gap-3" role="group" aria-label={`${title}, by month`}>
+      <div className="flex gap-4" role="group" aria-label={`${title}, by month`}>
         <div aria-hidden className="relative h-48 w-14 shrink-0">
           {ticks.map((t) => (
             <span key={t} className="tabular absolute right-0 translate-y-1/2 text-[12px] text-ink-dim" style={{ bottom: `${at(t)}%` }}>
@@ -58,7 +58,7 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
                   key={p.key}
                   tabIndex={0}
                   aria-label={`${p.longLabel}: ${series.map((s, i) => `${s.label} ${formatEur(p.values[i])}`).join(", ")}`}
-                  className="group relative flex h-full flex-1 justify-center gap-0.5 rounded-xs hover:bg-amber/5 focus-visible:z-10"
+                  className="group relative flex h-full flex-1 justify-center gap-2 rounded-xs hover:bg-amber-soft focus-visible:z-10"
                 >
                   {p.values.map((v, i) => (
                     <span key={series[i].key} aria-hidden className="relative h-full w-full max-w-6">
@@ -71,7 +71,7 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
                   <span
                     aria-hidden
                     className={cn(
-                      "pointer-events-none absolute bottom-full z-20 mb-2 flex w-max flex-col gap-1 rounded-xs border border-glass-edge-hi bg-glass-solid px-3 py-2 text-[13px] opacity-0 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.9)] transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus:opacity-100",
+                      "pointer-events-none absolute bottom-full z-20 mb-2 flex w-max flex-col gap-2 rounded-xs border border-glass-edge-hi bg-glass-solid px-4 py-2 text-[14px] opacity-0 transition-opacity duration-(--dur-hover) group-hover:opacity-100 group-focus:opacity-100",
                       n > points.length / 2 ? "right-0" : "left-0",
                     )}
                   >
@@ -98,17 +98,17 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
         </div>
       </div>
 
-      <details className="mt-4 text-[13px]">
+      <details className="mt-4 text-[14px]">
         <summary className="inline-flex min-h-6 cursor-pointer items-center text-ink-dim hover:text-ink pointer-coarse:min-h-11">Show as table</summary>
         <table className="mt-2 w-full text-left">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="border-b border-line-hi text-ink-dim">
-              <th scope="col" className="py-1.5 font-medium">
+              <th scope="col" className="py-2 font-medium">
                 Month
               </th>
               {series.map((s) => (
-                <th key={s.key} scope="col" className="py-1.5 text-right font-medium">
+                <th key={s.key} scope="col" className="py-2 text-right font-medium">
                   {s.label}
                 </th>
               ))}
@@ -117,11 +117,11 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
           <tbody>
             {points.map((p) => (
               <tr key={p.key} className="border-b border-line last:border-0">
-                <th scope="row" className="py-1.5 font-normal text-ink">
+                <th scope="row" className="py-2 font-normal text-ink">
                   {p.longLabel}
                 </th>
                 {p.values.map((v, i) => (
-                  <td key={series[i].key} className="tabular py-1.5 text-right text-ink">
+                  <td key={series[i].key} className="tabular py-2 text-right text-ink">
                     {formatEur(v)}
                   </td>
                 ))}

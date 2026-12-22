@@ -20,7 +20,7 @@ const FINISH: Record<"action" | "edit" | "report", (id: string) => Promise<Actio
   report: markReportSent,
 };
 const stepButton =
-  "inline-flex h-8 shrink-0 items-center rounded-sm border border-glass-edge-hi px-2.5 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
+  "inline-flex h-8 shrink-0 items-center rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
 
 /** Next steps: one click finishes a step. A step that needs more than that (write the report) links to the work. */
 export function StepButton({ step: t }: { step: TodayItem }) {
@@ -58,7 +58,7 @@ export function GoalCheck({ id, text, done }: { id: string; text: string; done: 
   const [pending, start] = useTransition();
   const toast = useToast();
   return (
-    <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[14px] text-ink pointer-coarse:min-h-11">
+    <label className="flex min-h-8 cursor-pointer items-center gap-2 text-[14px] text-ink pointer-coarse:min-h-11">
       <input
         type="checkbox"
         checked={checked}
@@ -97,14 +97,14 @@ export function OutreachBody({ metrics }: { metrics: OutreachMetric[] }) {
   return (
     <>
       {partners.length > 1 ? (
-        <div role="group" aria-label="Show outreach for" className="-mt-1 mb-3 flex flex-wrap gap-1">
+        <div role="group" aria-label="Show outreach for" className="-mt-2 mb-4 flex flex-wrap gap-2">
           {[[null, "Team"] as const, ...partners].map(([id, name]) => (
             <button
               key={id ?? "team"}
               type="button"
               aria-pressed={who === id}
               onClick={() => setWho(id)}
-              className="h-7 rounded-pill border border-glass-edge px-2.5 text-[12px] text-ink-dim transition-colors hover:text-ink aria-pressed:border-amber aria-pressed:bg-amber-soft aria-pressed:text-ink pointer-coarse:h-11"
+              className="h-7 rounded-pill border border-glass-edge px-2 text-[12px] text-ink-dim transition-colors hover:text-ink aria-pressed:border-amber aria-pressed:bg-amber-soft aria-pressed:text-ink pointer-coarse:h-11"
             >
               {firstNames.has(name) ? name.split(" ")[0] : name}
             </button>
@@ -112,26 +112,26 @@ export function OutreachBody({ metrics }: { metrics: OutreachMetric[] }) {
         </div>
       ) : null}
       <p className="label">Doors this week</p>
-      <p className="tabular mt-1 text-hero leading-none font-medium text-ink" title="Source: goals_weekly, this week (Monday, Madrid)">
+      <p className="tabular mt-2 text-hero leading-none font-medium text-ink" title="Source: goals_weekly, this week (Monday, Madrid)">
         {doors ? formatInt(doors.actual) : "No data yet"}
         {doors?.target ? <span className="ml-2 text-[14px] text-ink-dim">/ {formatInt(doors.target)}</span> : null}
       </p>
-      <ul className="mt-auto flex flex-col gap-2.5 pt-4">
+      <ul className="mt-auto flex flex-col gap-2 pt-4">
         {rows
           .filter((r) => r.metric !== "doors")
           .map((r) => {
             const scale = Math.max(r.actual, r.target, 1);
             return (
               <li key={r.metric} title={`${r.label}: ${r.actual} of ${r.target} this week · Source: goals_weekly`}>
-                <div className="flex items-baseline justify-between text-[13px]">
+                <div className="flex items-baseline justify-between text-[14px]">
                   <span className="text-ink-dim">{r.label}</span>
                   <span className="tabular text-ink">
                     {formatInt(r.actual)}
                     <span className="text-ink-faint"> / {formatInt(r.target)}</span>
                   </span>
                 </div>
-                <div className="relative mt-1 h-1 rounded-pill bg-line">
-                  <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${(r.actual / scale) * 100}%` }} />
+                <div className="relative mt-2 h-1 rounded-pill bg-line">
+                  <div className="plan-fill h-full rounded-pill bg-ink" style={{ width: `${(r.actual / scale) * 100}%` }} />
                   {r.target ? <span aria-hidden className="absolute -top-1 -bottom-1 w-px bg-ink" style={{ left: `${(r.target / scale) * 100}%` }} /> : null}
                 </div>
               </li>
@@ -158,7 +158,7 @@ export function ActivityTicker({ activity: initial, i = 7 }: { activity: LiveAct
     <EnginePanel dataset="activity" title="Activity" i={i} strip>
       <ol aria-label="Latest activity" className="flex min-w-0 flex-1 items-center gap-6 overflow-hidden mask-r-from-85% whitespace-nowrap">
         {rows.map((r) => (
-          <li key={r.id} className={cn("flex items-baseline gap-2 text-[13px]", !first.has(r.id) && "ticker-in")}>
+          <li key={r.id} className={cn("flex items-baseline gap-2 text-[14px]", !first.has(r.id) && "ticker-in")}>
             <time dateTime={r.at} className="tabular text-[12px] text-ink-faint">
               {time(r.at)}
             </time>

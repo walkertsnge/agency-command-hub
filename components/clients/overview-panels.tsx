@@ -16,9 +16,9 @@ type Member = { id: string; name: string };
 
 function Panel({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="panel p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg">{title}</h2>
+    <section aria-label={title} className="panel p-6">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-[20px]">{title}</h2>
         {action}
       </div>
       {children}
@@ -64,12 +64,12 @@ export function ContactsPanel({ clientId, contacts }: { clientId: string; contac
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {contacts.map((c) => (
-            <li key={c.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={c.id} className="py-2 first:pt-0 last:pb-0">
               <p className="text-ink">
                 {c.name}
                 {c.role ? <span className="text-ink-dim"> · {c.role}</span> : null}
               </p>
-              <p className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-ink-dim">
+              <p className="mt-2 flex flex-wrap gap-x-4 text-[14px] text-ink-dim">
                 {c.phone ? <a className="tabular rounded-xs hover:text-amber" href={`tel:${c.phone}`}>{c.phone}</a> : null}
                 {c.whatsapp ? <a className="rounded-xs hover:text-amber" href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer">WhatsApp</a> : null}
                 {c.email ? <a className="rounded-xs hover:text-amber" href={`mailto:${c.email}`}>{c.email}</a> : null}
@@ -136,11 +136,11 @@ export function DetailsPanel({ client, members }: { client: ClientRow; members: 
 
   return (
     <Panel title="Business details" action={<Button size="sm" onClick={() => setOpen(true)}>Edit</Button>}>
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         {DETAIL_ROWS.map(([k, label]) => (
           <div key={k} className="min-w-0">
             <dt className="label">{label}</dt>
-            <dd className="mt-0.5 break-words text-[14px] text-ink">{v(k) || <span className="text-ink-dim">–</span>}</dd>
+            <dd className="mt-0 break-words text-[14px] text-ink">{v(k) || <span className="text-ink-dim">–</span>}</dd>
           </div>
         ))}
       </dl>
@@ -212,8 +212,8 @@ export function FollowUpPanel({ client, touchesInStage }: { client: ClientRow; t
           {c.shouldPark ? <span className="text-warn">Stop here and park this lead (revisit in 90 days).</span> : "Three touches over 10 days, then park."}
         </p>
       ) : null}
-      <form onSubmit={touch} className="flex flex-col gap-3">
-        <div className="grid grid-cols-[minmax(0,10rem)_1fr] gap-3">
+      <form onSubmit={touch} className="flex flex-col gap-4">
+        <div className="grid grid-cols-[minmax(0,10rem)_1fr] gap-4">
           <Select label="Channel" value={channel} onChange={(e) => setChannel(e.target.value as Channel)} options={CHANNELS.map((x) => ({ value: x.id, label: x.label }))} />
           <Input label="Touch note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Sent the demo link" />
         </div>
@@ -221,7 +221,7 @@ export function FollowUpPanel({ client, touchesInStage }: { client: ClientRow; t
           Log touch
         </Button>
       </form>
-      <form onSubmit={saveNote} className="mt-5 flex flex-col gap-3 border-t border-line pt-5">
+      <form onSubmit={saveNote} className="mt-6 flex flex-col gap-4 border-t border-line pt-6">
         <Textarea label="Note" value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={2000} rows={3} />
         <Button type="submit" size="sm" className="self-start" disabled={!noteText.trim()} loading={pending}>
           Add note

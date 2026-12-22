@@ -63,16 +63,16 @@ export function ProposalsPanel({ client, proposals, packages, whatsapp }: { clie
   const needsWon = accepted && client.stage !== "lost" && !NEEDS_PACKAGE.includes(client.stage);
 
   return (
-    <section aria-label="Proposals" className="panel p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg">Proposals</h2>
+    <section aria-label="Proposals" className="panel p-6">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-[20px]">Proposals</h2>
         <Button size="sm" variant={proposals.length ? "secondary" : "primary"} onClick={() => setEditing("new")}>
           New proposal
         </Button>
       </div>
 
       {needsWon ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ok/35 bg-ok/5 px-4 py-3" data-testid="confirm-won">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line-hi bg-transparent px-4 py-2" data-testid="confirm-won">
           <p className="text-[14px] text-ink">{accepted.acceptedName} accepted. Confirm to move the card to Won.</p>
           <Button size="sm" variant="primary" onClick={() => setConfirming(true)}>
             Confirm Won
@@ -85,15 +85,15 @@ export function ProposalsPanel({ client, proposals, packages, whatsapp }: { clie
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {proposals.map((p) => (
-            <li key={p.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0" data-testid="proposal">
+            <li key={p.id} className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0" data-testid="proposal">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2.5 text-ink">
+                  <p className="flex flex-wrap items-center gap-2 text-ink">
                     {p.packageName ?? "Proposal"} <StatusPill status={STATUS[p.status].tone}>{STATUS[p.status].label}</StatusPill>
                   </p>
-                  <p className="mt-1 text-[13px] text-ink-dim">{history(p)}</p>
+                  <p className="mt-2 text-[14px] text-ink-dim">{history(p)}</p>
                 </div>
-                <p className="tabular text-[14px] text-gold">
+                <p className="tabular text-[14px] text-ink">
                   {formatEur(p.buildCents)}
                   {p.monthlyCents ? ` + ${formatEur(p.monthlyCents)}/mo` : ""}
                   <span className="block text-[12px] text-ink-dim">{`${formatEur(withIva(p.buildCents).totalCents)}${p.monthlyCents ? ` + ${formatEur(withIva(p.monthlyCents).totalCents)}/mo` : ""} with IVA`}</span>
@@ -147,7 +147,7 @@ function Actions({ p, business, whatsapp, onEdit, onCheck }: { p: ProposalView; 
         aria-label="Proposal link"
         data-testid="proposal-url"
         onFocus={(e) => e.currentTarget.select()}
-        className="tabular h-8 min-w-0 flex-1 basis-60 rounded-xs border border-line-hi bg-bg-deep/40 px-2.5 text-[12px] text-ink-dim pointer-coarse:min-h-11"
+        className="tabular h-8 min-w-0 flex-1 basis-60 rounded-xs border border-line-hi bg-bg px-2 text-[12px] text-ink-dim pointer-coarse:min-h-11"
       />
       <Button
         size="sm"
@@ -163,7 +163,7 @@ function Actions({ p, business, whatsapp, onEdit, onCheck }: { p: ProposalView; 
         Copy link
       </Button>
       {whatsapp ? (
-        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber/60 bg-amber-soft px-3 text-[13px] text-amber hover:bg-amber/25 pointer-coarse:min-h-11">
+        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber bg-amber-soft px-4 text-[14px] text-amber hover:bg-amber-soft pointer-coarse:min-h-11">
           Write on WhatsApp
         </a>
       ) : null}

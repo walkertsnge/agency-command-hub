@@ -23,7 +23,7 @@ const SNOOZE = [
 const SHOWN = 6;
 
 const small =
-  "h-8 rounded-sm border border-glass-edge-hi px-2.5 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
+  "h-8 rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
 
 /** One alert: what is wrong, a link to where it is fixed, snooze and resolve. */
 export function AlertItem({ alert: a }: { alert: AlertRow }) {
@@ -43,7 +43,7 @@ export function AlertItem({ alert: a }: { alert: AlertRow }) {
   };
   if (gone) return null;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-2.5" data-severity={a.severity}>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-2" data-severity={a.severity}>
       <span aria-hidden className={cn("w-3 shrink-0 text-[12px]", s.tone)}>
         {STATUS_GLYPH[s.status]}
       </span>
@@ -57,7 +57,7 @@ export function AlertItem({ alert: a }: { alert: AlertRow }) {
           a.message
         )}
       </p>
-      <div className="ml-auto flex shrink-0 gap-1.5">
+      <div className="ml-auto flex shrink-0 gap-2">
         <select
           aria-label={`Snooze: ${a.message}`}
           disabled={pending}
@@ -101,7 +101,7 @@ export function AlertsPanel({ alerts, i = 0, anchor = true }: { alerts: AlertRow
               <AlertItem key={a.id} alert={a} />
             ))}
           </ul>
-          {alerts.length > SHOWN ? <p className="mt-3 text-[13px] text-ink-dim">{alerts.length - SHOWN} more: open Focus to see them all.</p> : null}
+          {alerts.length > SHOWN ? <p className="mt-4 text-[14px] text-ink-dim">{alerts.length - SHOWN} more: open Focus to see them all.</p> : null}
         </>
       ) : (
         <p className="text-[14px] text-ink-dim">

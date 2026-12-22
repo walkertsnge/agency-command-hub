@@ -32,7 +32,7 @@ function useSave() {
 
 const ErrorLine = ({ children }: { children: string | null }) =>
   children ? (
-    <p role="alert" className="text-[13px] text-danger">
+    <p role="alert" className="text-[14px] text-danger">
       {children}
     </p>
   ) : null;
@@ -52,11 +52,11 @@ export function PlanForm({ startDate, checkpoints }: { startDate: string | null;
     save(() => savePlan({ startDate: String(fd.get("startDate")) || null, checkpoints: rows }), "Plan saved");
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <Input label="Day 1" name="startDate" type="date" defaultValue={startDate ?? ""} hint="The day count, the phases and the gates all run from this date." className="max-w-xs" />
       {checkpoints.length ? (
         <div>
-          <h3 className="mb-2 text-[15px] text-ink">Suggested checkpoints</h3>
+          <h3 className="mb-2 text-[16px] text-ink">Suggested checkpoints</h3>
           <Table caption="Suggested checkpoints">
             <THead>
               <tr>
@@ -82,7 +82,7 @@ export function PlanForm({ startDate, checkpoints }: { startDate: string | null;
                         inputMode="decimal"
                         autoComplete="off"
                         aria-label={`${f.label} by day ${c.day}`}
-                        className="tabular h-9 w-28 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-ink focus:border-amber focus:outline-none pointer-coarse:h-11"
+                        className="tabular h-9 w-28 rounded-xs border border-line-hi bg-bg px-2 text-ink focus:border-amber focus:outline-none pointer-coarse:h-11"
                       />
                     </Td>
                   ))}
@@ -111,13 +111,13 @@ export function TargetsForm({ weekly, daily }: { weekly: Record<MetricKey, numbe
     save(() => saveTargets({ weekly: next, daily: lines }), "Targets saved");
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {METRICS.map((m) => (
           <Input key={m.key} label={m.label} name={m.key} inputMode="numeric" autoComplete="off" defaultValue={String(weekly[m.key])} />
         ))}
       </div>
-      <p className="-mt-2 text-[13px] text-ink-dim">For the two of you together, each week. This week is shared out again when you save.</p>
+      <p className="-mt-2 text-[14px] text-ink-dim">For the two of you together, each week. This week is shared out again when you save.</p>
       <Textarea label="Daily goals, one per line" name="daily" rows={5} defaultValue={daily.join("\n")} hint="Each of you starts the day with these. Changes show from tomorrow." />
       <ErrorLine>{error}</ErrorLine>
       <Button type="submit" variant="primary" loading={pending} className="self-start">
@@ -129,7 +129,7 @@ export function TargetsForm({ weekly, daily }: { weekly: Record<MetricKey, numbe
 
 function Check({ name, label, checked }: { name: string; label: string; checked: boolean }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-3 text-[14px] text-ink pointer-coarse:min-h-11">
+    <label className="flex min-h-10 cursor-pointer items-center gap-4 text-[14px] text-ink pointer-coarse:min-h-11">
       <input type="checkbox" name={name} defaultChecked={checked} className="size-4 accent-[var(--amber)]" />
       {label}
     </label>

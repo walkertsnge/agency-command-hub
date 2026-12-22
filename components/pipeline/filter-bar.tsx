@@ -23,7 +23,7 @@ export function FilterBar({ towns, members, children, showStage = true }: { town
   const active = FILTER_KEYS.some((k) => f[k]);
 
   return (
-    <div className="mb-5 flex flex-wrap items-end gap-3" role="group" aria-label="Filters">
+    <div className="mb-6 flex flex-wrap items-end gap-4" role="group" aria-label="Filters">
       {showStage ? (
         <Select label="Stage" className="w-40" value={f.stage ?? ""} onChange={(e) => set("stage", e.target.value)} options={[{ value: "", label: "All stages" }, ...STAGES.map((s) => ({ value: s.id, label: s.label }))]} />
       ) : null}
@@ -32,7 +32,7 @@ export function FilterBar({ towns, members, children, showStage = true }: { town
       <Select label="Track" className="w-32" value={f.track ?? ""} onChange={(e) => set("track", e.target.value)} options={[{ value: "", label: "Both" }, { value: "A", label: "Track A" }, { value: "B", label: "Track B" }]} />
       <Select label="Holder" className="w-40" value={f.holder ?? ""} onChange={(e) => set("holder", e.target.value)} options={[{ value: "", label: "Both partners" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} />
       {active ? (
-        <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="h-10 rounded-xs px-2 text-[13px] text-ink-dim hover:text-amber">
+        <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="h-10 rounded-xs px-2 text-[14px] text-ink-dim hover:text-amber">
           Clear filters
         </button>
       ) : null}

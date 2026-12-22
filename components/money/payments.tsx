@@ -76,7 +76,7 @@ export function PaymentsTable({ rows, canDelete = false, showClient = false, emp
               <Td numeric className="text-ink-dim">
                 {formatEurExact(p.iva_cents)}
               </Td>
-              <Td numeric className="text-gold">
+              <Td numeric className="text-ink">
                 {formatEurExact(p.amount_cents + p.iva_cents)}
               </Td>
               <Td>
@@ -133,7 +133,7 @@ function FacturaCell({ id, value }: { id: string; value: string | null }) {
       maxLength={60}
       placeholder="Not set"
       spellCheck={false}
-      className="tabular h-8 w-32 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-[13px] text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none pointer-coarse:min-h-11"
+      className="tabular h-8 w-32 rounded-xs border border-line-hi bg-bg px-2 text-[14px] text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none pointer-coarse:min-h-11"
     />
   );
 }
@@ -227,7 +227,7 @@ function PaymentDrawer({ clientId, onClose }: { clientId: string; onClose: () =>
         <Input label="Date" name="paidOn" type="date" defaultValue={dateInDays(0)} max={dateInDays(0)} />
         <Input label="Factura number" name="factura" maxLength={60} autoComplete="off" hint="From Holded or Quipu. You can add it later." />
         <Input label="Note" name="notes" maxLength={300} autoComplete="off" />
-        <label className="flex min-h-11 items-center gap-2.5 text-[14px] text-ink">
+        <label className="flex min-h-11 items-center gap-2 text-[14px] text-ink">
           <input type="checkbox" name="refund" className="size-4 accent-(--amber)" />
           This is a refund to the client
         </label>
@@ -267,7 +267,7 @@ export function StripeLink({ clientId, customerId }: { clientId: string; custome
 
   return (
     <>
-      <p className="text-[13px] text-ink-dim">
+      <p className="text-[14px] text-ink-dim">
         Stripe customer: <span className="tabular text-ink">{customerId ?? "not linked yet"}</span>
         <button type="button" onClick={() => setOpen(true)} className="ml-2 min-h-6 text-amber underline-offset-4 hover:underline">
           {customerId ? "Change" : "Link"}

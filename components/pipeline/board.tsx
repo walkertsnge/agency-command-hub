@@ -25,7 +25,6 @@ import { formatEur } from "@/lib/format";
 import { STAGE_LABEL, STAGES, type Stage } from "@/lib/pipeline";
 import { CardBody, DraggableCard } from "./card";
 
-const WON: Stage[] = ["won", "building", "live"];
 
 function Column({ stage, cards, onMove, landed }: { stage: Stage; cards: PipelineCard[]; onMove: (c: PipelineCard) => void; landed: string | null }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
@@ -35,10 +34,10 @@ function Column({ stage, cards, onMove, landed }: { stage: Stage; cards: Pipelin
     <section
       aria-labelledby={`col-${stage}`}
       data-testid={`column-${stage}`}
-      className={cn("flex w-[272px] shrink-0 flex-col border bg-bg/60", isOver ? "border-amber" : "border-line", quiet && "opacity-80")}
+      className={cn("flex w-[272px] shrink-0 flex-col rounded-xl border bg-bg", isOver ? "border-amber" : "border-line", quiet && "opacity-80")}
     >
-      <header className="flex items-baseline justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 id={`col-${stage}`} className={cn("text-[13px] font-medium", WON.includes(stage) ? "text-amber" : "text-ink")}>
+      <header className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-2">
+        <h2 id={`col-${stage}`} className={cn("text-[14px] font-medium", "text-ink")}>
           {STAGE_LABEL[stage]}
           <span className="tabular ml-2 text-[12px] font-normal text-ink-dim">{cards.length}</span>
         </h2>
@@ -128,7 +127,7 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
         }}
       >
         <motion.div layoutScroll className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8" data-testid="pipeline-board">
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             {STAGES.map((s) => (
               <Column key={s.id} stage={s.id} cards={cards.filter((c) => stageOf(c) === s.id)} onMove={(c) => setMoving({ card: c, to: null })} landed={landed} />
             ))}
@@ -136,7 +135,7 @@ export function PipelineBoard({ cards, packages }: { cards: PipelineCard[]; pack
         </motion.div>
         <DragOverlay dropAnimation={null}>
           {dragging ? (
-            <div className="panel w-[256px] border-amber bg-glass-2 p-3">
+            <div className="panel w-[256px] border-amber bg-glass-2 p-4">
               <CardBody card={dragging} />
             </div>
           ) : null}

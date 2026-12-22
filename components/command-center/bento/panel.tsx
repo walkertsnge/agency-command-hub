@@ -49,7 +49,7 @@ export function EnginePanel({
       data-panel={dataset}
       aria-labelledby={hid}
       style={{ "--i": i } as CSSProperties}
-      className={cn("panel panel-interactive engine-panel reveal flex", strip ? "min-h-12 items-center gap-4 px-5 py-2" : "flex-col p-5", className)}
+      className={cn("panel panel-interactive engine-panel reveal flex", strip ? "min-h-12 items-center gap-4 px-6 py-2" : "flex-col p-6", className)}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") engine.set({ hovered: dataset });
       }}
@@ -72,9 +72,9 @@ export function EnginePanel({
         });
       }}
     >
-      <header className={cn("flex items-center gap-2.5", !strip && "mb-4")}>
+      <header className={cn("flex items-center gap-2", !strip && "mb-4")}>
         <PanelIcon dataset={dataset} />
-        <h2 id={hid} className="shrink-0 text-[15px] font-medium text-ink">
+        <h2 id={hid} className="shrink-0 text-[16px] font-medium text-ink">
           {title}
         </h2>
         {meta && !strip ? <span className="tabular ml-auto truncate text-right text-[12px] text-ink-dim">{meta}</span> : null}
@@ -84,7 +84,7 @@ export function EnginePanel({
             data-focus-button
             onClick={(e) => focus.open(dataset, e.currentTarget)}
             className={cn(
-              "focus-button tabular shrink-0 rounded-xs px-1.5 text-[12px] text-ink-dim hover:text-amber pointer-coarse:min-h-11",
+              "focus-button tabular shrink-0 rounded-xs px-2 text-[12px] text-ink-dim hover:text-amber pointer-coarse:min-h-11",
               (!meta || strip) && "ml-auto",
             )}
           >

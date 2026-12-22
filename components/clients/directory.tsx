@@ -23,8 +23,8 @@ export function ClientDirectory({ clients, intakes }: { clients: PipelineCard[];
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1.5">
+      <div className="mb-4 flex flex-wrap items-end gap-4">
+        <label className="flex flex-col gap-2">
           <span className="label">Search</span>
           <input
             type="search"
@@ -37,10 +37,10 @@ export function ClientDirectory({ clients, intakes }: { clients: PipelineCard[];
               router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
             }}
             placeholder="Name, town or phone"
-            className="h-10 w-72 max-w-full rounded-xs border border-line-hi bg-bg px-3 text-[15px] text-ink placeholder:text-ink-dim hover:border-ink-dim focus-visible:border-amber"
+            className="h-10 w-72 max-w-full rounded-xs border border-line-hi bg-bg px-4 text-[16px] text-ink placeholder:text-ink-dim hover:border-ink-dim focus-visible:border-amber"
           />
         </label>
-        <p className="tabular ml-auto text-[13px] text-ink-dim" aria-live="polite">
+        <p className="tabular ml-auto text-[14px] text-ink-dim" aria-live="polite">
           {rows.length} of {clients.length}
         </p>
       </div>
@@ -74,7 +74,7 @@ export function ClientDirectory({ clients, intakes }: { clients: PipelineCard[];
               <Td className="text-ink-dim">{VERTICAL_LABEL[c.vertical as Vertical] ?? c.vertical}</Td>
               <Td className="text-ink-dim">{c.town}</Td>
               <Td className="text-ink-dim">{c.holder?.name}</Td>
-              <Td className="whitespace-nowrap text-[13px]">
+              <Td className="whitespace-nowrap text-[14px]">
                 {c.whatsapp ? (
                   <a href={whatsappLink(c.whatsapp)} target="_blank" rel="noreferrer" className="rounded-xs text-ink-dim hover:text-amber">
                     WhatsApp

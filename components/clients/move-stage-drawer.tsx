@@ -79,7 +79,7 @@ function MoveForm({ client, to, packages, onClose, onMoved }: Omit<Props, "clien
       title={`Move ${client.business_name}`}
       description={`Currently in ${STAGE_LABEL[client.stage]}.`}
     >
-      <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
         <Select
           label="Stage"
           value={stage}
@@ -109,9 +109,9 @@ function MoveForm({ client, to, packages, onClose, onMoved }: Omit<Props, "clien
               options={Object.entries(MANDATE_LABEL).map(([value, label]) => ({ value, label }))}
             />
             {mandateMissing ? (
-              <div role="alert" className="border border-warn/50 bg-warn/5 px-4 py-3 text-[14px]" data-testid="mandate-warning">
+              <div role="alert" className="rounded-xs border border-line-hi bg-transparent px-4 py-2 text-[14px]" data-testid="mandate-warning">
                 <p className="font-medium text-warn">SEPA mandate not active</p>
-                <p className="mt-1 text-ink-dim">The mandate is signed at kickoff, before any work starts. You can still move to Won; the next action becomes getting it signed.</p>
+                <p className="mt-2 text-ink-dim">The mandate is signed at kickoff, before any work starts. You can still move to Won; the next action becomes getting it signed.</p>
               </div>
             ) : null}
           </>

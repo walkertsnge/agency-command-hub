@@ -68,10 +68,10 @@ export function ProposalDrawer({ clientId, packages, initial, onClose }: { clien
       <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
         <Select label="Package" value={packageId} onChange={(e) => choose(e.target.value)} placeholder="Choose a package" options={packages.map((p) => ({ value: p.id, label: p.name }))} hint="Changing the package resets the lines below." />
 
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-4">
           <legend className="label mb-2">Lines</legend>
           {rows.map((r, n) => (
-            <div key={r.key} className="grid grid-cols-2 gap-2 border-b border-line pb-3 sm:grid-cols-[1fr_120px_110px_auto] sm:items-start sm:border-0 sm:pb-0">
+            <div key={r.key} className="grid grid-cols-2 gap-2 border-b border-line pb-4 sm:grid-cols-[1fr_120px_110px_auto] sm:items-start sm:border-0 sm:pb-0">
               <Input label={`Description ${n + 1}`} value={r.label} maxLength={120} onChange={(e) => patch(r.key, { label: e.target.value })} className="col-span-2 sm:col-span-1" />
               <Select
                 label={`Charged ${n + 1}`}

@@ -7,12 +7,12 @@ import { RankBadge } from "./badge";
 export function RankLadder({ ranks, currentPosition, bestPosition }: { ranks: Rank[]; currentPosition: number; bestPosition: number }) {
   const next = currentPosition + 1;
   return (
-    <ol aria-label="Rank ladder" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+    <ol aria-label="Rank ladder" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {tiers(ranks).map((t) => {
         const top = t.ranks.length === 1;
         return (
           <li key={t.name} className={cn("panel p-4", top && "md:col-span-2 xl:col-span-3")}>
-            <h3 className={cn("text-[15px] font-medium text-ink", top && "text-center")}>{t.name}</h3>
+            <h3 className={cn("text-[16px] font-medium text-ink", top && "text-center")}>{t.name}</h3>
             <ol className={cn("mt-2 grid gap-2", top ? "justify-center" : "grid-cols-3")}>
               {t.ranks.map((r) => {
                 const reached = r.position <= currentPosition;
@@ -25,14 +25,14 @@ export function RankLadder({ ranks, currentPosition, bestPosition }: { ranks: Ra
                     aria-current={r.position === currentPosition ? "true" : undefined}
                     title={`${rankName(r)}: ${formatEur(r.mrr_cents)} a month ex-IVA · ${state}`}
                     className={cn(
-                      "flex flex-col items-center rounded-lg border px-1 pt-1 pb-2.5 text-center",
+                      "flex flex-col items-center rounded-lg border px-2 pt-2 pb-2 text-center",
                       r.position === currentPosition ? "border-gold/60 bg-gold/5" : r.position === next ? "border-dashed border-line-hi" : "border-transparent",
                     )}
                   >
                     <RankBadge position={r.position} size={top ? 200 : 104} dimmed={!reached} className="h-auto max-w-full" />
-                    {top ? null : <span className="text-[13px] text-ink">Level {r.level}</span>}
-                    <span className={cn("tabular text-[13px]", reached ? "text-gold" : "text-ink-dim")}>{formatEur(r.mrr_cents)}</span>
-                    <span className={cn("text-[11px] text-ink-dim", state === "Not reached yet" && "sr-only")}>{state}</span>
+                    {top ? null : <span className="text-[14px] text-ink">Level {r.level}</span>}
+                    <span className={cn("tabular text-[14px]", reached ? "text-gold" : "text-ink-dim")}>{formatEur(r.mrr_cents)}</span>
+                    <span className={cn("text-[12px] text-ink-dim", state === "Not reached yet" && "sr-only")}>{state}</span>
                   </li>
                 );
               })}

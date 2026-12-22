@@ -30,13 +30,13 @@ export default async function TeamPage() {
         description={isOwner ? "Who can sign in, and what they may do. Partners work with all clients; only owners manage the team, prices, integrations and the plan, and delete records." : "Who works in the hub. The owner manages the team."}
       />
       <div className="flex max-w-4xl flex-col gap-10">
-        <section aria-labelledby="me" className="panel p-5">
-          <h2 id="me" className="mb-4 text-lg">You</h2>
+        <section aria-labelledby="me" className="panel p-6">
+          <h2 id="me" className="mb-4 text-[20px]">You</h2>
           <MyNameForm name={profile.full_name ?? ""} />
         </section>
 
         <section aria-labelledby="members">
-          <h2 id="members" className="label mb-3">Members</h2>
+          <h2 id="members" className="label mb-4">Members</h2>
           <Table caption="Team members">
             <THead>
               <Tr>
@@ -68,8 +68,8 @@ export default async function TeamPage() {
         </section>
 
         {isOwner ? (
-          <section aria-labelledby="invite" className="panel p-5">
-            <h2 id="invite" className="mb-1 text-lg">Invite someone</h2>
+          <section aria-labelledby="invite" className="panel p-6">
+            <h2 id="invite" className="mb-2 text-[20px]">Invite someone</h2>
             <p className="mb-4 max-w-prose text-[14px] text-ink-dim">
               They sign in at the hub’s sign-in page with this address and get a one-time link by email. Nobody else can create an account.
             </p>
@@ -77,7 +77,7 @@ export default async function TeamPage() {
             {pending.length ? (
               <ul className="mt-6 divide-y divide-line border-t border-line" aria-label="Invites not used yet">
                 {pending.map((i) => (
-                  <li key={i.email} className="flex items-center justify-between gap-3 py-2 text-[14px]">
+                  <li key={i.email} className="flex items-center justify-between gap-4 py-2 text-[14px]">
                     <span>
                       <span className="text-ink">{i.email}</span>
                       <span className="ml-2 text-ink-dim">invited as {i.role}, not signed in yet</span>
@@ -88,7 +88,7 @@ export default async function TeamPage() {
               </ul>
             ) : null}
             {removed.length ? (
-              <p className="mt-4 text-[13px] text-ink-dim">
+              <p className="mt-4 text-[14px] text-ink-dim">
                 Removed: {removed.map((r) => r.full_name ?? r.email).join(", ")}. Invite the same address to give them access again; their history is kept.
               </p>
             ) : null}

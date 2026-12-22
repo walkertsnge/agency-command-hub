@@ -28,14 +28,14 @@ export default async function PackagesPage() {
         title="Packages and prices"
         description="Prices without IVA. New proposals and the pipeline's value use these; clients who already signed keep the prices on their proposal and their direct debit."
       />
-      <section className="panel max-w-5xl px-5 py-1" aria-label="Packages">
+      <section className="panel max-w-5xl px-6 py-2" aria-label="Packages">
         {(packages ?? []).length === 0 ? (
           <EmptyState title="No packages yet" className="my-4">Run the seed script to add the standard packages (docs/SETUP.md).</EmptyState>
         ) : (
           (packages ?? []).map((p) => <PackageForm key={p.id} pkg={p} />)
         )}
       </section>
-      <p className="mt-4 max-w-prose text-[13px] text-ink-dim">
+      <p className="mt-4 max-w-prose text-[14px] text-ink-dim">
         Untick “Offered” to stop offering a package without losing it: clients on it keep it, and it disappears from new proposals.
       </p>
     </>

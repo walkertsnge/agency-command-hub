@@ -1,5 +1,6 @@
 "use client";
 
+import { EASE } from "@/lib/motion";
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -63,7 +64,7 @@ function ToastList({ toasts, onDismiss }: { toasts: Array<Toast & { durationMs: 
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }}
+          transition={{ duration: 0.18, ease: EASE }}
           className="pointer-events-auto"
         >
           <ToastCard toast={t} onDismiss={() => onDismiss(t.id)} />
@@ -87,12 +88,12 @@ function ToastCard({ toast, onDismiss }: { toast: Toast & { durationMs: number }
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="glass-raised flex gap-3 overflow-hidden rounded-lg py-3 pr-3 pl-4"
+      className="glass-raised flex gap-4 overflow-hidden rounded-lg py-2 pr-4 pl-4"
     >
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-0.5", bar[toast.tone])} />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-ink">{toast.title}</p>
-        {toast.body ? <p className="mt-0.5 text-[13px] text-ink-dim">{toast.body}</p> : null}
+        {toast.body ? <p className="mt-0 text-[14px] text-ink-dim">{toast.body}</p> : null}
       </div>
       <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="grid size-6 shrink-0 place-items-center rounded-xs text-ink-dim hover:bg-glass-solid hover:text-ink">
         <svg aria-hidden viewBox="0 0 10 10" className="size-2">

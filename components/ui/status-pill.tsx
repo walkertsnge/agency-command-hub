@@ -18,13 +18,13 @@ export function StatusPill({ status, children, pulse = false, className }: { sta
   return (
     <span
       className={cn(
-        "tabular inline-flex h-6 items-center gap-1.5 rounded-pill border px-2.5 text-[12px] whitespace-nowrap",
+        "tabular inline-flex h-6 items-center gap-2 rounded-pill border px-2 text-[12px] whitespace-nowrap",
         tone[status],
         className,
       )}
     >
       {/* Drawn by CSS (content with empty alt text): seen, but not part of the text or the accessible name. */}
-      <span aria-hidden data-glyph={STATUS_GLYPH[status]} className={cn("status-glyph text-[9px] leading-none", pulse && "animate-pulse motion-reduce:animate-none")} />
+      <span aria-hidden data-glyph={STATUS_GLYPH[status]} className={cn("status-glyph text-[12px] leading-none", pulse && "animate-pulse motion-reduce:animate-none")} />
       {children}
     </span>
   );

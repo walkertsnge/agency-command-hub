@@ -32,17 +32,17 @@ export default async function PlanSettingsPage() {
     <>
       <PageHeader eyebrow="Settings" title="Plan and targets" />
       <div className="flex max-w-3xl flex-col gap-10">
-        <section aria-labelledby="targets-title" className="panel p-5">
-          <h2 id="targets-title" className="mb-4 text-lg">
+        <section aria-labelledby="targets-title" className="panel p-6">
+          <h2 id="targets-title" className="mb-4 text-[20px]">
             Weekly targets and daily goals
           </h2>
           <TargetsForm weekly={weekly} daily={daily} />
         </section>
-        <section aria-labelledby="plan-title" className="panel p-5">
-          <h2 id="plan-title" className="text-lg">
+        <section aria-labelledby="plan-title" className="panel p-6">
+          <h2 id="plan-title" className="text-[20px]">
             90-day plan
           </h2>
-          <p className="mt-1 mb-4 text-[14px] text-ink-dim">A guideline. Your rank does not depend on it.</p>
+          <p className="mt-2 mb-4 text-[14px] text-ink-dim">A guideline. Your rank does not depend on it.</p>
           <PlanForm startDate={plan?.start_date ?? null} checkpoints={readCheckpoints(plan?.targets)} />
         </section>
       </div>

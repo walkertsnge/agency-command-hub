@@ -7,7 +7,7 @@
 :root {
   /* Canvas */
   --bg: #050505; /* neutral black: the void around the core */
-  --bg-deep: #000000; /* vignette edges, focus-mode backdrop */
+  --bg-deep: #050505; /* vignette edges, focus-mode backdrop: never pure black */
   /* Surfaces: near-solid slabs (the names stay "glass"; the scene no longer shows through behind text) */
   --glass: rgb(10 10 10 / 0.94); /* panel fill */
   --glass-2: rgb(18 18 18 / 0.97); /* raised: hover, popovers, docked panel, drawers */
@@ -23,10 +23,14 @@
   --ink-dim: #9c9c9c; /* 7.4:1 on --bg, 6.6:1 on --glass-solid */
   --ink-faint: #555555; /* decoration and disabled only: fails text contrast */
   /* Accent and value */
-  --amber: #ffffff; /* THE interactive accent: links, focus, active, selected, progress (white light) */
+  --amber: #fafafa; /* THE interactive accent: links, focus, active, selected, progress (never pure white) */
   --amber-soft: rgb(255 255 255 / 0.1); /* selected fills, hover washes */
   --amber-glow: rgb(255 255 255 / 0.35); /* box-shadow glow on active elements only */
-  --gold: #ffffff; /* money only: MRR, collected, euro figures, revenue streams */
+  --gold: #fafafa; /* money only: MRR, collected, euro figures, revenue streams */
+  --glow-text: 0 0 12px rgb(255 255 255 / 0.28); /* faint light around white text */
+  --glow-text-hi: 0 0 16px rgb(255 255 255 / 0.4); /* page titles and big figures */
+  --glow-fill: 0 0 16px rgb(255 255 255 / 0.22); /* the same around white buttons, bars and marks */
+  --glow-fill-hi: 0 0 24px rgb(255 255 255 / 0.36); /* main button under the pointer */
   --ember: #3a3a3a; /* grey underglow in the core and hero fog floor; never text */
   /* Status (always with a word and a glyph) */
   --ok: #8fcfae; /* ● Healthy, Live, Paid */
@@ -49,12 +53,20 @@
   --dur-ui: 240ms; /* menus, drawers, chips */
   --dur-panel: 520ms; /* panel entry */
   --dur-focus: 1100ms; /* camera flight, sheet dock */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* the one curve (lib/motion.ts) */
+  --size-title: 32px;
   --stagger: 60ms; /* per --i */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); /* default */
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* arrivals, camera */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* scroll-linked scaling */
-  --ease-glass: cubic-bezier(0.32, 0.72, 0, 1); /* sheet dock and panel lift */
+  --ease-out: var(--ease);
+  --ease-expo: var(--ease);
+  --ease-in-out: var(--ease);
+  --ease-glass: var(--ease);
   color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --size-title: 48px;
+  }
 }
 
 @theme inline {
@@ -90,13 +102,16 @@
   --radius-pill: var(--r-pill);
 
   --text-label: 12px;
-  --text-body: 15px;
-  --text-hero: clamp(36px, 3.2vw, 52px); /* panel hero figure */
-  --text-readout: clamp(40px, 5vw, 72px); /* core overlay readout */
+  --text-body: 16px;
+  --text-hero: var(--size-title);
+  --text-readout: var(--size-title);
 
-  --ease-out: var(--ease-out);
-  --ease-expo: var(--ease-expo);
-  --ease-glass: var(--ease-glass);
+  --ease-out: var(--ease);
+  --ease-expo: var(--ease);
+  --ease-glass: var(--ease);
+  --ease-in-out: var(--ease);
+  --default-transition-timing-function: var(--ease);
+  --animate-pulse: pulse 2s var(--ease) infinite;
 }
 
 /* The page background sits on <html> only, so the grain and dot-grid layers below (z-index -1)
@@ -108,7 +123,7 @@ html {
 
 body {
   font-family: var(--font-plex), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 300;
   line-height: 1.55;
   color: var(--ink);
@@ -181,7 +196,7 @@ nav,
   /* 12px label: Saira, spaced capitals, like an instrument panel. */
   .label {
     font-family: var(--font-saira), system-ui, sans-serif;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -193,7 +208,7 @@ nav,
   .hud-label {
     font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-weight: 500;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.3;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -205,7 +220,7 @@ nav,
     font-family: var(--font-saira), system-ui, sans-serif;
     font-weight: 200;
     font-stretch: 115%;
-    font-size: clamp(28px, 3.4vw, 44px);
+    font-size: var(--size-title);
     line-height: 1.05;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -222,18 +237,12 @@ nav,
     border-radius: var(--r-panel);
     backdrop-filter: blur(var(--blur, 28px)) saturate(1.35);
     -webkit-backdrop-filter: blur(var(--blur, 28px)) saturate(1.35);
-    box-shadow:
-      inset 0 1px 0 var(--glass-sheen),
-      0 1px 0 rgb(0 0 0 / 0.6),
-      0 24px 60px -24px rgb(0 0 0 / 0.85);
+    box-shadow: none;
     isolation: isolate;
   }
   .glass-raised {
     background: var(--glass-2);
-    box-shadow:
-      inset 0 1px 0 var(--glass-sheen),
-      0 1px 0 rgb(0 0 0 / 0.6),
-      0 32px 80px -24px rgb(0 0 0 / 0.95);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.16);
   }
   /* Cursor sheen, driven by --mx/--my set on pointermove (components/ui/glass.tsx). */
   .glass::before,
@@ -286,9 +295,7 @@ nav,
 
   /* Glow: only on things that are active (selected nav item, focused panel, a running stream, the core). */
   .glow-active {
-    box-shadow:
-      0 0 0 1px var(--amber),
-      0 0 24px -4px var(--amber-glow);
+    border-color: var(--amber);
   }
 
   /* Diagonal hatching: "in progress" (amber) and warning fills (warn is close to amber, so it is always hatched). */
@@ -340,8 +347,8 @@ option {
   select {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding-inline-end: 12px; /* the picker icon sits inside the padding the old overlaid chevron needed */
+    gap: 8px;
+    padding-inline-end: 16px; /* the picker icon sits inside the padding the old overlaid chevron needed */
     cursor: pointer;
   }
   select:hover:not(:disabled) {
@@ -367,24 +374,22 @@ option {
     display: none;
   }
   ::picker(select) {
-    margin-block: 4px;
-    padding: 4px 0;
+    margin-block: 8px;
+    padding: 8px 0;
     min-width: anchor-size(width);
     max-height: min(320px, 60dvh);
     background: var(--glass-solid);
     color: var(--ink);
     border: 1px solid var(--line-hi);
     border-radius: var(--r-control);
-    box-shadow:
-      inset 0 1px 0 var(--glass-sheen),
-      0 24px 60px -24px rgb(0 0 0 / 0.95);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.16);
   }
   option {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 36px;
-    padding: 6px 14px;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
     font-size: 14px;
     color: var(--ink-dim);
     background: transparent;
@@ -399,7 +404,7 @@ option {
   /* The chosen option: white text and a 2px white bar on its left edge, instead of a tick. */
   option:checked {
     color: var(--ink);
-    box-shadow: inset 2px 0 0 var(--ink);
+    background: var(--amber-soft);
   }
   option::checkmark {
     display: none;
@@ -465,7 +470,7 @@ dialog.palette[open] {
 }
 html[data-boot="play"] .boot-overlay {
   display: block;
-  animation: boot-failsafe 0s linear 2.5s forwards; /* if JS never runs, never block the page */
+  animation: boot-failsafe 0s var(--ease) 2.5s forwards; /* if JS never runs, never block the page */
 }
 @keyframes boot-failsafe {
   to {
@@ -530,9 +535,7 @@ html[data-boot-hold] {
 @keyframes card-land {
   from {
     border-color: var(--amber);
-    box-shadow:
-      0 0 0 1px var(--amber),
-      0 0 24px -4px var(--amber-glow);
+    border-color: var(--amber);
   }
 }
 
@@ -589,41 +592,38 @@ html[data-boot-hold] {
   opacity: clamp(0, calc(1 - var(--p, 0) * 2.5), 1);
   transform: translateY(calc(min(var(--p, 0) * 2.5, 1) * -24px));
 }
-/* The rank bar is made of the badge's material (components/rank/badge.tsx): a rail of the tier's metal with cut
-   ends, a dark inlay, a metal fill lit at its leading edge, and a level gem at each end. Colours come from --metal. */
+/* The rank bar is made of the badge's material (components/rank/badge.tsx): a rail of the tier's metal with
+   rounded corners, a dark inlay, a metal fill lit at its leading edge, and a level gem at each end. Colours come from --metal. */
 .rank-rail {
-  --cut: 6px;
   position: relative;
   flex: 1;
   height: 12px;
-  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
-  background: linear-gradient(180deg, var(--metal-hi), var(--metal) 55%, color-mix(in srgb, var(--metal) 50%, #000));
+  border-radius: var(--r-control);
+  background: linear-gradient(180deg, var(--metal-hi), var(--metal) 55%, color-mix(in srgb, var(--metal) 50%, #050505));
 }
 .rank-track {
   position: absolute;
   inset: 2px;
-  clip-path: polygon(calc(var(--cut) - 1px) 0, calc(100% - var(--cut) + 1px) 0, 100% 50%, calc(100% - var(--cut) + 1px) 100%, calc(var(--cut) - 1px) 100%, 0 50%);
+  overflow: hidden;
+  border-radius: var(--r-control);
   background: var(--face);
-  box-shadow: inset 0 1px 2px #000;
 }
 .rank-fill {
   height: 100%;
   background: linear-gradient(180deg, var(--metal-hi), var(--metal) 70%);
-  box-shadow: inset -2px 0 3px -1px var(--glow);
 }
 .rank-gem {
   flex: none;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   rotate: 45deg;
+  border-radius: var(--r-control);
   border: 1px solid var(--metal);
   background: var(--face);
-  box-shadow: inset 0 1px 2px #000;
 }
 .rank-gem-lit {
   border-color: var(--metal-hi);
-  background: linear-gradient(135deg, #fff 0%, var(--gem) 40%, color-mix(in srgb, var(--gem) 55%, #000) 100%);
-  box-shadow: 0 0 6px var(--glow);
+  background: linear-gradient(135deg, #fafafa 0%, var(--gem) 40%, color-mix(in srgb, var(--gem) 55%, #050505) 100%);
 }
 @media (forced-colors: active) {
   .rank-rail,
@@ -641,8 +641,17 @@ html[data-boot-hold] {
 
 /* Black sun: badges and rank bars keep their metals, turned to silver and graphite. Shape and brightness still tell
    the tiers apart, and the rank name is always written next to them. */
-.rank-mono {
+.rank-mono:not(img, :has(img)) {
   filter: grayscale(1) contrast(1.1);
+}
+/* Every picture in the hub shares one light and mood. */
+:root:not(:has(main.paper)) img:not([data-true-colour]) {
+  filter: grayscale(1) contrast(1.05) brightness(0.9);
+  transition: filter var(--dur-ui) var(--ease);
+}
+/* Template and site pictures show their real colours while you point at or tab to their card. */
+.true-on-hover:is(:hover, :focus-within) img {
+  filter: none !important;
 }
 
 .engine-readout {
@@ -673,7 +682,7 @@ html[data-boot-hold] {
    reading order (--i). Browsers without scroll-driven animations keep the on-load .reveal. */
 @supports (animation-timeline: view()) {
   .bento .reveal {
-    animation: reveal linear both;
+    animation: reveal var(--ease) both;
     animation-delay: 0ms;
     animation-timeline: view();
     animation-range: entry calc(var(--i, 0) * 3%) entry calc(40% + var(--i, 0) * 3%);
@@ -755,10 +764,7 @@ html[data-boot-hold] {
   }
   .engine-panel:hover {
     transform: translateY(-2px);
-    box-shadow:
-      inset 0 1px 0 var(--glass-sheen),
-      0 1px 0 rgb(0 0 0 / 0.6),
-      0 36px 80px -24px rgb(0 0 0 / 0.95);
+    box-shadow: none;
   }
 }
 .engine-panel .panel-icon {
@@ -810,6 +816,70 @@ html[data-boot-hold] {
   transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
 }
 
+/* ---------- White glow ----------
+   Everything white in the hub (text, figures, buttons, bars, marks) gives off a faint light. Grey and coloured text
+   stays plain, so the glow also says what matters. Client pages set the tokens to none. */
+body {
+  text-shadow: var(--glow-text);
+}
+.text-ink-dim,
+.text-ink-faint,
+.text-ok,
+.text-warn,
+.text-danger,
+.text-bg,
+.bg-ink,
+.label,
+.hud-label,
+.panel-icon,
+option:not(:checked),
+::placeholder {
+  text-shadow: none;
+}
+.text-ink,
+.text-amber,
+.text-signal,
+.text-gold,
+.hover\:text-ink:hover,
+.hover\:text-amber:hover,
+.hover\:text-signal:hover,
+.aria-pressed\:text-ink[aria-pressed="true"] {
+  text-shadow: var(--glow-text);
+}
+.page-title,
+:is(.text-hero, .text-readout, .text-\[32px\], .text-\[48px\]):not(.text-ink-dim, .text-ink-faint, .text-ok, .text-warn, .text-danger) {
+  text-shadow: var(--glow-text-hi);
+}
+.bg-ink,
+.bg-amber,
+.bg-signal,
+.bg-gold,
+.border-ink,
+.border-amber,
+.border-gold,
+.glow-fill,
+.rank-fill,
+.rank-gem-lit,
+input[type="checkbox"]:checked {
+  box-shadow: var(--glow-fill);
+}
+.text-bg.bg-ink:hover {
+  box-shadow: var(--glow-fill-hi);
+}
+:disabled {
+  text-shadow: none;
+  box-shadow: none;
+}
+/* Bars clip their fill; let its light out. */
+.rank-track,
+.overflow-hidden:has(> :is(.bg-ink, .bg-amber, .bg-signal, .bg-gold)) {
+  overflow: clip;
+  overflow-clip-margin: 16px;
+}
+.glow-line {
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.4));
+}
+
 /* ---------- Paper: the pages clients see (intake form, proposal, monthly report) ----------
    The hub is Black sun; what a client opens is its daylight edition: the same fonts and hard edges on white paper,
    with more space, finer lines and no texture. Each page's <main> carries .paper; :has() lifts the tokens to the root
@@ -832,6 +902,10 @@ html[data-boot-hold] {
   --amber-soft: rgb(17 17 17 / 0.05);
   --amber-glow: transparent;
   --gold: #111111;
+  --glow-text: none;
+  --glow-text-hi: none;
+  --glow-fill: none;
+  --glow-fill-hi: none;
   --ok: #2e6a4c; /* deep, quiet status colours that hold contrast on white */
   --warn: #8a5718;
   --danger: #a3303a;
@@ -887,6 +961,7 @@ html[data-boot-hold] {
   letter-spacing: 0.02em;
 }
 .paper .label {
+  font-size: 11.5px;
   letter-spacing: 0.2em;
 }
 .paper :focus-visible {

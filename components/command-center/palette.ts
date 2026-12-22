@@ -5,9 +5,9 @@ import type { Stage } from "@/lib/pipeline";
  * (amber = active, gold = money/brightest, ember = underglow), the values are white, greys and black.
  */
 export const SCENE = {
-  bg: "#050505", deep: "#000000", veil: "#0b0b0b", rune: "#6b6b6b",
+  bg: "#050505", deep: "#050505", veil: "#0b0b0b", rune: "#6b6b6b",
   rock: "#111111", ground: "#040404",
-  amber: "#d9d9d9", gold: "#ffffff", ember: "#4a4a4a",
+  amber: "#d9d9d9", gold: "#fafafa", ember: "#4a4a4a",
   ink: "#ececec", dim: "#9c9c9c", faint: "#555555",
   ok: "#8fcfae", warn: "#e0a878", danger: "#ec8086",
 } as const;

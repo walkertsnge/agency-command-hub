@@ -70,10 +70,10 @@ function LinkPanel({ link }: { link: IntakeLink }) {
   const toast = useToast();
   const message = `Hi ${link.business}, here is the form for your new website. It takes about 15 minutes and saves as you go: ${link.url}`;
   return (
-    <div className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-6">
+      <label className="flex flex-col gap-2">
         <span className="label">Link</span>
-        <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} data-testid="intake-url" className="tabular h-10 rounded-xs border border-line-hi bg-bg px-3 text-[13px] text-ink" />
+        <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} data-testid="intake-url" className="tabular h-10 rounded-xs border border-line-hi bg-bg px-4 text-[14px] text-ink" />
       </label>
       <Button
         onClick={async () => {
@@ -83,9 +83,9 @@ function LinkPanel({ link }: { link: IntakeLink }) {
       >
         Copy link
       </Button>
-      <div className="border-t border-line pt-5">
-        <p className="label mb-1.5">Prefilled WhatsApp</p>
-        <p className="mb-3 border border-line bg-bg px-3 py-2 text-[14px] break-words text-ink-dim">{message}</p>
+      <div className="border-t border-line pt-6">
+        <p className="label mb-2">Prefilled WhatsApp</p>
+        <p className="mb-4 rounded-xs border border-line bg-bg px-4 py-2 text-[14px] break-words text-ink-dim">{message}</p>
         {link.whatsapp ? (
           <a
             href={whatsappLink(link.whatsapp, message)}
@@ -96,7 +96,7 @@ function LinkPanel({ link }: { link: IntakeLink }) {
             Open WhatsApp
           </a>
         ) : (
-          <p className="text-[13px] text-ink-dim">Add a WhatsApp number on the Overview tab to open a prefilled chat.</p>
+          <p className="text-[14px] text-ink-dim">Add a WhatsApp number on the Overview tab to open a prefilled chat.</p>
         )}
         <p className="mt-2 text-[12px] text-ink-dim">WhatsApp opens with the message ready; you press send.</p>
       </div>
@@ -135,7 +135,7 @@ export function IntakeCell({ clientId, slug, business, intake }: { clientId: str
   // A new link after submission starts a blank form, so that stays a deliberate step on the client's page.
   if (intake?.submitted) {
     return (
-      <Link href={`/clients/${slug}/intake`} aria-label={`Intake answers from ${business}`} className="rounded-xs text-[13px] text-ok hover:text-amber">
+      <Link href={`/clients/${slug}/intake`} aria-label={`Intake answers from ${business}`} className="rounded-xs text-[14px] text-ok hover:text-amber">
         Submitted · see answers
       </Link>
     );
@@ -148,7 +148,7 @@ export function IntakeCell({ clientId, slug, business, intake }: { clientId: str
 
   return (
     <>
-      <div className="flex items-center gap-1 whitespace-nowrap">
+      <div className="flex items-center gap-2 whitespace-nowrap">
         <Button size="sm" loading={pending} onClick={() => run(false)} aria-label={`Copy intake link for ${business}`}>
           Copy intake link
         </Button>
@@ -199,7 +199,7 @@ function NewIntakeDrawer({ clients, onClose }: { clients: { id: string; name: st
   return (
     <Drawer open onClose={onClose} title="Get intake link" description="Pick a client, or type a new business name.">
       <form
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-6"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -209,13 +209,13 @@ function NewIntakeDrawer({ clients, onClose }: { clients: { id: string; name: st
         <Input label="Business name" name="business_name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="words" maxLength={120} autoFocus />
         {matches.length ? (
           <div>
-            <p className="label mb-1.5">{term ? "Already in the hub" : "Clients"}</p>
+            <p className="label mb-2">{term ? "Already in the hub" : "Clients"}</p>
             <ul className="divide-y divide-line border-y border-line">
               {matches.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-[14px]">
+                <li key={c.id} className="flex items-center justify-between gap-4 py-2 text-[14px]">
                   <span className="min-w-0 truncate text-ink">{c.name}</span>
                   {c.submitted ? (
-                    <span className="text-[13px] text-ok">Submitted</span>
+                    <span className="text-[14px] text-ok">Submitted</span>
                   ) : (
                     <Button size="sm" disabled={pending} onClick={() => run(() => intakeLink(c.id, { keepSubmitted: true }))} aria-label={`Copy intake link for ${c.name}`}>
                       Copy link
@@ -227,7 +227,7 @@ function NewIntakeDrawer({ clients, onClose }: { clients: { id: string; name: st
           </div>
         ) : null}
         {term.length >= 2 && !exists ? (
-          <div className="flex flex-col gap-4 border-t border-line pt-5">
+          <div className="flex flex-col gap-4 border-t border-line pt-6">
             <Input label="WhatsApp (optional)" name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" placeholder="+34 600 000 000" />
             <Button type="submit" variant="primary" size="lg" loading={pending}>
               Add as a lead and copy link

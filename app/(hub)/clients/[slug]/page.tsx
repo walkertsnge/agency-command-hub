@@ -23,8 +23,8 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[sl
       </div>
       <div className="flex flex-col gap-6">
         <FollowUpPanel client={client} touchesInStage={touchesInStage} />
-        <section aria-labelledby="timeline-h" className="panel p-5">
-          <h2 id="timeline-h" className="mb-4 text-lg">
+        <section aria-labelledby="timeline-h" className="panel p-6">
+          <h2 id="timeline-h" className="mb-4 text-[20px]">
             Timeline
           </h2>
           <Timeline items={timeline} names={new Map(members.map((m) => [m.id, m.name]))} />

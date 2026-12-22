@@ -134,7 +134,7 @@ export default async function MonitoringPage() {
       </Table>
 
       <section aria-labelledby="jobs-h" className="mt-8">
-        <h2 id="jobs-h" className="label mb-3">
+        <h2 id="jobs-h" className="label mb-4">
           Monitor jobs
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -144,8 +144,8 @@ export default async function MonitoringPage() {
             const note = typeof detail.note === "string" ? detail.note : null;
             const counts = typeof detail.sites === "number" ? `${detail.sites} checked${typeof detail.failed === "number" && detail.failed ? `, ${detail.failed} failed` : ""}` : null;
             return (
-              <li key={job} className="rounded-xs border border-line px-3 py-2">
-                <p className="text-[13px] text-ink">{label}</p>
+              <li key={job} className="rounded-xs border border-line px-4 py-2">
+                <p className="text-[14px] text-ink">{label}</p>
                 <p className="text-[12px] text-ink-dim">
                   {run ? (
                     <>
@@ -157,7 +157,7 @@ export default async function MonitoringPage() {
                     "Not run yet"
                   )}
                 </p>
-                {note ? <p className="mt-1 text-[12px] text-warn">{`Skipped: ${note}`}</p> : null}
+                {note ? <p className="mt-2 text-[12px] text-warn">{`Skipped: ${note}`}</p> : null}
               </li>
             );
           })}

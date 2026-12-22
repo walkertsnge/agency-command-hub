@@ -1,5 +1,6 @@
 "use client";
 
+import { ease } from "@/lib/motion";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
@@ -17,7 +18,6 @@ import { Shockwaves } from "./shockwave";
 import { Streams } from "./streams";
 import { mrrProgressOf, ORB_CENTER, useCoreBrain } from "./use-core-state";
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
  * The core and everything that orbits it, as separate layers so each can be dimmed on its own (A6).
@@ -36,7 +36,7 @@ export function Engine({ scene, running, reduced, children }: { scene: SceneData
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    g.scale.setScalar(1 - 0.38 * easeInOut(frame.p));
+    g.scale.setScalar(1 - 0.38 * ease(frame.p));
     g.getWorldPosition(ORB_CENTER);
   });
 

@@ -17,9 +17,9 @@ export function ErrorPanel({ error, retry, home = true }: { error: unknown; retr
   }, [digest, message, detail]);
 
   return (
-    <div role="alert" className="mx-auto my-16 flex max-w-lg flex-col items-start gap-3 rounded-lg border border-danger/40 bg-glass-solid px-6 py-8">
+    <div role="alert" className="mx-auto my-16 flex max-w-lg flex-col items-start gap-4 rounded-lg border border-danger/40 bg-glass-solid px-6 py-8">
       <p className="label text-danger">Something went wrong</p>
-      <h1 className="text-[22px] font-medium text-ink">This page could not load.</h1>
+      <h1 className="text-[24px] font-medium text-ink">This page could not load.</h1>
       <p className="text-[14px] text-ink-dim">
         Nothing you entered was lost. Try again; if it keeps happening, the error is recorded under Settings → Health.
       </p>

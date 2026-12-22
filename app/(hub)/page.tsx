@@ -33,30 +33,30 @@ export default async function CommandCenter() {
   const rankPlate = (
     <div
       data-testid="rank"
-      className="mt-7 flex items-center gap-4 max-sm:mt-5 max-sm:gap-3"
+      className="mt-8 flex items-center gap-4 max-sm:mt-6 max-sm:gap-4"
     >
-      {current ?? next ? <RankBadge position={(current ?? next)!.position} size={124} dimmed={!current} priority className="-my-5 -ml-4 -mr-2 max-sm:-my-3 max-sm:-ml-2 max-sm:-mr-1 max-sm:size-[84px]" /> : null}
+      {current ?? next ? <RankBadge position={(current ?? next)!.position} size={124} dimmed={!current} priority className="-my-6 -ml-4 -mr-2 max-sm:-my-4 max-sm:-ml-2 max-sm:-mr-2 max-sm:size-[84px]" /> : null}
       <div className="min-w-0">
-        <p className="font-display text-[26px] leading-none font-light tracking-[0.12em] uppercase text-ink max-sm:text-[22px]" title="Source: MRR against the rank ladder">
+        <p className="font-display text-[24px] leading-none font-light tracking-[0.12em] uppercase text-ink max-sm:text-[24px]" title="Source: MRR against the rank ladder">
           {rankName(current)}
         </p>
-        <p className="tabular mt-1.5 text-[13px] text-ink-dim" title="Source: subscriptions (active retainers)">
-          {scene.mrrCents == null ? "MRR: no data yet" : <span className="text-[15px] text-gold">{formatEur(scene.mrrCents)}</span>}
+        <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: subscriptions (active retainers)">
+          {scene.mrrCents == null ? "MRR: no data yet" : <span className="text-[16px] text-gold">{formatEur(scene.mrrCents)}</span>}
           {scene.mrrCents == null ? null : " a month"}
         </p>
-        <p className="tabular mt-1 text-[13px] text-ink-dim" title="Source: payments, all time, ex-IVA" data-testid="hero-total">
-          {total == null ? "Total revenue: no data yet" : <span className="text-[15px] text-gold">{formatEur(total)}</span>}
+        <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: payments, all time, ex-IVA" data-testid="hero-total">
+          {total == null ? "Total revenue: no data yet" : <span className="text-[16px] text-gold">{formatEur(total)}</span>}
           {total == null ? null : " total revenue"}
         </p>
         {next ? (
           <>
-            <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} className="mt-2.5 w-[min(240px,60vw)]" />
-            <p className="tabular mt-1.5 text-[12px] text-ink-dim">
+            <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} className="mt-2 w-[min(240px,60vw)]" />
+            <p className="tabular mt-2 text-[12px] text-ink-dim">
               <span className="text-ink">{formatEur(toGoCents)}</span> to {rankName(next)}
             </p>
           </>
         ) : null}
-        {recent && !recent.up ? <p className="mt-1 text-[12px] text-ink-dim">Down from {rankName(recent.previous)}. Highest so far: {rankName(rankHistory.best)}.</p> : null}
+        {recent && !recent.up ? <p className="mt-2 text-[12px] text-ink-dim">Down from {rankName(recent.previous)}. Highest so far: {rankName(rankHistory.best)}.</p> : null}
       </div>
     </div>
   );
@@ -75,7 +75,7 @@ export default async function CommandCenter() {
             {rankPlate}
           </div>
           <div className="reveal text-right text-[12px] leading-relaxed text-ink-dim max-sm:text-left" style={{ "--i": 1 } as CSSProperties}>
-            <ul className="flex flex-col items-end gap-1 max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-4 max-sm:items-start" aria-label="Client nodes by stage">
+            <ul className="flex flex-col items-end gap-2 max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-4 max-sm:items-start" aria-label="Client nodes by stage">
               {LEGEND.map((l) => (
                 <li key={l.label} className="flex items-center gap-2">
                   {l.label}
@@ -94,10 +94,10 @@ export default async function CommandCenter() {
 
         {/* Under the core: only the moment captions. The core itself stays clear. */}
         <div className="engine-readout mt-auto mb-24 flex flex-col items-center text-center">
-          {scene.dormant ? <p className="mb-3 text-[14px] text-ink">Add your first lead to wake the engine</p> : null}
+          {scene.dormant ? <p className="mb-4 text-[14px] text-ink">Add your first lead to wake the engine</p> : null}
           <IgnitionCaption />
         </div>
-        <a href="#bento" className="engine-fade absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-1 text-[12px] text-ink-dim hover:text-amber">
+        <a href="#bento" className="engine-fade absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-xs px-2 py-2 text-[12px] text-ink-dim hover:text-amber">
           Scroll to open
           <span aria-hidden className="scroll-cue-line block h-6 w-px bg-current" />
         </a>

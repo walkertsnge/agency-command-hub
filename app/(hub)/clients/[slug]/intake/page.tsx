@@ -41,7 +41,7 @@ export default async function IntakeTab({ params }: PageProps<"/clients/[slug]/i
           <span className="label">complete</span>
         </div>
         <div className="h-1 w-40 bg-line" aria-hidden>
-          <div className="h-full bg-amber" style={{ width: `${intake.completed_pct}%` }} />
+          <div className="h-full rounded-xs bg-amber" style={{ width: `${intake.completed_pct}%` }} />
         </div>
         {status}
         <div className="ml-auto">

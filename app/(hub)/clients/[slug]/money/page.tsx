@@ -57,11 +57,11 @@ export default async function MoneyPage({ params }: PageProps<"/clients/[slug]/m
   const mandateTone = client.mandate_status === "missing" && NEEDS_PACKAGE.includes(client.stage) ? "warn" : MANDATE_TONE[client.mandate_status];
   const termEnd = active.map((s) => s.min_term_end).filter((d) => d != null).sort().at(-1);
   const owedNote = owed ? [owed.depositGross ? `deposit ${formatEur(owed.depositGross)}` : "", owed.balanceGross ? `balance ${formatEur(owed.balanceGross)}` : ""].filter(Boolean).join(", ") : "";
-  const none = <span className="text-[15px] text-ink-dim">No data yet</span>;
+  const none = <span className="text-[16px] text-ink-dim">No data yet</span>;
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="panel grid grid-cols-2 gap-x-6 gap-y-5 p-5 lg:grid-cols-5" data-testid="money-facts">
+      <dl className="panel grid grid-cols-2 gap-x-6 gap-y-6 p-6 lg:grid-cols-5" data-testid="money-facts">
         <Fact label="Deposit">
           <StatusPill status={client.deposit_status === "paid" ? "ok" : client.deposit_status === "requested" ? "warn" : "neutral"}>{DEPOSIT_LABEL[client.deposit_status]}</StatusPill>
         </Fact>
@@ -80,12 +80,12 @@ export default async function MoneyPage({ params }: PageProps<"/clients/[slug]/m
       <ProposalsPanel client={client} proposals={proposals} packages={packages} whatsapp={client.whatsapp ?? client.phone} />
 
       <section aria-label="Payments">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg">Payments</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-[20px]">Payments</h2>
           <RecordPaymentButton clientId={client.id} />
         </div>
         <PaymentsTable rows={payments} canDelete={can(profile?.role, "delete_records")} empty="No payments yet" />
-        <div className="mt-3">
+        <div className="mt-4">
           <StripeLink clientId={client.id} customerId={client.stripe_customer_id} />
         </div>
       </section>
@@ -97,9 +97,9 @@ function Fact({ label, note, children }: { label: string; note?: string; childre
   return (
     <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className="tabular mt-1.5 text-[20px] leading-7 text-gold">
+      <dd className="tabular mt-2 text-[20px] leading-7 text-gold">
         {children}
-        {note ? <span className="mt-0.5 block text-[12px] leading-4 text-ink-dim">{note}</span> : null}
+        {note ? <span className="mt-0 block text-[12px] leading-4 text-ink-dim">{note}</span> : null}
       </dd>
     </div>
   );

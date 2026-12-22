@@ -1,5 +1,6 @@
 "use client";
 
+import { ease } from "@/lib/motion";
 import { useEffect, useState } from "react";
 import { useBoot } from "@/components/shell/boot-context";
 import { formatEur, formatInt } from "@/lib/format";
@@ -24,7 +25,7 @@ export function CountUp({ value, format, delayMs = 450, durationMs = 650 }: { va
     const start = performance.now() + delayMs;
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / durationMs));
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = ease(t);
       setShown(Math.round(value * eased));
       if (t < 1) raf = requestAnimationFrame(tick);
     };

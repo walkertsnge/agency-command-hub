@@ -92,9 +92,9 @@ export function Checklist({
         const locked = stageNo === 7 && !signedOff;
         return (
           <section key={stageNo} aria-labelledby={`stage-${stageNo}`}>
-            {showGroup && stage.group ? <p className="label mb-3 text-signal">{GROUP_LABEL[stage.group] ?? stage.group}</p> : null}
-            <div className="mb-2 flex items-baseline justify-between gap-3 border-b border-line pb-2">
-              <h3 id={`stage-${stageNo}`} className="text-[15px] text-ink">
+            {showGroup && stage.group ? <p className="label mb-4 text-signal">{GROUP_LABEL[stage.group] ?? stage.group}</p> : null}
+            <div className="mb-2 flex items-baseline justify-between gap-4 border-b border-line pb-2">
+              <h3 id={`stage-${stageNo}`} className="text-[16px] text-ink">
                 <span className="tabular mr-2 text-ink-dim">{String(stageNo).padStart(2, "0")}</span>
                 {stage.title}
               </h3>
@@ -102,24 +102,24 @@ export function Checklist({
                 {list.every((i) => i.recurring) ? "Ongoing" : `${doneCount}/${list.length}`}
               </span>
             </div>
-            {locked ? <p className="mb-2 text-[13px] text-warn">Locked until the written sign-off in stage 4 is ticked with its evidence.</p> : null}
+            {locked ? <p className="mb-2 text-[14px] text-warn">Locked until the written sign-off in stage 4 is ticked with its evidence.</p> : null}
             <ul className="flex flex-col">
               {list.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-2" data-testid={`check-${item.key}`}>
+                <li key={item.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-2" data-testid={`check-${item.key}`}>
                   <input
                     type="checkbox"
                     id={`ci-${item.id}`}
                     checked={item.done}
                     disabled={locked && !item.done}
                     onChange={() => toggle(item)}
-                    className="mt-0.5 size-5 shrink-0 accent-signal disabled:cursor-not-allowed"
+                    className="mt-0 size-5 shrink-0 accent-signal disabled:cursor-not-allowed"
                     aria-describedby={item.requires_evidence ? `ev-${item.id}` : undefined}
                   />
                   <div className="min-w-0 flex-1">
                     <label htmlFor={`ci-${item.id}`} className={cn("text-[14px]", item.done ? "text-ink-dim line-through decoration-line-hi" : "text-ink")}>
                       {item.label}
                     </label>
-                    <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12px] text-ink-dim">
+                    <div className="mt-0 flex flex-wrap gap-x-4 text-[12px] text-ink-dim">
                       {item.requires_evidence ? (
                         <span id={`ev-${item.id}`}>
                           {item.evidence_document_id ? (

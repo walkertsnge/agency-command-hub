@@ -43,9 +43,9 @@ export type SiteCardView = {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line py-1.5 last:border-0">
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-2 last:border-0">
       <dt className="text-[12px] text-ink-dim">{label}</dt>
-      <dd className="min-w-0 text-right text-[13px] text-ink">{children}</dd>
+      <dd className="min-w-0 text-right text-[14px] text-ink">{children}</dd>
     </div>
   );
 }
@@ -92,19 +92,19 @@ export function SiteCards({ clientId, sites }: { clientId: string; sites: SiteCa
         const errors = Object.entries(s.errors);
         return (
           <article key={s.id} className="rounded-xs border border-line p-4" data-testid="site-card">
-            <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="label">{`${s.kind === "production" ? "Production" : "Demo"} · ${phaseOf(s.phase).label}`}</p>
                 <h3 className="truncate text-[16px] text-ink">{s.label ?? s.domain ?? s.provider_project_id ?? "Untitled site"}</h3>
                 {s.prod_url ? (
-                  <a href={s.prod_url} target="_blank" rel="noreferrer" className="text-[13px] text-signal underline-offset-2 hover:underline">
+                  <a href={s.prod_url} target="_blank" rel="noreferrer" className="text-[14px] text-signal underline-offset-2 hover:underline">
                     {s.prod_url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                   </a>
                 ) : (
-                  <p className="text-[13px] text-ink-dim">No live URL yet</p>
+                  <p className="text-[14px] text-ink-dim">No live URL yet</p>
                 )}
                 {s.design_url ? (
-                  <a href={s.design_url} target="_blank" rel="noreferrer" className="block text-[13px] text-ink-dim underline-offset-2 hover:text-ink hover:underline">
+                  <a href={s.design_url} target="_blank" rel="noreferrer" className="block text-[14px] text-ink-dim underline-offset-2 hover:text-ink hover:underline">
                     Design file
                   </a>
                 ) : null}
@@ -137,7 +137,7 @@ export function SiteCards({ clientId, sites }: { clientId: string; sites: SiteCa
               </Row>
             </dl>
             {errors.length ? (
-              <ul className="mt-3 flex flex-col gap-1 text-[12px] text-warn" aria-label="Monitor errors">
+              <ul className="mt-4 flex flex-col gap-2 text-[12px] text-warn" aria-label="Monitor errors">
                 {errors.map(([job, e]) => (
                   <li key={job}>{`${job}: ${e.error} (${ago(e.at)})`}</li>
                 ))}

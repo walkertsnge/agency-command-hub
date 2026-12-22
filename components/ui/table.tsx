@@ -48,9 +48,9 @@ export function Th({
   ...props
 }: ComponentProps<"th"> & { numeric?: boolean; sort?: SortDir; onSort?: () => void }) {
   const content = onSort ? (
-    <button type="button" onClick={onSort} className="inline-flex items-center gap-1 rounded-xs hover:text-ink">
+    <button type="button" onClick={onSort} className="inline-flex items-center gap-2 rounded-xs hover:text-ink">
       {children}
-      <span aria-hidden className="tabular text-[10px]">
+      <span aria-hidden className="tabular text-[12px]">
         {sort === "ascending" ? "▲" : sort === "descending" ? "▼" : "↕"}
       </span>
     </button>
@@ -62,7 +62,7 @@ export function Th({
       scope="col"
       aria-sort={onSort ? (sort ?? "none") : undefined}
       className={cn(
-        "border-b border-line-hi px-3 py-2.5 text-[12px] font-medium text-ink-dim",
+        "border-b border-line-hi px-4 py-2 text-[12px] font-medium text-ink-dim",
         numeric && "text-right",
         className,
       )}
@@ -74,14 +74,14 @@ export function Th({
 }
 
 export function Td({ className, numeric = false, ...props }: ComponentProps<"td"> & { numeric?: boolean }) {
-  return <td className={cn("px-3 py-2 align-middle", numeric && "tabular text-right", className)} {...props} />;
+  return <td className={cn("px-4 py-2 align-middle", numeric && "tabular text-right", className)} {...props} />;
 }
 
 /** A single full-width row for "nothing here yet". */
 export function TEmpty({ colSpan, children = "No data yet" }: { colSpan: number; children?: ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-3 py-8 text-center text-ink-dim">
+      <td colSpan={colSpan} className="px-4 py-8 text-center text-ink-dim">
         {children}
       </td>
     </tr>

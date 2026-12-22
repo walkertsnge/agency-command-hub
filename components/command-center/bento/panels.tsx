@@ -71,9 +71,9 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
       i={i}
       meta={phase ? `Phase ${current! + 1}, ${phase.name}` : day < 1 ? `Starts in ${1 - day} days` : "Every gate met"}
     >
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <p className="tabular text-[22px] leading-none font-medium text-ink" title={`Source: plan start date ${plan.startDate}`}>
-          {day < 1 ? "Day 0" : `Day ${Math.min(day, days)}`} <span className="text-[13px] text-ink-dim">of {days}</span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <p className="tabular text-[24px] leading-none font-medium text-ink" title={`Source: plan start date ${plan.startDate}`}>
+          {day < 1 ? "Day 0" : `Day ${Math.min(day, days)}`} <span className="text-[14px] text-ink-dim">of {days}</span>
         </p>
         <div
           className="relative h-2.5 min-w-[200px] flex-1"
@@ -92,7 +92,7 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
                   "absolute inset-y-0 rounded-pill border",
                   state === "done" ? "border-gold bg-gold" : state === "current" ? "hatch-amber overflow-hidden border-amber/40" : "border-line-hi",
                 )}
-                style={{ left: `${left}%`, width: `calc(${width}% - 4px)` }}
+                style={{ left: `${left}%`, width: `calc(${width}% - 8px)` }}
               >
                 {state === "current" ? <span className="plan-fill absolute inset-y-0 left-0 bg-amber/45" style={{ width: `${plan.progress * 100}%` }} /> : null}
               </div>
@@ -101,13 +101,13 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
           <span aria-hidden className="absolute -inset-y-1.5 w-px bg-ink" style={{ left: `${(today / days) * 100}%` }} />
         </div>
         {gates.length ? (
-          <ul aria-label={`Gate ${current! + 1} criteria`} className="flex flex-wrap gap-1.5">
+          <ul aria-label={`Gate ${current! + 1} criteria`} className="flex flex-wrap gap-2">
             {gates.map((g) => (
               <li
                 key={g.key}
                 title={`${g.label}: ${gateValueText(g)} · Source: ${g.source}`}
                 className={cn(
-                  "flex h-7 items-center gap-1.5 rounded-pill border px-2.5 text-[12px]",
+                  "flex h-7 items-center gap-2 rounded-pill border px-2 text-[12px]",
                   g.met ? "border-gold/50 text-ink" : "border-line-hi text-ink-dim",
                 )}
               >
@@ -121,12 +121,12 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
           </ul>
         ) : null}
         {gateIn != null ? (
-          <p className="tabular text-[13px] text-ink-dim">
+          <p className="tabular text-[14px] text-ink-dim">
             {gateIn < 0 ? `Gate ${current! + 1} was due ${-gateIn} day${gateIn === -1 ? "" : "s"} ago` : gateIn === 0 ? `Gate ${current! + 1} today` : `${gateIn} day${gateIn === 1 ? "" : "s"} to gate ${current! + 1}`}
           </p>
         ) : null}
       </div>
-      <p className="mt-3 text-[13px] text-ink-dim">
+      <p className="mt-4 text-[14px] text-ink-dim">
         {gateIn != null && gateIn <= 3 && gates.some((g) => !g.met) ? `${gates.filter((g) => !g.met).length} of ${gates.length} criteria still open. ` : null}
         <Link href="/goals#plan" className="rounded-xs text-amber underline underline-offset-2">
           {gateIn != null && gateIn < 0 ? "Extend the phase?" : "Open the plan"}
@@ -150,7 +150,7 @@ function Sparkline({ points }: { points: number[] }) {
       role="img"
       aria-label={`MRR by week: ${points.map((p) => formatEur(p)).join(", ")}`}
     >
-      <polyline points={d} fill="none" stroke="var(--gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <polyline className="glow-line" points={d} fill="none" stroke="var(--gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -172,15 +172,15 @@ function Headline({ label, cents, lastWeek, source }: { label: string; cents: nu
     <div>
       <p className="label">{label}</p>
       {cents == null ? (
-        <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title={`Source: ${source}`}>
+        <p className="tabular mt-2 text-[24px] font-medium text-ink-dim" title={`Source: ${source}`}>
           No data yet
         </p>
       ) : (
         <>
-          <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title={`Source: ${source}`}>
+          <p className="tabular mt-2 text-hero leading-none font-medium text-gold" title={`Source: ${source}`}>
             {formatEur(cents)}
           </p>
-          <VsLastWeek now={cents} then={lastWeek} money className="mt-1.5 block" />
+          <VsLastWeek now={cents} then={lastWeek} money className="mt-2 block" />
         </>
       )}
     </div>
@@ -225,25 +225,25 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
           <Headline label="MRR" cents={r.mrrCents} lastWeek={r.lastWeek.mrrCents} source="active subscriptions" />
           <Headline label="Total revenue" cents={total} lastWeek={r.lastWeek.collectedCents} source="payments, all time, ex-IVA" />
         </div>
-        {next ?? current ? <RankBadge position={(current ?? next)!.position} size={72} dimmed={!current} className="-mt-3" /> : null}
+        {next ?? current ? <RankBadge position={(current ?? next)!.position} size={72} dimmed={!current} className="-mt-4" /> : null}
       </div>
       {next ? (
-        <div className="mt-3" title="Source: subscriptions against the rank ladder">
+        <div className="mt-4" title="Source: subscriptions against the rank ladder">
           <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} />
-          <p className="tabular mt-1.5 text-[13px] text-ink-dim">
+          <p className="tabular mt-2 text-[14px] text-ink-dim">
             <span className="text-ink">{formatEur(toGoCents)}</span> a month to {rankName(next)}
             {more ? `: ${more} more Core client${more === 1 ? "" : "s"}` : ""}
           </p>
         </div>
       ) : null}
       {r.mrrByWeek.length >= 2 ? (
-        <div className="mt-3">
+        <div className="mt-4">
           <Sparkline points={r.mrrByWeek} />
         </div>
       ) : null}
-      <dl className="mt-auto border-t border-line pt-2 text-[13px]">
+      <dl className="mt-auto border-t border-line pt-2 text-[14px]">
         {rows.map((x) => (
-          <div key={x.k} title={x.source} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
+          <div key={x.k} title={x.source} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
             <dt className="text-ink-dim">{x.k}</dt>
             <dd className="tabular text-right text-ink">
               {x.v}
@@ -252,7 +252,7 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
           </div>
         ))}
       </dl>
-      {r.reserveCents != null ? <p className="mt-1 text-right text-[12px] text-ink-faint">Guide, not tax advice</p> : null}
+      {r.reserveCents != null ? <p className="mt-2 text-right text-[12px] text-ink-faint">Guide, not tax advice</p> : null}
     </EnginePanel>
   );
 }
@@ -282,12 +282,12 @@ export function TodayPanel({ today, i = 2 }: { today: CommandCenterData["today"]
           {today.items.length ? (
             <ol aria-label="Next steps, most urgent first" className="flex flex-col divide-y divide-line">
               {today.items.map((t) => (
-                <ClientRow key={t.key} clientId={t.id} className="flex items-center gap-3 py-2 first:pt-0">
+                <ClientRow key={t.key} clientId={t.id} className="flex items-center gap-4 py-2 first:pt-0">
                   <div className="min-w-0 flex-1">
                     <Link href={t.href} className="block truncate rounded-xs text-[14px] text-ink hover:underline">
                       {t.name}
                     </Link>
-                    <p className="truncate text-[13px] text-ink-dim">{t.action}</p>
+                    <p className="truncate text-[14px] text-ink-dim">{t.action}</p>
                   </div>
                   {t.dueState ? (
                     <span className={cn("tabular shrink-0 text-[12px]", t.dueState === "overdue" ? "text-danger" : "text-warn")}>
@@ -300,7 +300,7 @@ export function TodayPanel({ today, i = 2 }: { today: CommandCenterData["today"]
                   {t.holder ? (
                     <span
                       title={`Held by ${t.holder}`}
-                      className="tabular grid size-7 shrink-0 place-items-center rounded-pill border border-line-hi text-[11px] text-ink-dim"
+                      className="tabular grid size-7 shrink-0 place-items-center rounded-pill border border-line-hi text-[12px] text-ink-dim"
                     >
                       {initials(t.holder)}
                     </span>
@@ -334,10 +334,10 @@ export function PipelinePanel({ stages, i = 3 }: { stages: PipelineStage[]; i?: 
       ) : (
         <>
           <p className="label">Open value</p>
-          <p className="tabular mt-1 text-[22px] leading-none font-medium text-gold" title="Source: sit-down and proposal clients, their package's build price">
+          <p className="tabular mt-2 text-[24px] leading-none font-medium text-gold" title="Source: sit-down and proposal clients, their package's build price">
             {formatEur(open)}
           </p>
-          <ol aria-label="Clients by stage" className="mt-4 flex flex-col gap-1">
+          <ol aria-label="Clients by stage" className="mt-4 flex flex-col gap-2">
             {stages.map((s, k) => {
               const conv = k < stages.length - 1 && reached[k] > 0 ? Math.round((reached[k + 1] / reached[k]) * 100) : null;
               return (
@@ -360,7 +360,7 @@ export function PipelinePanel({ stages, i = 3 }: { stages: PipelineStage[]; i?: 
                       <span aria-hidden className="w-[9px] shrink-0" />
                     )}
                   </div>
-                  {conv != null ? <p className="tabular pl-[112px] text-[10.5px] leading-tight text-ink-faint">↓ {conv}%</p> : null}
+                  {conv != null ? <p className="tabular pl-[112px] text-[12px] leading-tight text-ink-faint">↓ {conv}%</p> : null}
                 </li>
               );
             })}
@@ -422,7 +422,7 @@ export function BuildsPanel({ builds, i = 5 }: { builds: BuildRow[]; i?: number 
           {builds.map((b) => {
             const dep = DEPOSIT[b.deposit] ?? DEPOSIT.none;
             return (
-              <ClientRow key={b.id} clientId={b.id} className="flex flex-col gap-1.5 py-2.5 first:pt-0">
+              <ClientRow key={b.id} clientId={b.id} className="flex flex-col gap-2 py-2 first:pt-0">
                 <div className="flex items-baseline gap-2">
                   <Link href={`/clients/${b.slug}`} className="min-w-0 truncate rounded-xs text-[14px] text-ink hover:underline">
                     {b.name}
@@ -434,10 +434,10 @@ export function BuildsPanel({ builds, i = 5 }: { builds: BuildRow[]; i?: number 
                 </div>
                 {b.stages ? (
                   <div className="flex items-center gap-2" title={`Checklist ${Math.round((b.checklistPct ?? 0) * 100)}% · Source: checklist items`}>
-                    <div aria-hidden className="flex flex-1 gap-0.5">
+                    <div aria-hidden className="flex flex-1 gap-2">
                       {b.stages.map((f, k) => (
                         <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-[2px] bg-line">
-                          <span className="block h-full bg-amber" style={{ width: `${f * 100}%` }} />
+                          <span className="block h-full rounded-xs bg-amber" style={{ width: `${f * 100}%` }} />
                         </span>
                       ))}
                     </div>
@@ -487,7 +487,7 @@ export function HealthPanel({ health, now, i = 6 }: { health: HealthRow[]; now: 
             const st = states[k];
             const nextEdit = h.edits.map((e) => (Date.parse(e.dueAt) - now) / HOUR).sort((a, b) => a - b)[0];
             return (
-              <ClientRow key={h.siteId} clientId={h.clientId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-2.5 first:pt-0">
+              <ClientRow key={h.siteId} clientId={h.clientId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-2 first:pt-0">
                 <Link href={`/clients/${h.slug}`} className="truncate rounded-xs text-[14px] text-ink hover:underline">
                   {h.name}
                 </Link>
@@ -495,8 +495,8 @@ export function HealthPanel({ health, now, i = 6 }: { health: HealthRow[]; now: 
                   <span aria-hidden>{STATUS_GLYPH[st]} </span>
                   {st === "ok" ? "healthy" : st === "warn" ? "watch" : "act now"}
                 </span>
-                <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-dim">
-                  <span className="flex items-center gap-1.5" title="30-day uptime from the monitor. Day-by-day cells arrive when monitoring keeps history.">
+                <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-ink-dim">
+                  <span className="flex items-center gap-2" title="30-day uptime from the monitor. Day-by-day cells arrive when monitoring keeps history.">
                     <span aria-hidden className="h-1 w-14 rounded-pill bg-line">
                       <span
                         className="block h-full rounded-pill bg-ok"

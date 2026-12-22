@@ -15,7 +15,7 @@ export function DailyGoals({ mine, others }: { mine: Goal[]; others: { name: str
   const [pending, start] = useTransition();
   const toast = useToast();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <ul aria-label="Your goals today" className="flex flex-col">
         {mine.map((g) => (
           <li key={g.id} className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export function DailyGoals({ mine, others }: { mine: Goal[]; others: { name: str
         <div key={o.name} className="border-t border-line pt-4">
           <h3 className="label mb-2">{o.name}</h3>
           {o.goals.length ? (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-2">
               {o.goals.map((g) => (
                 <li key={g.id} className={g.done ? "text-[14px] text-ink-dim line-through" : "text-[14px] text-ink"}>
                   {g.text}

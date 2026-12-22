@@ -40,7 +40,7 @@ export function PictureButton({ target, id, hasPicture, className }: { target: "
   return (
     <label
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
+        "inline-flex h-8 cursor-pointer items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
         busy && "cursor-wait opacity-70",
         className,
       )}
@@ -78,7 +78,7 @@ export function Preview({ src, name, className }: { src: string | null; name: st
         <img src={src} alt={`Preview of ${name}`} loading="lazy" className="size-full object-cover object-top" />
       ) : (
         <div className="grid size-full place-items-center">
-          <span aria-hidden className="text-[28px] tracking-wide text-ink-faint">
+          <span aria-hidden className="text-[32px] tracking-wide text-ink-faint">
             {initials || "—"}
           </span>
           <span className="sr-only">No picture yet</span>

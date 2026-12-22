@@ -120,12 +120,12 @@ export function ReportList({ reports, business, whatsapp }: { reports: ReportVie
                 ? { tone: "info", label: "Link open" }
                 : { tone: "warn", label: "To write" };
           return (
-            <li key={r.id} data-testid="report" className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+            <li key={r.id} data-testid="report" className="flex flex-wrap items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
               <div>
-                <p className="flex items-center gap-2.5 text-ink">
+                <p className="flex items-center gap-2 text-ink">
                   {reportMonth(r.month)} <StatusPill status={status.tone}>{status.label}</StatusPill>
                 </p>
-                <p className="tabular mt-0.5 text-[13px] text-ink-dim">
+                <p className="tabular mt-0 text-[14px] text-ink-dim">
                   {r.sentAt ? `Sent on ${formatDate(r.sentAt)}` : r.dueOn ? `Due on ${formatDate(r.dueOn)}` : "No due date"}
                   {r.ownerEnquiries != null ? ` · the owner says ${formatInt(r.ownerEnquiries)} enquiries` : ""}
                 </p>
@@ -166,18 +166,18 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
   return (
     <Drawer open onClose={onClose} title={`Report for ${reportMonth(r.month)}`} description={sent ? "Sent reports cannot change." : "Nothing goes to the client until you pass the link on."} width="min(560px, 100vw)">
       <div className="flex flex-col gap-6">
-        <dl className="grid grid-cols-2 gap-3 text-[14px]">
+        <dl className="grid grid-cols-2 gap-4 text-[14px]">
           <Fact k="Visitors" v={r.data.visits == null ? "No data yet" : formatInt(r.data.visits)} source="Cloudflare Web Analytics" />
           <Fact k="Uptime" v={r.data.uptime_pct == null ? "No data yet" : `${r.data.uptime_pct}%`} source="UptimeRobot, 30 days" />
         </dl>
         {sent ? (
           <div className="flex flex-col gap-4 text-[14px] whitespace-pre-line">
             <div>
-              <h3 className="label mb-1">What we did this month</h3>
+              <h3 className="label mb-2">What we did this month</h3>
               <p>{r.workDone || "Nothing written."}</p>
             </div>
             <div>
-              <h3 className="label mb-1">What we suggest next</h3>
+              <h3 className="label mb-2">What we suggest next</h3>
               <p>{r.suggestion}</p>
             </div>
           </div>
@@ -199,10 +199,10 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
           </form>
         )}
         {r.url ? (
-          <div className="flex flex-col gap-3 border-t border-line pt-5">
-            <label className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-4 border-t border-line pt-6">
+            <label className="flex flex-col gap-2">
               <span className="label">Link for the client</span>
-              <input readOnly value={r.url} onFocus={(e) => e.currentTarget.select()} data-testid="report-url" className="tabular h-10 rounded-xs border border-line-hi bg-bg px-3 text-[13px] text-ink" />
+              <input readOnly value={r.url} onFocus={(e) => e.currentTarget.select()} data-testid="report-url" className="tabular h-10 rounded-xs border border-line-hi bg-bg px-4 text-[14px] text-ink" />
             </label>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -214,11 +214,11 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
               >
                 Copy link
               </Button>
-              <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-glass-edge-hi px-3 text-[13px] text-ink hover:border-amber/50 pointer-coarse:h-11">
+              <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-glass-edge-hi px-4 text-[14px] text-ink hover:border-amber/50 pointer-coarse:h-11">
                 See it, or save as PDF
               </a>
               {whatsapp && !sent ? (
-                <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber/60 bg-amber/10 px-3 text-[13px] text-amber hover:bg-amber/20 pointer-coarse:h-11">
+                <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber/60 bg-amber/10 px-4 text-[14px] text-amber hover:bg-amber/20 pointer-coarse:h-11">
                   Open WhatsApp
                 </a>
               ) : null}
@@ -234,7 +234,7 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
           </div>
         ) : null}
         <form
-          className="flex items-end gap-2 border-t border-line pt-5"
+          className="flex items-end gap-2 border-t border-line pt-6"
           onSubmit={(e) => {
             e.preventDefault();
             const n = optionalCount(new FormData(e.currentTarget).get("owner"));
@@ -242,7 +242,7 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
           }}
         >
           <Input label="Enquiries the owner says they got" name="owner" inputMode="numeric" autoComplete="off" defaultValue={r.ownerEnquiries ?? ""} hint="Ask them. Only you see this." className="flex-1" />
-          <Button type="submit" loading={pending} className="mb-[22px]">
+          <Button type="submit" loading={pending} className="mb-6">
             Save
           </Button>
         </form>
@@ -255,7 +255,7 @@ function Fact({ k, v, source }: { k: string; v: string; source: string }) {
   return (
     <div title={`Source: ${source}`}>
       <dt className="label">{k}</dt>
-      <dd className="tabular mt-0.5 text-ink">{v}</dd>
+      <dd className="tabular mt-0 text-ink">{v}</dd>
     </div>
   );
 }
@@ -273,9 +273,9 @@ export function QuarterlyReview({ review: r }: { review: { id: string; tier: boo
     { key: "domain", label: "Domain, SSL and renewals checked" },
   ] as const;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {checks.map((c) => (
-        <label key={c.key} className="flex min-h-9 cursor-pointer items-center gap-3 text-[14px] text-ink pointer-coarse:min-h-11">
+        <label key={c.key} className="flex min-h-9 cursor-pointer items-center gap-4 text-[14px] text-ink pointer-coarse:min-h-11">
           <input type="checkbox" checked={v[c.key]} onChange={(e) => setV({ ...v, [c.key]: e.target.checked })} className="size-4 accent-[var(--amber)]" />
           {c.label}
         </label>

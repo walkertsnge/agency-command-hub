@@ -5,16 +5,16 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "border-ink bg-ink text-bg hover:border-white hover:bg-white", // solid white slab, black text: the one main action
+  primary: "border-ink bg-ink text-bg hover:border-amber hover:bg-amber", // solid white slab, black text: the one main action
   secondary: "border-glass-edge-hi bg-glass text-ink hover:border-amber/50 hover:bg-glass-2",
   ghost: "border-transparent bg-transparent text-ink-dim hover:bg-amber-soft hover:text-ink",
   danger: "border-danger/70 bg-danger/10 text-danger hover:bg-danger/20",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[13px]",
+  sm: "h-8 px-4 text-[14px]",
   md: "h-10 px-4 text-[14px]",
-  lg: "h-12 px-5 text-[15px]", // thumb-sized, for phone use on the street
+  lg: "h-12 px-6 text-[16px]", // thumb-sized, for phone use on the street
 };
 
 export type ButtonProps = ComponentProps<"button"> & {
@@ -47,6 +47,6 @@ export function Button({ variant = "secondary", size = "md", loading = false, cl
 
 function Spinner() {
   return (
-    <span aria-hidden className="size-3 animate-spin rounded-full border border-current border-t-transparent motion-reduce:animate-none" />
+    <span aria-hidden className="size-3 animate-spin [animation-timing-function:var(--ease)] rounded-full border border-current border-t-transparent motion-reduce:animate-none" />
   );
 }

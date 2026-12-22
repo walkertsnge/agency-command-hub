@@ -13,15 +13,15 @@ import { saveTemplate, setTemplateActive } from "@/lib/sites/library-actions";
 import type { TemplateView } from "@/lib/sites/library-queries";
 import { PictureButton, Preview } from "./picture";
 
-const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
+const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink";
 const sourceLabel = (id: string) => TEMPLATE_SOURCES.find((s) => s.id === id)?.label ?? id;
 
 export function Chips({ items, label }: { items: string[]; label: string }) {
   if (!items.length) return null;
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-1">
+    <ul aria-label={label} className="flex flex-wrap gap-2">
       {items.map((t) => (
-        <li key={t} className="rounded-pill border border-line px-2 py-0.5 text-[11px] text-ink-dim">
+        <li key={t} className="rounded-pill border border-line px-2 text-[12px] leading-6 text-ink-dim">
           {t}
         </li>
       ))}
@@ -48,8 +48,8 @@ export function TemplateLibrary({ templates }: { templates: TemplateView[] }) {
   const retiredCount = templates.filter((t) => !t.active).length;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="max-w-prose text-[14px] text-ink-dim">
           Add each template once: its link, a screenshot and what it suits. The client&apos;s Build tab then suggests the best matches from their intake. For bought packs, check the
           licence allows client work first.
@@ -59,7 +59,7 @@ export function TemplateLibrary({ templates }: { templates: TemplateView[] }) {
         </Button>
       </div>
 
-      <div role="group" aria-label="Filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="group" aria-label="Filters" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Input label="Search" type="search" placeholder="Name, page or note" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Select label="Suits" value={vertical} onChange={(e) => setVertical(e.target.value)} options={[{ value: "", label: "All types" }, ...VERTICALS.map((v) => ({ value: v.id, label: v.label }))]} />
         <Select label="Style" value={style} onChange={(e) => setStyle(e.target.value)} options={[{ value: "", label: "Any style" }, ...STYLES.map((s) => ({ value: s.id, label: s.label }))]} />
@@ -76,7 +76,7 @@ export function TemplateLibrary({ templates }: { templates: TemplateView[] }) {
 
       {shown.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-hi px-6 py-8 text-[14px] text-ink-dim">
-          <p className="text-lg text-ink">{templates.length === 0 ? "No templates yet" : "Nothing matches"}</p>
+          <p className="text-[20px] text-ink">{templates.length === 0 ? "No templates yet" : "Nothing matches"}</p>
           <p className="mt-2 max-w-prose">
             {templates.length === 0
               ? "Add the designs you build from: a Framer or Figma link, a screenshot, the business types and styles it suits, and its pages."
@@ -111,18 +111,18 @@ function TemplateCard({ template: t, onEdit }: { template: TemplateView; onEdit:
   }
 
   return (
-    <li className={cn("panel flex flex-col gap-3 p-3", !t.active && "opacity-75")} data-testid="template-card">
+    <li className={cn("panel true-on-hover flex flex-col gap-4 p-4", !t.active && "opacity-75")} data-testid="template-card">
       <Preview src={t.image} name={t.name} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-[15px] text-ink">{t.name}</p>
+          <p className="truncate text-[16px] text-ink">{t.name}</p>
           <p className="text-[12px] text-ink-dim">{`${sourceLabel(t.source)} · used by ${t.used} build${t.used === 1 ? "" : "s"}`}</p>
         </div>
       </div>
       <Chips label="Suits" items={t.verticals.map((v) => VERTICAL_LABEL[v as Vertical] ?? v)} />
       <Chips label="Style" items={t.styles.map(styleLabel)} />
       {t.pages.length ? <p className="text-[12px] text-ink-dim">{`Pages: ${t.pages.join(", ")}`}</p> : null}
-      {t.notes ? <p className="line-clamp-3 text-[13px] text-ink-dim">{t.notes}</p> : null}
+      {t.notes ? <p className="line-clamp-3 text-[14px] text-ink-dim">{t.notes}</p> : null}
       <div className="mt-auto flex flex-wrap gap-2">
         {t.url ? (
           <a href={t.url} target="_blank" rel="noreferrer" className={linkCls}>
@@ -144,10 +144,10 @@ function TemplateCard({ template: t, onEdit }: { template: TemplateView; onEdit:
 function CheckGroup({ legend, name, options, selected }: { legend: string; name: string; options: { id: string; label: string }[]; selected: string[] }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="label mb-1.5">{legend}</legend>
+      <legend className="label mb-2">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.id} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-pill border border-line-hi px-3 text-[13px] text-ink-dim has-[:checked]:border-amber has-[:checked]:bg-amber-soft has-[:checked]:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-amber">
+          <label key={o.id} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-pill border border-line-hi px-4 text-[14px] text-ink-dim has-[:checked]:border-amber has-[:checked]:bg-amber-soft has-[:checked]:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-amber">
             <input type="checkbox" name={name} value={o.id} defaultChecked={selected.includes(o.id)} className="sr-only" />
             {o.label}
           </label>

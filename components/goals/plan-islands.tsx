@@ -23,7 +23,7 @@ export function GateInput({ gateKey, label, target, value }: { gateKey: string; 
   };
   if (target === 1)
     return (
-      <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[13px] text-ink-dim pointer-coarse:min-h-11">
+      <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[14px] text-ink-dim pointer-coarse:min-h-11">
         <input type="checkbox" aria-label={`Done: ${label}`} checked={v >= 1} disabled={pending} onChange={(e) => save(e.target.checked ? 1 : 0)} className="size-4 accent-[var(--amber)]" />
         Done
       </label>
@@ -34,7 +34,7 @@ export function GateInput({ gateKey, label, target, value }: { gateKey: string; 
       <button type="button" aria-label={`One less: ${label}`} disabled={pending || v === 0} onClick={() => save(v - 1)} className={step}>
         −
       </button>
-      <span className="tabular text-[13px] text-ink-dim" aria-live="polite">
+      <span className="tabular text-[14px] text-ink-dim" aria-live="polite">
         {v} / {target}
       </span>
       <button type="button" aria-label={`One more: ${label}`} disabled={pending} onClick={() => save(v + 1)} className={step}>

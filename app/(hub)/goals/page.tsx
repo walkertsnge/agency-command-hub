@@ -19,7 +19,7 @@ function Section({ id, title, note, children }: { id: string; title: string; not
       <h2 id={`${id}-title`} className="text-[20px] font-medium text-ink">
         {title}
       </h2>
-      {note ? <p className="mt-1 max-w-prose text-[14px] text-ink-dim">{note}</p> : null}
+      {note ? <p className="mt-2 max-w-prose text-[14px] text-ink-dim">{note}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -34,10 +34,10 @@ export default async function GoalsPage() {
     <>
       <PageHeader title="Goals" />
       <div className="flex flex-col gap-12">
-        <section aria-label="Your rank" className="panel flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
-          {shown ? <RankBadge position={shown.position} size={140} dimmed={!current} priority className="-my-3" /> : null}
+        <section aria-label="Your rank" className="panel flex flex-wrap items-center gap-x-8 gap-y-4 p-6">
+          {shown ? <RankBadge position={shown.position} size={140} dimmed={!current} priority className="-my-4" /> : null}
           <div className="min-w-[240px] flex-1">
-            <p className="text-[28px] leading-none font-medium text-ink" title="Source: MRR against the rank ladder">
+            <p className="text-[32px] leading-none font-medium text-ink" title="Source: MRR against the rank ladder">
               {rankName(current)}
             </p>
             <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: active subscriptions">
@@ -47,7 +47,7 @@ export default async function GoalsPage() {
             </p>
             {next ? (
               <>
-                <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} className="mt-3 max-w-[420px]" />
+                <RankBar progress={progress} from={current} to={next} label={`Progress to ${rankName(next)}`} className="mt-4 max-w-[420px]" />
                 <p className="tabular mt-2 text-[14px] text-ink-dim">
                   <span className="text-ink">{formatEur(toGoCents)}</span> a month to {rankName(next)}
                 </p>
@@ -57,11 +57,11 @@ export default async function GoalsPage() {
           <dl className="flex gap-8 border-line sm:border-l sm:pl-8">
             <div title="Source: clients in the Live stage">
               <dt className="label">Sites delivered</dt>
-              <dd className="tabular mt-1 text-[22px] font-medium text-ink">{g.builds.delivered == null ? "–" : formatInt(g.builds.delivered)}</dd>
+              <dd className="tabular mt-2 text-[24px] font-medium text-ink">{g.builds.delivered == null ? "–" : formatInt(g.builds.delivered)}</dd>
             </div>
             <div title="Source: payments that are not retainers, all time, ex-IVA">
               <dt className="label">Build income</dt>
-              <dd className="tabular mt-1 text-[22px] font-medium text-gold">{g.builds.incomeCents == null ? <span className="text-[15px] text-ink-dim">No data yet</span> : formatEur(g.builds.incomeCents)}</dd>
+              <dd className="tabular mt-2 text-[24px] font-medium text-gold">{g.builds.incomeCents == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(g.builds.incomeCents)}</dd>
             </div>
           </dl>
         </section>
@@ -72,9 +72,9 @@ export default async function GoalsPage() {
 
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
           <Section id="today" title="Today">
-            <ul aria-label="Streaks" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+            <ul aria-label="Streaks" className="mb-4 flex flex-wrap gap-2 text-[14px]">
               {g.streaks.map((s) => (
-                <li key={s.id} className="rounded-pill border border-line-hi px-3 py-1 text-ink-dim" title="Days in a row with every daily goal ticked. A quiet weekend does not break it.">
+                <li key={s.id} className="rounded-pill border border-line-hi px-4 py-2 text-ink-dim" title="Days in a row with every daily goal ticked. A quiet weekend does not break it.">
                   {s.name}: <span className="tabular text-ink">{s.days}</span> day{s.days === 1 ? "" : "s"} in a row
                 </li>
               ))}
@@ -84,16 +84,16 @@ export default async function GoalsPage() {
           <Section id="review" title="Friday review">
             <WeeklyReview worked={g.review.worked} change={g.review.change} due={g.review.due} />
             {g.review.past.length ? (
-              <details className="mt-5 border-t border-line pt-4">
+              <details className="mt-6 border-t border-line pt-4">
                 <summary className="cursor-pointer text-[14px] text-ink-dim hover:text-ink">Earlier reviews</summary>
-                <ul className="mt-3 flex flex-col gap-4">
+                <ul className="mt-4 flex flex-col gap-4">
                   {g.review.past.map((r) => (
                     <li key={`${r.week}-${r.name}`} className="text-[14px] whitespace-pre-line">
                       <p className="label">
                         Week of {formatDate(r.week)} · {r.name}
                       </p>
-                      {r.worked ? <p className="mt-1 text-ink">{r.worked}</p> : null}
-                      {r.change ? <p className="mt-1 text-ink-dim">Change: {r.change}</p> : null}
+                      {r.worked ? <p className="mt-2 text-ink">{r.worked}</p> : null}
+                      {r.change ? <p className="mt-2 text-ink-dim">Change: {r.change}</p> : null}
                     </li>
                   ))}
                 </ul>

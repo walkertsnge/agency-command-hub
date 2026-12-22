@@ -12,13 +12,13 @@ import { isOverdue, MANDATE_LABEL, STAGE_LABEL, VERTICAL_LABEL, whatsappLink, ty
 import { DeleteClientButton } from "./delete-client-button";
 import { IntakeLinkButton } from "./intake-link-button";
 
-const quick = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
+const quick = "inline-flex h-8 items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink";
 
 function Fact({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
   return (
     <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className="mt-0.5 truncate text-[14px] text-ink" data-testid={testId}>
+      <dd className="mt-0 truncate text-[14px] text-ink" data-testid={testId}>
         {children}
       </dd>
     </div>
@@ -32,7 +32,7 @@ export function ClientHeader({ client, holder, packages, build, mrrCents, canDel
   const pkg = client.packages;
 
   return (
-    <header className="mb-6 border-b border-line pb-5">
+    <header className="mb-6 border-b border-line pb-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="label mb-2">
@@ -49,7 +49,7 @@ export function ClientHeader({ client, holder, packages, build, mrrCents, canDel
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 xl:grid-cols-7">
+      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 xl:grid-cols-7">
         <Fact label="Stage" testId="client-stage">
           <StatusPill status={stageTone(client.stage)}>{STAGE_LABEL[client.stage]}</StatusPill>
         </Fact>

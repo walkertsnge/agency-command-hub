@@ -19,10 +19,10 @@ import { PictureButton, Preview } from "./picture";
 type TemplateChoice = { id: string; name: string; active: boolean };
 type ClientChoice = { id: string; business_name: string };
 
-const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
+const linkCls = "inline-flex h-8 items-center rounded-xs border border-line-hi px-4 text-[14px] text-ink-dim hover:border-ink-dim hover:text-ink";
 const chipCls = (on: boolean) =>
   cn(
-    "inline-flex h-9 items-center gap-2 rounded-pill border px-3 text-[13px] transition-colors",
+    "inline-flex h-9 items-center gap-2 rounded-pill border px-4 text-[14px] transition-colors",
     on ? "border-amber bg-amber-soft text-ink" : "border-line-hi text-ink-dim hover:border-ink-dim hover:text-ink",
   );
 const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -68,8 +68,8 @@ export function SitesLibrary({ builds, templates, clients, initialPhase }: { bui
   const filtered = Boolean(vertical || template || query.trim());
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div role="group" aria-label="Phase" className="flex flex-wrap gap-2">
           {(["active", ...PHASES.map((p) => p.id)] as View[]).map((id) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={chipCls(view === id)}>
@@ -83,7 +83,7 @@ export function SitesLibrary({ builds, templates, clients, initialPhase }: { bui
         </Button>
       </div>
 
-      <div role="group" aria-label="Filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="group" aria-label="Filters" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Input label="Search" type="search" placeholder="Client, label, template or tag" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Select label="Business type" value={vertical} onChange={(e) => setVertical(e.target.value)} options={[{ value: "", label: "All types" }, ...VERTICALS.map((v) => ({ value: v.id, label: v.label }))]} />
         <Select
@@ -104,13 +104,13 @@ export function SitesLibrary({ builds, templates, clients, initialPhase }: { bui
         />
       </div>
 
-      <p className="text-[13px] text-ink-dim" aria-live="polite">
+      <p className="text-[14px] text-ink-dim" aria-live="polite">
         {`${shown.length} of ${builds.length} build${builds.length === 1 ? "" : "s"}`}
       </p>
 
       {shown.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-hi px-6 py-8 text-[14px] text-ink-dim">
-          <p className="text-lg text-ink">{builds.length === 0 ? "No builds yet" : "Nothing matches"}</p>
+          <p className="text-[20px] text-ink">{builds.length === 0 ? "No builds yet" : "Nothing matches"}</p>
           <p className="mt-2 max-w-prose">
             {builds.length === 0
               ? "Add a build for a client: a design concept, a demo for a prospect or the site you are building them. It shows here from first mock-up to live."
@@ -136,11 +136,11 @@ function BuildCard({ build: b, onEdit }: { build: LibraryBuild; onEdit: () => vo
   const phase = phaseOf(b.phase);
   const title = b.label ? `${b.client.business_name} · ${b.label}` : b.client.business_name;
   return (
-    <li className="panel flex flex-col gap-3 p-3" data-testid="build-card">
+    <li className="panel true-on-hover flex flex-col gap-4 p-4" data-testid="build-card">
       <Preview src={b.image} name={b.client.business_name} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <Link href={`/clients/${b.client.slug}`} className="block truncate text-[15px] text-ink hover:text-signal">
+          <Link href={`/clients/${b.client.slug}`} className="block truncate text-[16px] text-ink hover:text-signal">
             {title}
           </Link>
           <p className="truncate text-[12px] text-ink-dim">
@@ -149,16 +149,16 @@ function BuildCard({ build: b, onEdit }: { build: LibraryBuild; onEdit: () => vo
         </div>
         <StatusPill status={phase.tone}>{phase.label}</StatusPill>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[12px]">
         <dt className="text-ink-dim">Template</dt>
         <dd className="truncate text-ink">{b.template?.name ?? <span className="text-ink-dim">None</span>}</dd>
         <dt className="text-ink-dim">Worked on</dt>
         <dd className="text-ink">{ago(b.worked_at)}</dd>
       </dl>
       {b.tags.length ? (
-        <ul aria-label="Tags" className="flex flex-wrap gap-1">
+        <ul aria-label="Tags" className="flex flex-wrap gap-2">
           {b.tags.map((t) => (
-            <li key={t} className="rounded-pill border border-line px-2 py-0.5 text-[11px] text-ink-dim">
+            <li key={t} className="rounded-pill border border-line px-2 text-[12px] leading-6 text-ink-dim">
               {t}
             </li>
           ))}

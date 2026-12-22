@@ -6,7 +6,7 @@ export default function PipelineLayout({ children }: LayoutProps<"/pipeline">) {
   return (
     <>
       <PageHeader eyebrow="Sales" title="Pipeline" actions={<QuickAddButton />} />
-      <div className="mb-5">
+      <div className="mb-6">
         <TabNav
           label="Pipeline views"
           items={[

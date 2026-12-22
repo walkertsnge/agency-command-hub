@@ -55,7 +55,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
         </div>
         {failed ? <p className="absolute inset-0 grid place-items-center text-ink-dim">The 3D engine needs WebGL, which this browser has turned off.</p> : null}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Light up a dataset">
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Light up a dataset">
         {DATASET_KEYS.map((key) => ({ key, label: DATASET_LABEL[key] })).map((d) => (
           <button
             key={d.key}
@@ -66,7 +66,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
               setLit(next);
               engine.set({ hovered: next });
             }}
-            className="h-9 rounded-pill border border-glass-edge-hi px-3 text-[13px] text-ink-dim transition-colors hover:text-ink aria-pressed:border-amber aria-pressed:bg-amber-soft aria-pressed:text-ink"
+            className="h-9 rounded-pill border border-glass-edge-hi px-4 text-[14px] text-ink-dim transition-colors hover:text-ink aria-pressed:border-amber aria-pressed:bg-amber-soft aria-pressed:text-ink"
           >
             {d.label}
           </button>
@@ -77,7 +77,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
             const pick = scene.clients.filter((c) => c.stage !== "lost");
             frame.pulses.push(pick.length ? pick[Math.floor(Math.random() * pick.length)].id : null);
           }}
-          className="h-9 rounded-pill border border-glass-edge-hi px-3 text-[13px] text-ink-dim transition-colors hover:border-amber/50 hover:text-ink"
+          className="h-9 rounded-pill border border-glass-edge-hi px-4 text-[14px] text-ink-dim transition-colors hover:border-amber/50 hover:text-ink"
         >
           Fire a pulse
         </button>

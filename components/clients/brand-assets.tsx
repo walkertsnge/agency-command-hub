@@ -57,14 +57,14 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
 
   return (
     <div className="flex flex-col gap-6">
-      <p role="note" className="border border-warn/50 bg-warn/5 px-4 py-3 text-[14px] text-ink">
+      <p role="note" className="rounded-xs border border-warn/50 bg-warn/5 px-4 py-2 text-[14px] text-ink">
         <span className="font-medium text-warn">Hard rule: </span>
         never present AI-generated imagery as the client&apos;s real premises, staff or work. Only photos marked “real and approved” go on their site as theirs.
       </p>
 
-      <section aria-labelledby="logos-h" className="panel p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="logos-h" className="text-lg">
+      <section aria-labelledby="logos-h" className="panel p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="logos-h" className="text-[20px]">
             Logo and colours
           </h2>
           <UploadButton label="Upload logo" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf" onFiles={(f, p) => upload("logo", f, p)} testId="upload-logo" />
@@ -75,13 +75,13 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {logos.map((l) => (
-              <li key={l.id} className="border border-line p-3" data-testid="logo-asset">
+              <li key={l.id} className="rounded-xs border border-line p-4" data-testid="logo-asset">
                 <div className="grid h-32 place-items-center bg-[repeating-conic-gradient(var(--glass-2)_0_25%,var(--glass-solid)_0_50%)] bg-[length:16px_16px]">
                   {l.url && !l.path.endsWith(".pdf") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed URL, not optimisable
-                    <img src={l.url} alt={`Logo: ${l.meta?.original_name ?? "file"}`} className="max-h-28 max-w-full object-contain" />
+                    <img data-true-colour src={l.url} alt={`Logo: ${l.meta?.original_name ?? "file"}`} className="max-h-28 max-w-full object-contain" />
                   ) : (
-                    <span className="text-[13px] text-ink-dim">{l.meta?.original_name ?? "PDF logo"}</span>
+                    <span className="text-[14px] text-ink-dim">{l.meta?.original_name ?? "PDF logo"}</span>
                   )}
                 </div>
                 <Swatches asset={l} />
@@ -91,9 +91,9 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
         )}
       </section>
 
-      <section aria-labelledby="photos-h" className="panel p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="photos-h" className="text-lg">
+      <section aria-labelledby="photos-h" className="panel p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="photos-h" className="text-[20px]">
             Photos <span className="tabular text-[14px] text-ink-dim">{photos.length}</span>
           </h2>
           <UploadButton label="Upload photos" accept="image/jpeg,image/png,image/webp,image/heic" multiple onFiles={(f, p) => upload("photo", f, p)} testId="upload-photos" />
@@ -105,7 +105,7 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
               type="button"
               aria-pressed={tag === t}
               onClick={() => setTag(t)}
-              className={cn("h-8 rounded-xs border px-3 text-[13px] capitalize", tag === t ? "border-amber text-ink" : "border-line-hi text-ink-dim hover:text-ink")}
+              className={cn("h-8 rounded-xs border px-4 text-[14px] capitalize", tag === t ? "border-amber text-ink" : "border-line-hi text-ink-dim hover:text-ink")}
             >
               {t ?? "All"}
             </button>
@@ -114,7 +114,7 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
         {shown.length === 0 ? (
           <p className="text-[14px] text-ink-dim">{photos.length ? "No photos with this tag." : "No photos yet. Ask for 10 to 15 real ones in the intake."}</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {shown.map((p) => (
               <PhotoCard key={p.id} photo={p} />
             ))}
@@ -122,9 +122,9 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
         )}
       </section>
 
-      <section aria-labelledby="fonts-h" className="panel p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="fonts-h" className="text-lg">
+      <section aria-labelledby="fonts-h" className="panel p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="fonts-h" className="text-[20px]">
             Fonts and other files
           </h2>
           <UploadButton label="Upload font" accept=".woff2,.woff,.ttf,.otf" onFiles={(f, p) => upload("font", f, p)} />
@@ -161,16 +161,16 @@ function Swatches({ asset }: { asset: AssetView }) {
   }
 
   return (
-    <div className="mt-3">
-      <p className="label mb-1.5">Palette</p>
+    <div className="mt-4">
+      <p className="label mb-2">Palette</p>
       <ul className="flex flex-wrap gap-2" data-testid="palette">
         {colors.map((c, i) => (
-          <li key={`${c}-${i}`} className="flex items-center gap-1.5">
-            <label className="relative block size-7 cursor-pointer border border-line-hi" style={{ background: c }}>
+          <li key={`${c}-${i}`} className="flex items-center gap-2">
+            <label className="relative block size-7 cursor-pointer rounded-xs border border-line-hi" style={{ background: c }}>
               <span className="sr-only">{`Colour ${i + 1}, ${c}. Change it`}</span>
               <input type="color" value={c} onChange={(e) => save(colors.map((x, j) => (j === i ? e.target.value : x)))} className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
-            <span className="tabular text-[11px] text-ink-dim">{c}</span>
+            <span className="tabular text-[12px] text-ink-dim">{c}</span>
           </li>
         ))}
         {colors.length < 8 ? (
@@ -201,15 +201,15 @@ function PhotoCard({ photo }: { photo: AssetView }) {
   }
 
   return (
-    <li className="border border-line" data-testid="photo-asset">
+    <li className="overflow-hidden rounded-xs border border-line" data-testid="photo-asset">
       <div className="aspect-[4/3] bg-glass-2">
         {photo.url ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL, not optimisable
-          <img src={photo.url} alt={photo.meta?.original_name ?? "Client photo"} loading="lazy" className="size-full object-cover" />
+          <img data-true-colour src={photo.url} alt={photo.meta?.original_name ?? "Client photo"} loading="lazy" className="size-full object-cover" />
         ) : null}
       </div>
       <div className="flex flex-col gap-2 p-2">
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-2">
           {PHOTO_TAGS.map((t) => (
             <button
               key={t}
@@ -220,7 +220,7 @@ function PhotoCard({ photo }: { photo: AssetView }) {
                 setTags(next);
                 save({ tags: next });
               }}
-              className={cn("h-6 rounded-xs border px-1.5 text-[11px] capitalize", tags.includes(t) ? "border-amber text-ink" : "border-line text-ink-dim hover:text-ink")}
+              className={cn("h-6 rounded-xs border px-2 text-[12px] capitalize", tags.includes(t) ? "border-amber text-ink" : "border-line text-ink-dim hover:text-ink")}
             >
               {t}
             </button>
@@ -238,7 +238,7 @@ function PhotoCard({ photo }: { photo: AssetView }) {
           />
           Real and approved for use
         </label>
-        {photo.meta?.source === "intake" ? <span className="text-[11px] text-ink-dim">From the intake form</span> : null}
+        {photo.meta?.source === "intake" ? <span className="text-[12px] text-ink-dim">From the intake form</span> : null}
       </div>
     </li>
   );

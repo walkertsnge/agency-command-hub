@@ -1,5 +1,6 @@
 "use client";
 
+import { EASE } from "@/lib/motion";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +14,6 @@ const FocusContext = createContext<FocusApi | null>(null);
 export const useFocusApi = () => useContext(FocusContext);
 
 const MAX_ORBIT = (20 * Math.PI) / 180;
-const SPRING = { type: "spring", stiffness: 380, damping: 36, mass: 0.9 } as const;
 const noop = () => () => {};
 const yes = () => true;
 const no = () => false;
@@ -162,9 +162,9 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
               ) : null}
               {focused ? (
                 <Sheet key={`sheet-${focused}`} sheetRef={sheet} dataset={focused} reduced={reduced}>
-                  <header className="flex items-center gap-2.5 border-b border-line px-5 py-4">
+                  <header className="flex items-center gap-2 border-b border-line px-6 py-4">
                     <PanelIcon dataset={focused} />
-                    <h2 id={`focus-sheet-${focused}`} className="text-[15px] font-medium text-ink">
+                    <h2 id={`focus-sheet-${focused}`} className="text-[16px] font-medium text-ink">
                       Focused: {label}
                     </h2>
                     <button
@@ -180,10 +180,10 @@ export function FocusLayer({ details, children }: { details: Partial<Record<Data
                     </button>
                   </header>
                   {/* Scrollable region: focusable so keyboard users can scroll it. */}
-                  <div tabIndex={0} role="region" aria-label={`${label} detail`} className="min-h-0 flex-1 overflow-y-auto p-5">
+                  <div tabIndex={0} role="region" aria-label={`${label} detail`} className="min-h-0 flex-1 overflow-y-auto p-6">
                     {details[focused]}
                   </div>
-                  <p className="hud-label border-t border-line px-5 py-2.5">Esc or Back to leave · drag to look around</p>
+                  <p className="hud-label border-t border-line px-6 py-2">Esc or Back to leave · drag to look around</p>
                 </Sheet>
               ) : null}
             </AnimatePresence>,
@@ -222,7 +222,7 @@ function Sheet({ dataset, reduced, sheetRef, children }: { dataset: DatasetKey; 
       initial={reduced ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={reduced ? { duration: 0.16 } : SPRING}
+      transition={reduced ? { duration: 0.16 } : { duration: 0.52, ease: EASE }}
     >
       {children}
     </motion.aside>
@@ -243,7 +243,7 @@ function Scrim({ reduced, ...handlers }: { reduced: boolean } & Pick<
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduced ? 0.16 : 0.32 }}
+      transition={{ duration: reduced ? 0.16 : 0.32, ease: EASE }}
       {...(present ? handlers : {})}
     />
   );

@@ -34,29 +34,29 @@ export function PackageForm({ pkg }: { pkg: PackageRow }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-2 items-end gap-3 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1.4fr_1fr_1fr_0.8fr_auto_auto]" aria-label={`${pkg.name} package`}>
-      <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+    <form onSubmit={submit} className="grid grid-cols-2 items-end gap-4 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1.4fr_1fr_1fr_0.8fr_auto_auto]" aria-label={`${pkg.name} package`}>
+      <label className="col-span-2 flex flex-col gap-2 sm:col-span-1">
         <span className="label">Name</span>
         <input name="name" defaultValue={pkg.name} maxLength={40} required className={cell} />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-2">
         <span className="label">Build, €</span>
         <input name="build" inputMode="decimal" defaultValue={euros(pkg.build_cents)} className={cell} />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-2">
         <span className="label">Monthly, €</span>
         <input name="monthly" inputMode="decimal" defaultValue={euros(pkg.monthly_cents)} className={cell} />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-2">
         <span className="label">Min. months</span>
         <input name="term" inputMode="numeric" defaultValue={String(pkg.min_term_months)} className={cell} />
       </label>
-      <label className="flex h-9 items-center gap-2 text-[13px] text-ink-dim">
+      <label className="flex h-9 items-center gap-2 text-[14px] text-ink-dim">
         <input type="checkbox" name="active" defaultChecked={pkg.active} className="size-4 accent-amber" />
         Offered
       </label>
       <Button type="submit" size="sm" loading={pending} className="h-9">Save</Button>
-      {error ? <p role="alert" className="col-span-full text-[13px] text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="col-span-full text-[14px] text-danger">{error}</p> : null}
     </form>
   );
 }

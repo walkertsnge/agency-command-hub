@@ -1,5 +1,6 @@
 "use client";
 
+import { ease } from "@/lib/motion";
 import { gsap } from "gsap";
 import { useEffect, useRef } from "react";
 
@@ -32,10 +33,10 @@ export function BootSequence() {
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ onComplete: finish });
-      tl.fromTo(".boot-line", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.42, ease: "power2.out", stagger: 0.018 }, 0)
-        .fromTo(".boot-scan", { yPercent: -100 }, { yPercent: 1000, duration: 0.5, ease: "power1.inOut" }, 0.28)
+      tl.fromTo(".boot-line", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.42, ease, stagger: 0.018 }, 0)
+        .fromTo(".boot-scan", { yPercent: -100 }, { yPercent: 1000, duration: 0.5, ease }, 0.28)
         .fromTo(".boot-scanlines", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.28)
-        .to(el, { opacity: 0, duration: 0.32, ease: "power2.in" }, 0.72);
+        .to(el, { opacity: 0, duration: 0.32, ease }, 0.72);
 
       const skip = () => tl.progress(1);
       window.addEventListener("keydown", skip, { once: true });

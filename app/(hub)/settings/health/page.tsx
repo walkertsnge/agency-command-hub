@@ -15,12 +15,12 @@ export const metadata: Metadata = { title: "Health" };
 
 function Meter({ label, value, detail, pct, status, source }: { label: string; value: string; detail: string; pct: number | null; status: Status; source: string }) {
   return (
-    <figure className="panel flex flex-col gap-2 p-5" title={`Source: ${source}`}>
+    <figure className="panel flex flex-col gap-2 p-6" title={`Source: ${source}`}>
       <figcaption className="label">{label}</figcaption>
-      <p className="tabular text-[26px] leading-none font-medium text-ink">{value}</p>
+      <p className="tabular text-[24px] leading-none font-medium text-ink">{value}</p>
       {pct != null ? (
-        <div className="h-1.5 w-full bg-line" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <div className={status === "danger" ? "h-full bg-danger" : status === "warn" ? "h-full bg-warn" : "h-full bg-amber"} style={{ width: `${Math.max(pct, 1)}%` }} />
+        <div className="h-2 w-full overflow-hidden rounded-xs bg-line" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div className={status === "danger" ? "h-full rounded-xs bg-danger" : status === "warn" ? "h-full rounded-xs bg-warn" : "h-full rounded-xs bg-amber"} style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
       ) : null}
       <p className="text-[12px] text-ink-dim">{detail}</p>
@@ -65,8 +65,8 @@ export default async function HealthPage() {
       />
 
       <section aria-labelledby="usage" className="mb-10">
-        <h2 id="usage" className="label mb-3">Usage</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <h2 id="usage" className="label mb-4">Usage</h2>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Meter
             label="Hub requests today"
             value={worker ? formatInt(worker.requests) : "Not online yet"}
@@ -109,7 +109,7 @@ export default async function HealthPage() {
       </section>
 
       <section aria-labelledby="jobs" className="mb-10">
-        <h2 id="jobs" className="label mb-3">Scheduled jobs</h2>
+        <h2 id="jobs" className="label mb-4">Scheduled jobs</h2>
         <Table caption="Scheduled jobs" className="max-w-5xl">
           <THead>
             <Tr>
@@ -125,7 +125,7 @@ export default async function HealthPage() {
               <Tr key={j.name}>
                 <Td>
                   <span className="text-ink">{j.label}</span>
-                  <span className="tabular block text-[11px] text-ink-faint">{j.name}</span>
+                  <span className="tabular block text-[12px] text-ink-faint">{j.name}</span>
                 </Td>
                 <Td className="tabular text-ink-dim">{j.schedule}</Td>
                 <Td className="tabular text-ink-dim">{ago(j.lastRun, now) ?? "Never"}</Td>
@@ -139,7 +139,7 @@ export default async function HealthPage() {
       </section>
 
       <section aria-labelledby="errors" className="mb-10 max-w-5xl">
-        <div className="mb-3 flex items-baseline justify-between gap-4">
+        <div className="mb-4 flex items-baseline justify-between gap-4">
           <h2 id="errors" className="label">Errors</h2>
           <span className="tabular text-[12px] text-ink-dim">{h.errors_24h} in the last 24 hours</span>
         </div>
@@ -148,12 +148,12 @@ export default async function HealthPage() {
             When a page breaks, for you or for a client on a form, it appears here with the page it happened on.
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-line border border-line bg-glass-solid" data-testid="app-errors">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-glass-solid" data-testid="app-errors">
             {errors.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+              <li key={e.id} className="flex flex-wrap items-start justify-between gap-4 px-4 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-ink">{e.message}</p>
-                  <p className="tabular mt-1 text-[12px] text-ink-dim">
+                  <p className="tabular mt-2 text-[12px] text-ink-dim">
                     {e.source === "server" ? "Server" : "Browser"} · {e.path ?? "unknown page"} · {e.count === 1 ? "once" : `${e.count} times`} · last {ago(e.last_seen_at, now)}
                     {e.digest ? ` · ref ${e.digest}` : ""}
                   </p>
@@ -165,7 +165,7 @@ export default async function HealthPage() {
         )}
       </section>
 
-      <p className="max-w-prose text-[13px] text-ink-dim">
+      <p className="max-w-prose text-[14px] text-ink-dim">
         Connection status for Stripe, Cloudflare and the other services is under{" "}
         <Link href="/settings/integrations" className="text-amber underline-offset-4 hover:underline">Integrations</Link>. Backups are explained in docs/BACKUPS.md.
       </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { GLIDE } from "@/lib/motion";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,12 +29,12 @@ function NavList({ id, onNavigate }: { id: string; onNavigate?: () => void }) {
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative mx-2 flex h-10 items-center rounded-xs px-3 text-[14px] transition-colors duration-(--dur-hover)",
+                "relative mx-2 flex h-10 items-center rounded-xs px-4 text-[14px] transition-colors duration-(--dur-hover)",
                 active ? "bg-amber-soft text-ink" : "text-ink-dim hover:bg-amber/5 hover:text-ink",
               )}
             >
               {active ? (
-                <motion.span aria-hidden layoutId={`${id}-active`} transition={{ type: "spring", stiffness: 380, damping: 36, mass: 0.9 }} className="absolute inset-y-2.5 left-0 w-0.5 rounded-pill bg-amber shadow-[0_0_12px_0_var(--amber-glow)]" />
+                <motion.span aria-hidden layoutId={`${id}-active`} transition={GLIDE} className="absolute inset-y-2.5 left-0 w-0.5 rounded-pill bg-amber" />
               ) : null}
               {item.label}
             </Link>
@@ -51,12 +52,12 @@ function SearchButton({ className }: { className?: string }) {
       type="button"
       onClick={open}
       className={cn(
-        "flex h-10 items-center justify-between gap-2 rounded-xs border border-glass-edge bg-bg-deep/40 px-3 text-[13px] text-ink-dim transition-colors hover:border-glass-edge-hi hover:text-ink",
+        "flex h-10 items-center justify-between gap-2 rounded-xs border border-glass-edge bg-bg-deep/40 px-4 text-[14px] text-ink-dim transition-colors hover:border-glass-edge-hi hover:text-ink",
         className,
       )}
     >
       <span>Search</span>
-      <kbd className="tabular text-[11px] text-ink-dim">Ctrl K</kbd>
+      <kbd className="tabular text-[12px] text-ink-dim">Ctrl K</kbd>
     </button>
   );
 }
@@ -67,12 +68,12 @@ function AlertsLink({ count }: { count: number | null }) {
     <Link
       href="/#alerts"
       title={count == null ? undefined : "Source: alerts (unresolved, not snoozed)"}
-      className="mx-2 flex h-10 items-center justify-between rounded-xs px-3 text-[13px] text-ink-dim hover:bg-amber/5 hover:text-ink"
+      className="mx-2 flex h-10 items-center justify-between rounded-xs px-4 text-[14px] text-ink-dim hover:bg-amber/5 hover:text-ink"
     >
       <span>Alerts</span>{" "}
       <span
         className={cn(
-          "tabular min-w-6 rounded-pill border px-1.5 text-center text-[12px]",
+          "tabular min-w-6 rounded-pill border px-2 text-center text-[12px]",
           count && count > 0 ? "border-warn/50 text-warn" : "border-line-hi text-ink-dim",
         )}
       >
@@ -85,7 +86,7 @@ function AlertsLink({ count }: { count: number | null }) {
 
 function UserBlock({ user }: { user: RailProps["user"] }) {
   return (
-    <div className="border-t border-line px-4 py-3 text-[12px]">
+    <div className="border-t border-line px-4 py-2 text-[12px]">
       <p className="truncate text-ink">{user.name}</p>
       <p className="tabular text-ink-dim" data-testid="role">
         {user.role}
@@ -106,7 +107,7 @@ function MobileQuickAdd() {
       type="button"
       onClick={open}
       aria-label="Quick add lead"
-      className="grid size-11 place-items-center rounded-xs border border-ink bg-ink text-bg hover:bg-white"
+      className="grid size-11 place-items-center rounded-xs border border-ink bg-ink text-bg hover:bg-amber"
     >
       <svg aria-hidden viewBox="0 0 12 12" className="size-3">
         <path d="M6 0v12M0 6h12" stroke="currentColor" strokeWidth="1.4" />
@@ -116,8 +117,8 @@ function MobileQuickAdd() {
 }
 
 const Wordmark = () => (
-  <Link href="/" className="mx-2 my-2 flex h-10 items-center gap-2.5 rounded-xs px-3 text-[14px] font-medium tracking-[-0.01em] text-ink hover:text-amber">
-    <span aria-hidden className="size-2 rounded-full bg-amber shadow-[0_0_10px_1px_var(--amber-glow)]" />
+  <Link href="/" className="mx-2 my-2 flex h-10 items-center gap-2 rounded-xs px-4 text-[14px] font-medium tracking-[-0.01em] text-ink hover:text-amber">
+    <span aria-hidden className="size-2 rounded-full bg-amber" />
     Command Hub
   </Link>
 );
@@ -132,14 +133,14 @@ export function Rail({ user, openAlerts }: RailProps) {
         <div className="border-b border-line">
           <Wordmark />
         </div>
-        <div className="flex flex-col gap-2 px-3 pt-3">
+        <div className="flex flex-col gap-2 px-4 pt-4">
           <SearchButton className="w-full" />
           <QuickAddButton size="sm" className="w-full" />
         </div>
         <div className="flex-1 overflow-y-auto">
           <NavList id="rail" />
         </div>
-        <div className="border-t border-line py-1">
+        <div className="border-t border-line py-2">
           <AlertsLink count={openAlerts} />
         </div>
         <UserBlock user={user} />
@@ -164,9 +165,9 @@ export function Rail({ user, openAlerts }: RailProps) {
       {/* Mounted only while open, so the user block is never in the page twice. */}
       {menuOpen ? (
         <Drawer open onClose={() => setMenuOpen(false)} title="Menu" side="left" width="min(300px, 85vw)">
-          <nav aria-label="Main (mobile)" className="-mx-5 -my-5">
+          <nav aria-label="Main (mobile)" className="-mx-6 -my-6">
             <NavList id="menu" onNavigate={() => setMenuOpen(false)} />
-            <div className="border-t border-line py-1">
+            <div className="border-t border-line py-2">
               <AlertsLink count={openAlerts} />
             </div>
             <UserBlock user={user} />

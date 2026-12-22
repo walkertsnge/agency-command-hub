@@ -16,7 +16,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader eyebrow="Settings" title="Notifications" description={`The digest arrives at ${data.digest_time.slice(0, 5)} Madrid time with the day's alerts and next steps.`} />
-      <div className="panel max-w-2xl p-5">
+      <div className="panel max-w-2xl p-6">
         <NotificationsForm mine={profile.digest_enabled} team={owner ? data.digest_enabled : null} reportDay={owner ? data.report_day : null} />
       </div>
     </>

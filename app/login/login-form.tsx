@@ -9,7 +9,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(sendMagicLink, initial);
 
   return (
-    <form action={action} className="flex flex-col gap-3" noValidate>
+    <form action={action} className="flex flex-col gap-4" noValidate>
       <label htmlFor="email" className="text-[12px] text-ink-dim">
         Work email
       </label>
@@ -19,7 +19,7 @@ export function LoginForm() {
         type="email"
         autoComplete="email"
         required
-        className="h-11 rounded-xs border border-line-hi bg-bg-deep/40 px-3 text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none"
+        className="h-11 rounded-xs border border-line-hi bg-bg-deep/40 px-4 text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none"
         placeholder="you@agency.es"
       />
       <button
@@ -29,7 +29,7 @@ export function LoginForm() {
       >
         {pending ? "Sending…" : "Send magic link"}
       </button>
-      <p role="status" aria-live="polite" className={state.status === "error" ? "text-[13px] text-danger" : "text-[13px] text-ink-dim"}>
+      <p role="status" aria-live="polite" className={state.status === "error" ? "text-[14px] text-danger" : "text-[14px] text-ink-dim"}>
         {state.message ?? " "}
       </p>
     </form>

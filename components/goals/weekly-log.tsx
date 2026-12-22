@@ -12,7 +12,7 @@ export type WeekRow = { metric: MetricKey; mine: { actual: number; target: numbe
 /** This week's numbers: big +1 buttons for the phone (doors, conversations, sit-downs), smaller ones for the rest. */
 export function WeeklyLog({ rows }: { rows: WeekRow[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-3" aria-label="This week's numbers">
+    <ul className="grid gap-4 sm:grid-cols-3" aria-label="This week's numbers">
       {METRICS.map((m, i) => {
         const row = rows.find((r) => r.metric === m.key);
         return row ? <Metric key={m.key} row={row} label={m.label} one={m.one} big={i < 3} /> : null;
@@ -42,20 +42,20 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
   }
 
   return (
-    <li className="panel flex flex-col gap-3 p-4" data-metric={row.metric}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] font-medium text-ink">{label}</h3>
-        <p className="tabular text-[13px] text-ink-dim" title="Source: goals_weekly, both partners this week">
+    <li className="panel flex flex-col gap-4 p-4" data-metric={row.metric}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-[16px] font-medium text-ink">{label}</h3>
+        <p className="tabular text-[14px] text-ink-dim" title="Source: goals_weekly, both partners this week">
           Team <span className="text-ink">{formatInt(total)}</span> / {formatInt(target)}
         </p>
       </div>
       <div role="progressbar" aria-label={`${label}: team total`} aria-valuemin={0} aria-valuemax={Math.max(target, 1)} aria-valuenow={Math.min(total, Math.max(target, 1))} className="h-1.5 overflow-hidden rounded-pill bg-line-hi">
         <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${Math.min(100, (total / Math.max(target, 1)) * 100)}%` }} />
       </div>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-4">
         <p className="text-[12px] text-ink-dim">
           You
-          <span aria-live="polite" className={cn("tabular block leading-none font-medium text-ink", big ? "text-[34px]" : "text-[26px]")}>
+          <span aria-live="polite" className={cn("tabular block leading-none font-medium text-ink", big ? "text-[32px]" : "text-[24px]")}>
             {formatInt(mine)}
           </span>
         </p>
@@ -72,7 +72,7 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
           type="button"
           onClick={() => add(1)}
           aria-label={`+1 ${one}`}
-          className={cn("flex-1 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber/25 active:bg-amber/35", big ? "h-16 text-[22px]" : "h-11 text-[16px]")}
+          className={cn("flex-1 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber/25 active:bg-amber/35", big ? "h-16 text-[24px]" : "h-11 text-[16px]")}
         >
           +1
         </button>

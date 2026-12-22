@@ -30,8 +30,8 @@ export function StaffIntake({ clientId, slug, initial, uploads }: { clientId: st
   return (
     <div className="flex flex-col gap-6">
       {SECTIONS.map((section) => (
-        <section key={section.id} aria-labelledby={`intake-${section.id}`} className="panel p-5">
-          <h2 id={`intake-${section.id}`} className="mb-4 text-lg">
+        <section key={section.id} aria-labelledby={`intake-${section.id}`} className="panel p-6">
+          <h2 id={`intake-${section.id}`} className="mb-4 text-[20px]">
             {section.title.en}
           </h2>
           {section.uploads ? (

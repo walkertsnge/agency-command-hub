@@ -1895,6 +1895,7 @@ export type Database = {
         Args: { p_id: string; p_until: string }
         Returns: boolean
       }
+      delete_client: { Args: { p_client: string }; Returns: string }
       digest_claim: { Args: Record<PropertyKey, never>; Returns: Json }
       digest_content: { Args: Record<PropertyKey, never>; Returns: Json }
       digest_release: { Args: { p_user: string }; Returns: undefined }

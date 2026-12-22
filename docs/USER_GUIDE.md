@@ -79,6 +79,8 @@ Open any client for their tabs:
 | **Retainer** | Edit requests (48-hour promise), monthly reports, the quarterly review. |
 | **Money** | Proposal, payments, subscription, facturas. |
 
+**Removing a client or prospect** (owner): open them and press **Delete client**. It removes everything kept under them, including uploaded files, and cannot be undone. The approval log keeps who did it and when. A client with payments, a subscription or an accepted proposal cannot be deleted: move them to **Lost** instead.
+
 ## Proposals and payments
 
 1. From the client's **Money** tab, create the proposal and send its private link. The client sees the prices with IVA and accepts on the page.

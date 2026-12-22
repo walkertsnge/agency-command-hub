@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { ClientHeader } from "@/components/clients/client-header";
 import { TabNav } from "@/components/ui/tabs";
+import { can } from "@/lib/auth/roles";
+import { getProfile } from "@/lib/auth/session";
 import { getClient, listMembers, listPackages } from "@/lib/clients/queries";
 import { MRR_STATUSES } from "@/lib/money-view";
 import { getClientSites, getProgress, rollUp } from "@/lib/sites/queries";
@@ -8,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function ClientLayout({ children, params }: LayoutProps<"/clients/[slug]">) {
   const { slug } = await params;
-  const [client, members, packages] = await Promise.all([getClient(slug), listMembers(), listPackages()]);
+  const [client, members, packages, profile] = await Promise.all([getClient(slug), listMembers(), listPackages(), getProfile()]);
   if (!client) notFound();
   const holder = members.find((m) => m.id === client.relationship_holder)?.name ?? null;
   const supabase = await createClient();
@@ -25,7 +27,7 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
 
   return (
     <>
-      <ClientHeader client={client} holder={holder} packages={packages} build={build} mrrCents={mrrCents} />
+      <ClientHeader client={client} holder={holder} packages={packages} build={build} mrrCents={mrrCents} canDelete={can(profile?.role, "delete_records")} />
       <div className="mb-6">
         <TabNav
           label="Client workspace"

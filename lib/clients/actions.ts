@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { can } from "@/lib/auth/roles";
 import { requestOrigin } from "@/lib/origin";
 import { cadence, CHANNEL_IDS, dateInDays, STAGE_IDS, slugify, VERTICAL_IDS } from "@/lib/pipeline";
 import type { Database } from "@/lib/database.types";
@@ -303,4 +304,34 @@ export async function intakeLink(clientId: string, { keepSubmitted = false }: { 
     ok: true,
     data: { url: `${await requestOrigin()}/intake/${token}`, expiresAt: expiresAt!, whatsapp: client.whatsapp ?? client.phone, business: client.business_name },
   };
+}
+
+/**
+ * Owner only, and refused once there is money or a signed proposal (the database checks both and logs the removal).
+ * No revalidatePath here: it would re-render the page of the client that is gone. The caller moves to /clients and refreshes.
+ */
+export async function deleteClient(clientId: string): Promise<ActionResult<{ filesLeft: boolean }>> {
+  if (!z.uuid().safeParse(clientId).success) return fail("Client not found");
+  const { profile, supabase } = await session();
+  if (!can(profile.role, "delete_records")) return fail("Only the owner can delete a client.");
+  // The rows that say where the files are go with the client, so read them first.
+  const [assets, documents, intakes] = await Promise.all([
+    supabase.from("assets").select("path").eq("client_id", clientId),
+    supabase.from("documents").select("path").eq("client_id", clientId),
+    supabase.from("intake_responses").select("token").eq("client_id", clientId),
+  ]);
+  if (assets.error || documents.error || intakes.error) return fail("Could not read this client's files, so nothing was deleted. Try again.");
+
+  const { data, error } = await supabase.rpc("delete_client", { p_client: clientId });
+  if (error) return fail("Could not delete the client. Nothing was removed.");
+  if (data === "has_money") return fail("This client has payments, a subscription or an accepted proposal, so the record has to stay. Move them to Lost instead.");
+  if (data !== "deleted") return fail("This client is already gone.");
+
+  const files = supabase.storage.from("client-files");
+  // The intake folder can also hold uploads the form never finished registering.
+  const folders = await Promise.all(intakes.data.map(async ({ token }) => ({ token, ...(await files.list(`intake/${token}`, { limit: 1000 })) })));
+  const paths = new Set([...assets.data, ...documents.data].map((f) => f.path));
+  for (const f of folders) for (const o of f.data ?? []) paths.add(`intake/${f.token}/${o.name}`);
+  const removed = paths.size ? await files.remove([...paths]) : null;
+  return { ok: true, data: { filesLeft: folders.some((f) => f.error) || Boolean(removed?.error) } };
 }

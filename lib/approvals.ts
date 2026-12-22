@@ -9,6 +9,7 @@ export const APPROVAL_LABEL: Record<string, string> = {
   stage_lost: "Marked as lost",
   report_sent: "Monthly report sent",
   checklist_signoff: "Checklist sign-off",
+  client_deleted: "Client deleted",
 };
 export const approvalLabel = (type: string) => APPROVAL_LABEL[type] ?? type.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 

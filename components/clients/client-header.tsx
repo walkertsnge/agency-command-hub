@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import type { ClientRow } from "@/lib/clients/queries";
 import { formatEur } from "@/lib/format";
 import { isOverdue, MANDATE_LABEL, STAGE_LABEL, VERTICAL_LABEL, whatsappLink, type MandateStatus, type Vertical } from "@/lib/pipeline";
+import { DeleteClientButton } from "./delete-client-button";
 import { IntakeLinkButton } from "./intake-link-button";
 
 const quick = "inline-flex h-8 items-center rounded-xs border border-line-hi px-3 text-[13px] text-ink-dim hover:border-ink-dim hover:text-ink";
@@ -26,7 +27,7 @@ function Fact({ label, children, testId }: { label: string; children: React.Reac
 
 export type BuildSummary = { pct: number | null; liveUrl: string | null; repoUrl: string | null };
 
-export function ClientHeader({ client, holder, packages, build, mrrCents }: { client: ClientRow; holder: string | null; packages: PackageOption[]; build: BuildSummary; mrrCents: number | null }) {
+export function ClientHeader({ client, holder, packages, build, mrrCents, canDelete }: { client: ClientRow; holder: string | null; packages: PackageOption[]; build: BuildSummary; mrrCents: number | null; canDelete: boolean }) {
   const [moving, setMoving] = useState(false);
   const pkg = client.packages;
 
@@ -112,6 +113,7 @@ export function ClientHeader({ client, holder, packages, build, mrrCents }: { cl
             Current website
           </a>
         ) : null}
+        {canDelete ? <DeleteClientButton clientId={client.id} name={client.business_name} /> : null}
       </div>
 
       <MoveStageDrawer client={moving ? { ...client, package_id: client.package_id } : null} packages={packages} onClose={() => setMoving(false)} />

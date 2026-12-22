@@ -36,6 +36,9 @@ export function monthsTo(firstIso: string, now: number, max = 12): string[] {
   return months.slice(-max);
 }
 
+/** Build plus retainer: all the money collected in a split, ex-IVA. */
+export const splitTotal = (s: { buildCents: number; retainerCents: number } | null) => (s ? s.buildCents + s.retainerCents : null);
+
 export type MonthRow = { month: string; buildCents: number; retainerCents: number };
 
 /** Collected per month, build (deposit, balance, other) against retainer. */

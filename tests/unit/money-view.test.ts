@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { averageBuild, collectedByMonth, lifetimeValue, monthsTo, mrrByMonth, outstanding, type PaymentLike, type SubscriptionLike } from "@/lib/money-view";
+import { averageBuild, collectedByMonth, lifetimeValue, monthsTo, mrrByMonth, outstanding, splitTotal, type PaymentLike, type SubscriptionLike } from "@/lib/money-view";
 import { parseEuros } from "@/lib/format";
 import { packageDraft, proposalSchema, totals } from "@/lib/proposals/schema";
 
 const NOW = Date.parse("2027-02-10T12:00:00Z");
 const pay = (kind: PaymentLike["kind"], net: number, iva: number, paid_at: string): PaymentLike => ({ kind, amount_cents: net, iva_cents: iva, paid_at });
 const sub = (over: Partial<SubscriptionLike> = {}): SubscriptionLike => ({ monthly_cents: 14_900, status: "active", started_at: "2026-12-20T10:00:00Z", canceled_at: null, ...over });
+
+describe("splitTotal", () => {
+  it("adds build and retainer, and stays empty without payments", () => {
+    expect(splitTotal({ buildCents: 74_500, retainerCents: 14_900 })).toBe(89_400);
+    expect(splitTotal({ buildCents: 0, retainerCents: 0 })).toBe(0);
+    expect(splitTotal(null)).toBeNull();
+  });
+});
 
 describe("outstanding", () => {
   it("owes both halves with IVA until they are paid, and a refunded deposit again", () => {

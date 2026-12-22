@@ -106,6 +106,15 @@ export const getContacts = cache(async (clientId: string) => {
   return data ?? [];
 });
 
+export type IntakeStatus = { submitted: boolean; pct: number };
+
+/** The latest intake form of every client that has one, for the directory. */
+export const listIntakeStatus = cache(async (): Promise<Record<string, IntakeStatus>> => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("intake_responses").select("client_id, submitted_at, completed_pct").order("created_at", { ascending: true });
+  return Object.fromEntries((data ?? []).map((r) => [r.client_id, { submitted: !!r.submitted_at, pct: r.completed_pct }]));
+});
+
 export const getIntake = cache(async (clientId: string) => {
   const supabase = await createClient();
   const { data } = await supabase

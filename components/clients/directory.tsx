@@ -5,12 +5,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { StatusPill, type Status } from "@/components/ui/status-pill";
 import { Table, TBody, Td, TEmpty, Th, THead, Tr } from "@/components/ui/table";
-import type { PipelineCard } from "@/lib/clients/queries";
+import type { IntakeStatus, PipelineCard } from "@/lib/clients/queries";
 import { STAGE_LABEL, VERTICAL_LABEL, whatsappLink, type Stage, type Vertical } from "@/lib/pipeline";
+import { IntakeCell } from "./intake-link-button";
 
 export const stageTone = (s: Stage): Status => (s === "live" ? "ok" : s === "won" || s === "building" ? "info" : s === "lost" ? "danger" : s === "parked" ? "warn" : "neutral");
 
-export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
+export function ClientDirectory({ clients, intakes }: { clients: PipelineCard[]; intakes: Record<string, IntakeStatus> }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
         <THead>
           <Tr>
             <Th>Business</Th>
+            <Th>Intake form</Th>
             <Th>Stage</Th>
             <Th>Vertical</Th>
             <Th>Town</Th>
@@ -55,13 +57,16 @@ export function ClientDirectory({ clients }: { clients: PipelineCard[] }) {
           </Tr>
         </THead>
         <TBody>
-          {rows.length === 0 ? <TEmpty colSpan={6}>{clients.length ? "No clients match." : "No clients yet."}</TEmpty> : null}
+          {rows.length === 0 ? <TEmpty colSpan={7}>{clients.length ? "No clients match." : "No clients yet."}</TEmpty> : null}
           {rows.map((c) => (
             <Tr key={c.id} interactive>
               <Td>
                 <Link href={`/clients/${c.slug}`} className="rounded-xs font-medium text-ink hover:text-amber">
                   {c.business_name}
                 </Link>
+              </Td>
+              <Td>
+                <IntakeCell clientId={c.id} slug={c.slug} business={c.business_name} intake={intakes[c.id]} />
               </Td>
               <Td>
                 <StatusPill status={stageTone(c.stage)}>{STAGE_LABEL[c.stage]}</StatusPill>

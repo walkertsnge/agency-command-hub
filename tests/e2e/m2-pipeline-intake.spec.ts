@@ -97,6 +97,19 @@ test.describe.serial("M2: pipeline and intake", () => {
     await expect(link.getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/34600111222\?text=/);
     intakeUrl = await link.getByTestId("intake-url").inputValue();
     expect(intakeUrl).toMatch(/\/intake\/[a-f0-9]{64}$/);
+
+    // The same link, straight from the Clients page: once from the row, once by typing the name.
+    await page.goto("/clients");
+    await hydrated(page);
+    await page.getByRole("button", { name: `Send intake link to ${name}` }).click();
+    await expect(page.getByRole("dialog", { name: "Intake link" }).getByTestId("intake-url")).toHaveValue(intakeUrl);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Get intake link" }).click();
+    const quick = page.getByRole("dialog", { name: "Get intake link" });
+    await quick.getByLabel("Business name").fill(name);
+    await expect(quick.getByRole("button", { name: "Add as a lead and copy link" })).toHaveCount(0); // no duplicates
+    await quick.getByRole("button", { name: `Copy intake link for ${name}` }).click();
+    await expect(page.getByRole("dialog", { name: "Intake link" }).getByTestId("intake-url")).toHaveValue(intakeUrl);
   });
 
   test("the client completes the intake form on a phone, without signing in", async ({ browser }, info) => {
@@ -135,6 +148,11 @@ test.describe.serial("M2: pipeline and intake", () => {
     await expect(page.getByLabel("NIF / CIF")).toHaveValue("B12345678");
     // Submitting the intake moves a Won client to Building.
     await expect(page.getByTestId("client-stage")).toHaveText("Building");
+
+    // Once answered, the Clients page leads to the answers instead of offering a new, blank form.
+    await page.goto("/clients");
+    await expect(page.getByRole("link", { name: `Intake answers from ${name}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Copy intake link for ${name}` })).toHaveCount(0);
 
     await page.goto(`/clients/${slug}/brand`);
     await expect(page.getByTestId("photo-asset")).toHaveCount(10);

@@ -134,6 +134,9 @@ test.describe.serial("M4: proposal, payments and revenue", () => {
     await page.goto("/revenue");
     await hydrated(page);
     await expect(page.getByRole("figure").filter({ hasText: "MRR" }).first()).toContainText(formatEur(subs!.reduce((n, s) => n + s.monthly_cents, 0)));
+    const { data: paidRows } = await admin.from("payments").select("amount_cents");
+    const totalRevenue = formatEur(paidRows!.reduce((n, p) => n + p.amount_cents, 0));
+    await expect(page.getByRole("figure").filter({ hasText: "Total revenue" })).toContainText(totalRevenue);
     const row = page.getByTestId("payments-table").getByRole("row").filter({ hasText: name });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("€901.45");

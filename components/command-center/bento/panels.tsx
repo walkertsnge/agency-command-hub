@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { BuildRow, CommandCenterData, GateCheck, HealthRow, OutreachMetric, PipelineStage, PlanState, Revenue } from "@/lib/command-center";
 import { RankBadge, RankBar } from "@/components/rank/badge";
 import { formatEur, formatInt } from "@/lib/format";
+import { splitTotal } from "@/lib/money-view";
 import { clientsToGo, rankName } from "@/lib/ranks";
 import type { ReactNode } from "react";
 import { StepButton, GoalCheck, OutreachBody } from "./islands";
@@ -166,10 +167,30 @@ export function VsLastWeek({ now, then, money = false, className }: { now: numbe
   );
 }
 
+function Headline({ label, cents, lastWeek, source }: { label: string; cents: number | null; lastWeek: number | null; source: string }) {
+  return (
+    <div>
+      <p className="label">{label}</p>
+      {cents == null ? (
+        <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title={`Source: ${source}`}>
+          No data yet
+        </p>
+      ) : (
+        <>
+          <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title={`Source: ${source}`}>
+            {formatEur(cents)}
+          </p>
+          <VsLastWeek now={cents} then={lastWeek} money className="mt-1.5 block" />
+        </>
+      )}
+    </div>
+  );
+}
+
 export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: number }) {
   const { current, next, progress, toGoCents } = r.rank;
   const more = clientsToGo(toGoCents, r.coreMonthlyCents);
-  const total = r.collectedToDate ? r.collectedToDate.buildCents + r.collectedToDate.retainerCents : null;
+  const total = splitTotal(r.collectedToDate);
   const rows: { k: string; v: ReactNode; then: ReactNode; source: string }[] = [
     {
       k: "Collected this month",
@@ -180,7 +201,7 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
     {
       k: "Collected to date",
       v: r.collectedToDate ? `${formatEur(r.collectedToDate.buildCents)} build · ${formatEur(r.collectedToDate.retainerCents)} retainer` : "No data yet",
-      then: <VsLastWeek now={total} then={r.lastWeek.collectedCents} money />,
+      then: null,
       source: "Source: payments, all time",
     },
     { k: "Active clients", v: formatInt(r.activeClients), then: <VsLastWeek now={r.activeClients} then={r.lastWeek.activeClients} />, source: "Source: clients in Won, Building or Live" },
@@ -200,20 +221,9 @@ export function RevenuePanel({ revenue: r, i = 1 }: { revenue: Revenue; i?: numb
   return (
     <EnginePanel dataset="revenue" title="Revenue" i={i} meta={rankName(current)}>
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="label">MRR</p>
-          {r.mrrCents == null ? (
-            <p className="tabular mt-1 text-[22px] font-medium text-ink-dim" title="Source: subscriptions">
-              No data yet
-            </p>
-          ) : (
-            <>
-              <p className="tabular mt-1 text-hero leading-none font-medium text-gold" title="Source: active subscriptions">
-                {formatEur(r.mrrCents)}
-              </p>
-              <VsLastWeek now={r.mrrCents} then={r.lastWeek.mrrCents} money className="mt-1.5 block" />
-            </>
-          )}
+        <div className="flex flex-wrap gap-x-10 gap-y-4">
+          <Headline label="MRR" cents={r.mrrCents} lastWeek={r.lastWeek.mrrCents} source="active subscriptions" />
+          <Headline label="Total revenue" cents={total} lastWeek={r.lastWeek.collectedCents} source="payments, all time, ex-IVA" />
         </div>
         {next ?? current ? <RankBadge position={(current ?? next)!.position} size={72} dimmed={!current} className="-mt-3" /> : null}
       </div>

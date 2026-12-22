@@ -50,7 +50,7 @@ const quickAddSchema = z.object({
 });
 export type QuickAddInput = z.input<typeof quickAddSchema>;
 
-export async function quickAddLead(input: QuickAddInput): Promise<ActionResult<{ slug: string }>> {
+export async function quickAddLead(input: QuickAddInput): Promise<ActionResult<{ id: string; slug: string }>> {
   const parsed = quickAddSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the form");
   const { profile, supabase } = await session();
@@ -58,7 +58,7 @@ export async function quickAddLead(input: QuickAddInput): Promise<ActionResult<{
 
   for (let attempt = 0; attempt < 6; attempt++) {
     const slug = attempt === 0 ? base : `${base}-${attempt + 1}`;
-    const { error } = await supabase.from("clients").insert({
+    const { data, error } = await supabase.from("clients").insert({
       slug,
       business_name: parsed.data.business_name,
       phone: parsed.data.phone,
@@ -69,10 +69,10 @@ export async function quickAddLead(input: QuickAddInput): Promise<ActionResult<{
       relationship_holder: profile.id,
       created_by: profile.id,
       next_action: parsed.data.track === "B" ? "Build the demo site" : "Walk in",
-    });
+    }).select("id").single();
     if (!error) {
       refresh();
-      return { ok: true, data: { slug } };
+      return { ok: true, data: { id: data.id, slug } };
     }
     if (error.code !== "23505") return fail("Could not save the lead. Try again.");
   }
@@ -265,8 +265,11 @@ export async function addContact(input: ContactInput): Promise<ActionResult> {
 // ---------------------------------------------------------------------------
 const INTAKE_DAYS = 30;
 
-/** Returns the open intake link for this client, creating one (valid 30 days) if needed. */
-export async function intakeLink(clientId: string): Promise<ActionResult<{ url: string; expiresAt: string; whatsapp: string | null; business: string }>> {
+/**
+ * Returns the open intake link for this client, creating one (valid 30 days) if needed. A new link starts a
+ * blank form, so the quick copy buttons pass keepSubmitted: they never start one over answers already sent.
+ */
+export async function intakeLink(clientId: string, { keepSubmitted = false }: { keepSubmitted?: boolean } = {}): Promise<ActionResult<{ url: string; expiresAt: string; whatsapp: string | null; business: string }>> {
   if (!z.uuid().safeParse(clientId).success) return fail("Client not found");
   const { supabase } = await session();
   const { data: client } = await supabase.from("clients").select("business_name, whatsapp, phone, slug").eq("id", clientId).maybeSingle();
@@ -284,6 +287,10 @@ export async function intakeLink(clientId: string): Promise<ActionResult<{ url: 
 
   let token = open?.token;
   let expiresAt = open?.expires_at;
+  if (!token && keepSubmitted) {
+    const { data: sent } = await supabase.from("intake_responses").select("id").eq("client_id", clientId).not("submitted_at", "is", null).limit(1).maybeSingle();
+    if (sent) return fail("This client already sent their answers. Open their Intake tab to see them.");
+  }
   if (!token) {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");

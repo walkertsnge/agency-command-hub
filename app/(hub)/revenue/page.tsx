@@ -10,7 +10,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatDate, formatEur } from "@/lib/format";
 import { taxReserve } from "@/lib/money";
-import { averageBuild, collectedByMonth, monthLabel, mrrByMonth, MRR_STATUSES, outstanding } from "@/lib/money-view";
+import { averageBuild, collectedByMonth, lifetimeValue, monthLabel, mrrByMonth, MRR_STATUSES, outstanding } from "@/lib/money-view";
 import { madridDate } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,6 +19,9 @@ export const metadata: Metadata = { title: "Revenue" };
 const RETAINER = { key: "retainer", label: "Retainer", color: "var(--chart-retainer)" };
 const BUILD = { key: "build", label: "Build", color: "var(--chart-build)" };
 const RECENT = 50;
+// Two lead figures over three on a tablet; one row of five on a laptop.
+const LEAD = "sm:col-span-3 xl:col-span-1";
+const REST = "sm:col-span-2 xl:col-span-1";
 
 type ClientRef = { slug: string; business_name: string } | null;
 const ref = (c: ClientRef) => (c ? { slug: c.slug, name: c.business_name } : null);
@@ -79,9 +82,11 @@ export default async function RevenuePage() {
         </section>
       ) : null}
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatFigure label="MRR" value={mrr} format="eur" size="md" source="active retainers in subscriptions" note={mrr == null ? "Starts with the first retainer" : `${active.length} active retainer${active.length === 1 ? "" : "s"}`} />
+      <div className="mb-8 grid gap-4 sm:grid-cols-6 xl:grid-cols-5">
+        <StatFigure className={LEAD} label="MRR" value={mrr} format="eur" size="md" source="active retainers in subscriptions" note={mrr == null ? "Starts with the first retainer" : `${active.length} active retainer${active.length === 1 ? "" : "s"}`} />
+        <StatFigure className={LEAD} label="Total revenue" value={lifetimeValue(payments)} format="eur" size="md" source="all payments, ex-IVA, refunds taken off" note={payments.length ? `${payments.length} payment${payments.length === 1 ? "" : "s"} to date` : "Starts with the first payment"} />
         <StatFigure
+          className={REST}
           label="Collected this month"
           value={thisMonth ? thisMonth.buildCents + thisMonth.retainerCents : null}
           format="eur"
@@ -89,8 +94,8 @@ export default async function RevenuePage() {
           source={`payments dated ${monthLabel(madridDate(now).slice(0, 7), true)}`}
           note={thisMonth ? `${formatEur(thisMonth.buildCents)} build, ${formatEur(thisMonth.retainerCents)} retainer` : "Starts with the first payment"}
         />
-        <StatFigure label="Outstanding, with IVA" value={accepted.length ? owed.reduce((n, p) => n + p.totalGross, 0) : null} format="eur" size="md" source="accepted proposals minus deposits and balances paid" note={accepted.length ? `${owed.length} client${owed.length === 1 ? "" : "s"}` : "Starts with the first accepted proposal"} />
-        <StatFigure label="Average build fee" value={averageBuild(accepted.map((p) => p.build_cents))} format="eur" size="md" source="build price of accepted proposals" note={accepted.length ? `${accepted.length} accepted proposal${accepted.length === 1 ? "" : "s"}` : "Starts with the first accepted proposal"} />
+        <StatFigure className={REST} label="Outstanding, with IVA" value={accepted.length ? owed.reduce((n, p) => n + p.totalGross, 0) : null} format="eur" size="md" source="accepted proposals minus deposits and balances paid" note={accepted.length ? `${owed.length} client${owed.length === 1 ? "" : "s"}` : "Starts with the first accepted proposal"} />
+        <StatFigure className={REST} label="Average build fee" value={averageBuild(accepted.map((p) => p.build_cents))} format="eur" size="md" source="build price of accepted proposals" note={accepted.length ? `${accepted.length} accepted proposal${accepted.length === 1 ? "" : "s"}` : "Starts with the first accepted proposal"} />
       </div>
 
       {empty ? (

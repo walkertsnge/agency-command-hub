@@ -8,6 +8,7 @@ import { RankBadge, RankBar } from "@/components/rank/badge";
 import { RankUp } from "@/components/rank/rank-up";
 import { getCommandCenter } from "@/lib/command-center";
 import { formatEur } from "@/lib/format";
+import { splitTotal } from "@/lib/money-view";
 import { rankName } from "@/lib/ranks";
 
 /** Stages that carry a value stream into the core (A8). */
@@ -23,6 +24,7 @@ export default async function CommandCenter() {
   const cc = await getCommandCenter();
   const { plan, scene, rankHistory } = cc;
   const { current, next, progress, toGoCents } = cc.revenue.rank;
+  const total = splitTotal(cc.revenue.collectedToDate);
   const move = rankHistory.last;
   const recent = move && cc.now - Date.parse(move.at) < FRESH ? move : null;
   const date = new Date().toLocaleDateString("en-IE", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
@@ -41,6 +43,10 @@ export default async function CommandCenter() {
         <p className="tabular mt-1.5 text-[13px] text-ink-dim" title="Source: subscriptions (active retainers)">
           {scene.mrrCents == null ? "MRR: no data yet" : <span className="text-[15px] text-gold">{formatEur(scene.mrrCents)}</span>}
           {scene.mrrCents == null ? null : " a month"}
+        </p>
+        <p className="tabular mt-1 text-[13px] text-ink-dim" title="Source: payments, all time, ex-IVA" data-testid="hero-total">
+          {total == null ? "Total revenue: no data yet" : <span className="text-[15px] text-gold">{formatEur(total)}</span>}
+          {total == null ? null : " total revenue"}
         </p>
         {next ? (
           <>

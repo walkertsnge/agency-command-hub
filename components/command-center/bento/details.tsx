@@ -5,6 +5,7 @@ import { STATUS_GLYPH } from "@/components/ui/status-pill";
 import { cn } from "@/lib/cn";
 import type { CommandCenterData } from "@/lib/command-center";
 import { formatEur, formatInt } from "@/lib/format";
+import { splitTotal } from "@/lib/money-view";
 import { rankName } from "@/lib/ranks";
 import type { DatasetKey } from "../engine-store";
 import { AlertItem } from "./alerts";
@@ -99,6 +100,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
       <div className="flex flex-col gap-4">
         <dl>
           <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
+          <Row k="Total revenue" v={r.collectedToDate == null ? none : <span className="text-gold">{formatEur(splitTotal(r.collectedToDate)!)}</span>} source="payments, all time, ex-IVA" />
           <Row k="Rank" v={rankName(r.rank.current)} source="MRR against the rank ladder" />
           <Row k="Highest rank reached" v={rankName(rankHistory.best)} source="rank history" />
           {r.rank.next ? <Row k={`To ${rankName(r.rank.next)}`} v={`${formatEur(r.rank.toGoCents)} a month`} source="rank ladder" /> : null}

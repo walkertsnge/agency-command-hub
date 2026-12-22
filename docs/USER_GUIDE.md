@@ -40,7 +40,7 @@ The home screen: where the agency stands right now.
 - **The core**, in the middle. It shows the agency as a living system: each client is a node, coloured by stage. It slows to a still image on phones that ask for less motion.
 - **Scroll down** for the panels:
   - **Alerts:** what needs attention. **Snooze** puts one off; **Resolve** closes it.
-  - **Revenue:** MRR, money collected, the tax reserve.
+  - **Revenue:** MRR, total revenue, the tax reserve.
   - **Next steps:** today's goals and every client's next action, with **Done**.
   - **Pipeline:** how many leads are at each stage.
   - **Outreach**, **Builds**, **Client health**, the plan, and recent activity.
@@ -71,7 +71,7 @@ Open any client for their tabs:
 | Tab | What it is for |
 |---|---|
 | **Overview** | Contacts, the timeline of every touch, the next action. |
-| **Intake** | Send the intake link. The client fills it in on their phone, in English or Spanish, and the answers land here. |
+| **Intake** | Send the intake link (or copy it straight from the **Clients** page). The client fills it in on their phone, in English or Spanish, and the answers land here. |
 | **Brand & assets** | Their logo, photos and fonts. Only files marked real and approved go on the site. |
 | **Documents & evidence** | Contracts, the partnership paperwork, screenshots for the build checklist. |
 | **Build** | The checklist for their site, with progress, the build brief and the template it starts from. Sign-off steps need evidence attached. |
@@ -86,7 +86,7 @@ Open any client for their tabs:
 3. Payments made another way (cash, bank transfer) are added by hand on **Revenue** or the client's Money tab.
 4. Type each payment's **factura number** in by hand from Holded or Quipu.
 
-**Revenue** shows money collected, MRR and the **tax reserve**: 21% IVA plus 20% IRPF set aside, minus what you have moved to the tax account. It is a guide, not tax advice.
+**Revenue** shows MRR, total revenue (everything collected so far, ex-IVA) and the **tax reserve**: 21% IVA plus 20% IRPF set aside, minus what you have moved to the tax account. It is a guide, not tax advice.
 
 ## Sites
 

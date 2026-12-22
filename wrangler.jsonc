@@ -4,8 +4,8 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // No public address until Cloudflare Access covers the Worker. Then set workers_dev to true and deploy again.
-  "workers_dev": false,
+  // The workers.dev address is locked by Cloudflare Access (set in the dashboard). Previews stay off.
+  "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",

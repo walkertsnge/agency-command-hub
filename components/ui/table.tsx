@@ -29,7 +29,7 @@ export function Tr({ className, interactive = false, ...props }: ComponentProps<
     <tr
       className={cn(
         "border-b border-line last:border-b-0",
-        interactive && "transition-colors duration-150 hover:bg-amber-soft focus-within:bg-amber-soft",
+        interactive && "transition-colors duration-150 hover:bg-amber/5 focus-within:bg-amber/5",
         className,
       )}
       {...props}

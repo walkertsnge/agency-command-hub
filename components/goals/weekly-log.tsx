@@ -50,7 +50,7 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
         </p>
       </div>
       <div role="progressbar" aria-label={`${label}: team total`} aria-valuemin={0} aria-valuemax={Math.max(target, 1)} aria-valuenow={Math.min(total, Math.max(target, 1))} className="h-1.5 overflow-hidden rounded-pill bg-line-hi">
-        <div className="plan-fill h-full rounded-pill bg-ink" style={{ width: `${Math.min(100, (total / Math.max(target, 1)) * 100)}%` }} />
+        <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${Math.min(100, (total / Math.max(target, 1)) * 100)}%` }} />
       </div>
       <div className="flex items-end justify-between gap-4">
         <p className="text-[12px] text-ink-dim">
@@ -72,7 +72,7 @@ function Metric({ row, label, one, big }: { row: WeekRow; label: string; one: st
           type="button"
           onClick={() => add(1)}
           aria-label={`+1 ${one}`}
-          className={cn("flex-1 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber-soft active:bg-amber-soft", big ? "h-16 text-[24px]" : "h-11 text-[16px]")}
+          className={cn("flex-1 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber/25 active:bg-amber/35", big ? "h-16 text-[24px]" : "h-11 text-[16px]")}
         >
           +1
         </button>

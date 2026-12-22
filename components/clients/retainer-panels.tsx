@@ -214,11 +214,11 @@ function ReportDrawer({ r, business, whatsapp, onClose }: { r: ReportView; busin
               >
                 Copy link
               </Button>
-              <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-glass-edge-hi px-4 text-[14px] text-ink hover:border-amber pointer-coarse:h-11">
+              <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-glass-edge-hi px-4 text-[14px] text-ink hover:border-amber/50 pointer-coarse:h-11">
                 See it, or save as PDF
               </a>
               {whatsapp && !sent ? (
-                <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber bg-amber-soft px-4 text-[14px] text-amber hover:bg-amber-soft pointer-coarse:h-11">
+                <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber/60 bg-amber/10 px-4 text-[14px] text-amber hover:bg-amber/20 pointer-coarse:h-11">
                   Open WhatsApp
                 </a>
               ) : null}

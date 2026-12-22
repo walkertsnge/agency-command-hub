@@ -82,7 +82,7 @@ export function PlanForm({ startDate, checkpoints }: { startDate: string | null;
                         inputMode="decimal"
                         autoComplete="off"
                         aria-label={`${f.label} by day ${c.day}`}
-                        className="tabular h-9 w-28 rounded-xs border border-line-hi bg-bg px-2 text-ink focus:border-amber focus:outline-none pointer-coarse:h-11"
+                        className="tabular h-9 w-28 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-ink focus:border-amber focus:outline-none pointer-coarse:h-11"
                       />
                     </Td>
                   ))}

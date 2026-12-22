@@ -18,7 +18,7 @@ export function useToast() {
 }
 
 const bar: Record<Tone, string> = {
-  info: "bg-ink",
+  info: "bg-amber",
   ok: "bg-ok",
   warn: "bg-warn",
   danger: "bg-danger",

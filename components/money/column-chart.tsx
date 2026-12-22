@@ -58,7 +58,7 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
                   key={p.key}
                   tabIndex={0}
                   aria-label={`${p.longLabel}: ${series.map((s, i) => `${s.label} ${formatEur(p.values[i])}`).join(", ")}`}
-                  className="group relative flex h-full flex-1 justify-center gap-2 rounded-xs hover:bg-amber-soft focus-visible:z-10"
+                  className="group relative flex h-full flex-1 justify-center gap-2 rounded-xs hover:bg-amber/5 focus-visible:z-10"
                 >
                   {p.values.map((v, i) => (
                     <span key={series[i].key} aria-hidden className="relative h-full w-full max-w-6">

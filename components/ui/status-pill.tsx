@@ -3,10 +3,10 @@ import { cn } from "@/lib/cn";
 export type Status = "ok" | "warn" | "danger" | "info" | "neutral";
 
 const tone: Record<Status, string> = {
-  ok: "text-ok border-line-hi bg-transparent",
-  warn: "text-warn border-line-hi bg-transparent",
-  danger: "text-danger border-line-hi bg-transparent",
-  info: "text-ink border-line-hi",
+  ok: "text-ok border-ok/35 bg-ok/5",
+  warn: "text-warn border-warn/40 bg-warn/5",
+  danger: "text-danger border-danger/40 bg-danger/5",
+  info: "text-amber border-amber/40 bg-amber/5",
   neutral: "text-ink-dim border-line-hi",
 };
 

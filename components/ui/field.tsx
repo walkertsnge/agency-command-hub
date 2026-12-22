@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xs border bg-bg px-4 text-ink placeholder:text-ink-dim/70 " +
+  "w-full rounded-xs border bg-bg-deep/40 px-4 text-ink placeholder:text-ink-dim/70 " +
   "transition-colors duration-150 focus:border-amber focus:outline-none " +
   "disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint";
 

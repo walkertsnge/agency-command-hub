@@ -90,11 +90,11 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
                 title={`${p.name}: days ${p.start_day} to ${p.end_day} (${state === "done" ? "done" : state === "current" ? "current" : "ahead"})`}
                 className={cn(
                   "absolute inset-y-0 rounded-pill border",
-                  state === "done" ? "border-ink bg-ink" : state === "current" ? "hatch-amber overflow-hidden border-ink-dim" : "border-line-hi",
+                  state === "done" ? "border-gold bg-gold" : state === "current" ? "hatch-amber overflow-hidden border-amber/40" : "border-line-hi",
                 )}
                 style={{ left: `${left}%`, width: `calc(${width}% - 8px)` }}
               >
-                {state === "current" ? <span className="plan-fill absolute inset-y-0 left-0 bg-ink" style={{ width: `${plan.progress * 100}%` }} /> : null}
+                {state === "current" ? <span className="plan-fill absolute inset-y-0 left-0 bg-amber/45" style={{ width: `${plan.progress * 100}%` }} /> : null}
               </div>
             );
           })}
@@ -108,10 +108,10 @@ export function MissionStrip({ plan, gates, i = 0 }: { plan: PlanState; gates: G
                 title={`${g.label}: ${gateValueText(g)} · Source: ${g.source}`}
                 className={cn(
                   "flex h-7 items-center gap-2 rounded-pill border px-2 text-[12px]",
-                  g.met ? "border-ink text-ink" : "border-line-hi text-ink-dim",
+                  g.met ? "border-gold/50 text-ink" : "border-line-hi text-ink-dim",
                 )}
               >
-                <span aria-hidden className={g.met ? "text-ink" : undefined}>
+                <span aria-hidden className={g.met ? "text-gold" : undefined}>
                   {g.met ? "✓" : "○"}
                 </span>
                 {g.label}
@@ -150,7 +150,7 @@ function Sparkline({ points }: { points: number[] }) {
       role="img"
       aria-label={`MRR by week: ${points.map((p) => formatEur(p)).join(", ")}`}
     >
-      <polyline points={d} fill="none" stroke="var(--ink)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <polyline points={d} fill="none" stroke="var(--gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -177,7 +177,7 @@ function Headline({ label, cents, lastWeek, source }: { label: string; cents: nu
         </p>
       ) : (
         <>
-          <p className="tabular mt-2 text-hero leading-none font-medium text-ink" title={`Source: ${source}`}>
+          <p className="tabular mt-2 text-hero leading-none font-medium text-gold" title={`Source: ${source}`}>
             {formatEur(cents)}
           </p>
           <VsLastWeek now={cents} then={lastWeek} money className="mt-2 block" />
@@ -334,7 +334,7 @@ export function PipelinePanel({ stages, i = 3 }: { stages: PipelineStage[]; i?: 
       ) : (
         <>
           <p className="label">Open value</p>
-          <p className="tabular mt-2 text-[24px] leading-none font-medium text-ink" title="Source: sit-down and proposal clients, their package's build price">
+          <p className="tabular mt-2 text-[24px] leading-none font-medium text-gold" title="Source: sit-down and proposal clients, their package's build price">
             {formatEur(open)}
           </p>
           <ol aria-label="Clients by stage" className="mt-4 flex flex-col gap-2">
@@ -348,7 +348,7 @@ export function PipelinePanel({ stages, i = 3 }: { stages: PipelineStage[]; i?: 
                   <div className="flex items-center gap-2 text-[12px]">
                     <span className="w-[104px] shrink-0 truncate text-ink-dim">{s.label}</span>
                     <span className="h-1.5 flex-1 rounded-pill bg-line">
-                      <span className="plan-fill block h-full rounded-pill bg-ink" style={{ width: `${(s.count / max) * 100}%` }} />
+                      <span className="plan-fill block h-full rounded-pill bg-amber/70" style={{ width: `${(s.count / max) * 100}%` }} />
                     </span>
                     <span className="tabular w-5 shrink-0 text-right text-ink">{s.count}</span>
                     {s.stale ? (
@@ -437,7 +437,7 @@ export function BuildsPanel({ builds, i = 5 }: { builds: BuildRow[]; i?: number 
                     <div aria-hidden className="flex flex-1 gap-2">
                       {b.stages.map((f, k) => (
                         <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-[2px] bg-line">
-                          <span className="block h-full rounded-xs bg-ink" style={{ width: `${f * 100}%` }} />
+                          <span className="block h-full rounded-xs bg-amber" style={{ width: `${f * 100}%` }} />
                         </span>
                       ))}
                     </div>

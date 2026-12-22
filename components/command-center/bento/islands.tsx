@@ -20,7 +20,7 @@ const FINISH: Record<"action" | "edit" | "report", (id: string) => Promise<Actio
   report: markReportSent,
 };
 const stepButton =
-  "inline-flex h-8 shrink-0 items-center rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
+  "inline-flex h-8 shrink-0 items-center rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
 
 /** Next steps: one click finishes a step. A step that needs more than that (write the report) links to the work. */
 export function StepButton({ step: t }: { step: TodayItem }) {
@@ -131,7 +131,7 @@ export function OutreachBody({ metrics }: { metrics: OutreachMetric[] }) {
                   </span>
                 </div>
                 <div className="relative mt-2 h-1 rounded-pill bg-line">
-                  <div className="plan-fill h-full rounded-pill bg-ink" style={{ width: `${(r.actual / scale) * 100}%` }} />
+                  <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${(r.actual / scale) * 100}%` }} />
                   {r.target ? <span aria-hidden className="absolute -top-1 -bottom-1 w-px bg-ink" style={{ left: `${(r.target / scale) * 100}%` }} /> : null}
                 </div>
               </li>

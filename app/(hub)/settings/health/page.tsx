@@ -20,7 +20,7 @@ function Meter({ label, value, detail, pct, status, source }: { label: string; v
       <p className="tabular text-[24px] leading-none font-medium text-ink">{value}</p>
       {pct != null ? (
         <div className="h-2 w-full overflow-hidden rounded-xs bg-line" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <div className={status === "danger" ? "h-full rounded-xs bg-danger" : status === "warn" ? "hatch-warn h-full rounded-xs" : "h-full rounded-xs bg-ink-dim"} style={{ width: `${Math.max(pct, 1)}%` }} />
+          <div className={status === "danger" ? "h-full rounded-xs bg-danger" : status === "warn" ? "h-full rounded-xs bg-warn" : "h-full rounded-xs bg-amber"} style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
       ) : null}
       <p className="text-[12px] text-ink-dim">{detail}</p>

@@ -19,13 +19,13 @@ export function LoginForm() {
         type="email"
         autoComplete="email"
         required
-        className="h-11 rounded-xs border border-line-hi bg-bg px-4 text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none"
+        className="h-11 rounded-xs border border-line-hi bg-bg-deep/40 px-4 text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none"
         placeholder="you@agency.es"
       />
       <button
         type="submit"
         disabled={pending}
-        className="h-11 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber-soft disabled:opacity-50"
+        className="h-11 rounded-xs border border-amber bg-amber-soft font-medium text-amber transition-colors hover:bg-amber/25 disabled:opacity-50"
       >
         {pending ? "Sending…" : "Send magic link"}
       </button>

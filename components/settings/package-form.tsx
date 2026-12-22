@@ -9,7 +9,7 @@ import { savePackage } from "@/lib/settings-actions";
 export type PackageRow = { id: string; name: string; build_cents: number; monthly_cents: number; min_term_months: number; active: boolean };
 
 const euros = (cents: number) => String(cents / 100);
-const cell = "h-9 w-full rounded-xs border border-line-hi bg-bg px-2 text-ink tabular focus:border-amber focus:outline-none";
+const cell = "h-9 w-full rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-ink tabular focus:border-amber focus:outline-none";
 
 /** One package per row, saved on its own, so a typo in one price never touches the others. */
 export function PackageForm({ pkg }: { pkg: PackageRow }) {

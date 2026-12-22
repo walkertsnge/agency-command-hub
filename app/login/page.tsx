@@ -14,16 +14,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="grid min-h-dvh place-items-center px-6">
       <div aria-hidden className="login-backdrop pointer-events-none fixed inset-0 -z-[3]" />
       <section className="glass w-full max-w-sm p-8">
-        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 rounded-xs bg-ink" />Command Hub</p>
+        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 rounded-xs bg-amber" />Command Hub</p>
         <h1 className="mt-4 text-[32px] font-semibold tracking-[-0.02em] text-ink">Sign in</h1>
         <p className="mt-2 mb-6 text-ink-dim">Team members only. We email you a one-time link.</p>
         {removed ? (
-          <p role="alert" className="mb-4 rounded-xs border border-line-hi bg-transparent px-4 py-2 text-[14px] text-warn">
+          <p role="alert" className="mb-4 rounded-xs border border-warn/40 bg-warn/5 px-4 py-2 text-[14px] text-warn">
             Your access to the hub was removed. Ask the owner if you need it back.
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="mb-4 rounded-xs border border-line-hi bg-transparent px-4 py-2 text-[14px] text-danger">
+          <p role="alert" className="mb-4 rounded-xs border border-danger/40 bg-danger/5 px-4 py-2 text-[14px] text-danger">
             That link has expired or was already used. Request a new one.
           </p>
         ) : null}

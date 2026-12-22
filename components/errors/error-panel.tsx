@@ -17,7 +17,7 @@ export function ErrorPanel({ error, retry, home = true }: { error: unknown; retr
   }, [digest, message, detail]);
 
   return (
-    <div role="alert" className="mx-auto my-16 flex max-w-lg flex-col items-start gap-4 rounded-lg border border-line-hi bg-glass-solid px-6 py-8">
+    <div role="alert" className="mx-auto my-16 flex max-w-lg flex-col items-start gap-4 rounded-lg border border-danger/40 bg-glass-solid px-6 py-8">
       <p className="label text-danger">Something went wrong</p>
       <h1 className="text-[24px] font-medium text-ink">This page could not load.</h1>
       <p className="text-[14px] text-ink-dim">
@@ -27,7 +27,7 @@ export function ErrorPanel({ error, retry, home = true }: { error: unknown; retr
       <div className="mt-2 flex gap-2">
         <Button variant="primary" onClick={() => retry()}>Try again</Button>
         {home ? (
-          <Link href="/" className="inline-flex h-10 items-center rounded-xs border border-glass-edge-hi px-4 text-[14px] text-ink hover:border-amber">
+          <Link href="/" className="inline-flex h-10 items-center rounded-xs border border-glass-edge-hi px-4 text-[14px] text-ink hover:border-amber/50">
             Command Center
           </Link>
         ) : null}

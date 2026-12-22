@@ -26,12 +26,12 @@ export function RankLadder({ ranks, currentPosition, bestPosition }: { ranks: Ra
                     title={`${rankName(r)}: ${formatEur(r.mrr_cents)} a month ex-IVA · ${state}`}
                     className={cn(
                       "flex flex-col items-center rounded-lg border px-2 pt-2 pb-2 text-center",
-                      r.position === currentPosition ? "border-ink bg-transparent" : r.position === next ? "border-dashed border-line-hi" : "border-transparent",
+                      r.position === currentPosition ? "border-gold/60 bg-gold/5" : r.position === next ? "border-dashed border-line-hi" : "border-transparent",
                     )}
                   >
                     <RankBadge position={r.position} size={top ? 200 : 104} dimmed={!reached} className="h-auto max-w-full" />
                     {top ? null : <span className="text-[14px] text-ink">Level {r.level}</span>}
-                    <span className={cn("tabular text-[14px]", reached ? "text-ink" : "text-ink-dim")}>{formatEur(r.mrr_cents)}</span>
+                    <span className={cn("tabular text-[14px]", reached ? "text-gold" : "text-ink-dim")}>{formatEur(r.mrr_cents)}</span>
                     <span className={cn("text-[12px] text-ink-dim", state === "Not reached yet" && "sr-only")}>{state}</span>
                   </li>
                 );

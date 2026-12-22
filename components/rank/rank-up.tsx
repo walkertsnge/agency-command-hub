@@ -51,7 +51,7 @@ export function RankUp({ id, rank, next, remember = true }: { id: string; rank: 
         e.preventDefault();
         close();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-6 text-center text-ink backdrop-blur-md"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg-deep/90 p-6 text-center text-ink backdrop-blur-md"
     >
       <div className="flex min-h-full flex-col items-center justify-center">
         <motion.div initial={reduced ? false : { opacity: 0, scale: 0.55, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
@@ -63,7 +63,7 @@ export function RankUp({ id, rank, next, remember = true }: { id: string; rank: 
             You reached {rankName(rank)}
           </h2>
           <p className="tabular mt-4 text-ink-dim">
-            <span className="text-ink">{formatEur(rank.mrr_cents)}</span> a month.
+            <span className="text-gold">{formatEur(rank.mrr_cents)}</span> a month.
             {next ? (
               <>
                 {" "}

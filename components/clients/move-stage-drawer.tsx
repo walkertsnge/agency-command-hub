@@ -109,7 +109,7 @@ function MoveForm({ client, to, packages, onClose, onMoved }: Omit<Props, "clien
               options={Object.entries(MANDATE_LABEL).map(([value, label]) => ({ value, label }))}
             />
             {mandateMissing ? (
-              <div role="alert" className="rounded-xs border border-line-hi bg-transparent px-4 py-2 text-[14px]" data-testid="mandate-warning">
+              <div role="alert" className="rounded-xs border border-warn/50 bg-warn/5 px-4 py-2 text-[14px]" data-testid="mandate-warning">
                 <p className="font-medium text-warn">SEPA mandate not active</p>
                 <p className="mt-2 text-ink-dim">The mandate is signed at kickoff, before any work starts. You can still move to Won; the next action becomes getting it signed.</p>
               </div>

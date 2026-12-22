@@ -122,7 +122,7 @@ export default async function RevenuePage() {
           <section aria-label="Tax reserve" className="panel flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-6" data-testid="tax-reserve">
             <div>
               <h2 className="text-[20px]">Tax reserve</h2>
-              <p className="tabular mt-2 text-[32px] leading-none font-medium text-ink">{reserve == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(reserve)}</p>
+              <p className="tabular mt-2 text-[32px] leading-none font-medium text-gold">{reserve == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(reserve)}</p>
               <p className="mt-2 max-w-prose text-[14px] text-ink-dim">Still to set aside: 21% IVA plus 20% IRPF on everything collected, minus what you have moved. A guide, not tax advice.</p>
             </div>
             <ReserveTransferButton suggestedCents={reserve ?? 0} />
@@ -150,7 +150,7 @@ export default async function RevenuePage() {
                       <Td className="tabular text-ink-dim">{formatDate(p.accepted_at!)}</Td>
                       <Td numeric>{p.depositGross ? formatEur(p.depositGross) : <span className="text-ink-dim">Paid</span>}</Td>
                       <Td numeric>{p.balanceGross ? formatEur(p.balanceGross) : <span className="text-ink-dim">Paid</span>}</Td>
-                      <Td numeric className="text-ink">
+                      <Td numeric className="text-gold">
                         {formatEur(p.totalGross)}
                       </Td>
                     </Tr>

@@ -145,7 +145,7 @@ function StageArcs({ slots }: { slots: Slot[] }) {
             {pipelineOn ? (
               <Html position={[Math.cos(mid) * (a.r + 0.35), 0, Math.sin(mid) * (a.r + 0.35)]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
                 <span className="hud-label whitespace-nowrap text-ink">
-                  {a.label} <span className="text-ink">{a.count}</span>
+                  {a.label} <span className="text-amber">{a.count}</span>
                 </span>
               </Html>
             ) : null}
@@ -336,7 +336,7 @@ function HudLabels({ slots }: { slots: Slot[] }) {
               {leader ? <span aria-hidden className="absolute top-full left-0 block h-px w-6 origin-left rotate-[135deg] bg-ink-dim" /> : null}
               <p className="hud-label whitespace-nowrap">
                 {leader ? <span className="text-ink">{l.text} </span> : null}
-                {l.value ? <span className={"gold" in l && l.gold ? "text-ink" : ("tone" in l && l.tone) || "text-ink-dim"}>{l.value}</span> : null}
+                {l.value ? <span className={"gold" in l && l.gold ? "text-gold" : ("tone" in l && l.tone) || "text-ink-dim"}>{l.value}</span> : null}
               </p>
             </div>
           </Html>

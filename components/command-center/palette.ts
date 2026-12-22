@@ -7,9 +7,9 @@ import type { Stage } from "@/lib/pipeline";
 export const SCENE = {
   bg: "#050505", deep: "#050505", veil: "#0b0b0b", rune: "#6b6b6b",
   rock: "#111111", ground: "#040404",
-  amber: "#ececec", gold: "#ececec", ember: "#4a4a4a",
-  ink: "#ececec", dim: "#9c9c9c", faint: "#2e2e2e",
-  ok: "#9c9c9c", warn: "#ececec", danger: "#ececec",
+  amber: "#d9d9d9", gold: "#fafafa", ember: "#4a4a4a",
+  ink: "#ececec", dim: "#9c9c9c", faint: "#555555",
+  ok: "#8fcfae", warn: "#e0a878", danger: "#ec8086",
 } as const;
 
 /** How a client node is drawn: its colour, its opacity, and whether it is a hollow ring (parked). */

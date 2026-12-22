@@ -57,7 +57,7 @@ export function BrandAssets({ clientId, assets, brandColoursNote }: { clientId: 
 
   return (
     <div className="flex flex-col gap-6">
-      <p role="note" className="rounded-xs border border-line-hi bg-transparent px-4 py-2 text-[14px] text-ink">
+      <p role="note" className="rounded-xs border border-warn/50 bg-warn/5 px-4 py-2 text-[14px] text-ink">
         <span className="font-medium text-warn">Hard rule: </span>
         never present AI-generated imagery as the client&apos;s real premises, staff or work. Only photos marked “real and approved” go on their site as theirs.
       </p>

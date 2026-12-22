@@ -77,7 +77,7 @@ export function EngineDemo({ scene }: { scene: SceneData }) {
             const pick = scene.clients.filter((c) => c.stage !== "lost");
             frame.pulses.push(pick.length ? pick[Math.floor(Math.random() * pick.length)].id : null);
           }}
-          className="h-9 rounded-pill border border-glass-edge-hi px-4 text-[14px] text-ink-dim transition-colors hover:border-amber hover:text-ink"
+          className="h-9 rounded-pill border border-glass-edge-hi px-4 text-[14px] text-ink-dim transition-colors hover:border-amber/50 hover:text-ink"
         >
           Fire a pulse
         </button>

@@ -97,7 +97,7 @@ function Fact({ label, note, children }: { label: string; note?: string; childre
   return (
     <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className="tabular mt-2 text-[20px] leading-7 text-ink">
+      <dd className="tabular mt-2 text-[20px] leading-7 text-gold">
         {children}
         {note ? <span className="mt-0 block text-[12px] leading-4 text-ink-dim">{note}</span> : null}
       </dd>

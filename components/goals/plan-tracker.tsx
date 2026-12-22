@@ -67,7 +67,7 @@ export function PlanTracker({
           const left = day == null ? null : p.end_day - day;
           const open = p.gate.filter((g) => !gates[g.key]?.met).length;
           return (
-            <li key={p.key} className={cn("panel flex flex-col gap-4 p-6", state === "current" && "border-ink")} data-phase={p.key} aria-current={state === "current" ? "step" : undefined}>
+            <li key={p.key} className={cn("panel flex flex-col gap-4 p-6", state === "current" && "border-amber/50")} data-phase={p.key} aria-current={state === "current" ? "step" : undefined}>
               <div>
                 <p className="label">
                   Phase {k + 1} · days {p.start_day}–{p.end_day} · {state === "current" ? "now" : state}
@@ -85,7 +85,7 @@ export function PlanTracker({
                     <li key={g.key} data-gate={g.key} title={COUNTED.has(g.metric) ? "Source: counted from the hub's own rows" : "Source: entered by hand"}>
                       <div className="flex items-baseline justify-between gap-4 text-[14px]">
                         <span className={st.met ? "text-ink" : "text-ink-dim"}>
-                          <span aria-hidden className={st.met ? "text-ink" : undefined}>
+                          <span aria-hidden className={st.met ? "text-gold" : undefined}>
                             {st.met ? "✓" : "○"}{" "}
                           </span>
                           {g.label}
@@ -98,7 +98,7 @@ export function PlanTracker({
                         )}
                       </div>
                       <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-pill bg-line-hi">
-                        <div className="plan-fill h-full rounded-pill bg-ink" style={{ width: `${Math.min(100, ((st.value ?? 0) / Math.max(g.target, 1)) * 100)}%` }} />
+                        <div className="plan-fill h-full rounded-pill bg-amber" style={{ width: `${Math.min(100, ((st.value ?? 0) / Math.max(g.target, 1)) * 100)}%` }} />
                       </div>
                     </li>
                   );
@@ -107,7 +107,7 @@ export function PlanTracker({
               {state === "current" && left != null && left <= 3 && open > 0 ? (
                 <div className="mt-auto border-t border-line pt-4 text-[14px]">
                   <p className="text-ink">
-                    <span aria-hidden className="text-ink">
+                    <span aria-hidden className="text-amber">
                       {STATUS_GLYPH.info}{" "}
                     </span>
                     {left < 0 ? `The gate was due ${-left} day${left === -1 ? "" : "s"} ago` : left === 0 ? "The gate is today" : `${left} day${left === 1 ? "" : "s"} to the gate`}, {open} of {p.gate.length} still open.
@@ -140,10 +140,10 @@ export function PlanTracker({
                     {c.clients ?? "–"}
                     {c.note ? <span className="text-ink-dim"> ({c.note})</span> : null}
                   </Td>
-                  <Td numeric className="text-ink">
+                  <Td numeric className="text-gold">
                     {c.collectedCents == null ? "–" : formatEur(c.collectedCents)}
                   </Td>
-                  <Td numeric className="text-ink">
+                  <Td numeric className="text-gold">
                     {c.mrrCents == null ? "–" : formatEur(c.mrrCents)}
                   </Td>
                   <Td>{c.activity}</Td>

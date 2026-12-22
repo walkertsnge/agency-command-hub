@@ -92,7 +92,7 @@ export function Checklist({
         const locked = stageNo === 7 && !signedOff;
         return (
           <section key={stageNo} aria-labelledby={`stage-${stageNo}`}>
-            {showGroup && stage.group ? <p className="label mb-4 text-ink">{GROUP_LABEL[stage.group] ?? stage.group}</p> : null}
+            {showGroup && stage.group ? <p className="label mb-4 text-signal">{GROUP_LABEL[stage.group] ?? stage.group}</p> : null}
             <div className="mb-2 flex items-baseline justify-between gap-4 border-b border-line pb-2">
               <h3 id={`stage-${stageNo}`} className="text-[16px] text-ink">
                 <span className="tabular mr-2 text-ink-dim">{String(stageNo).padStart(2, "0")}</span>

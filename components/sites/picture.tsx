@@ -71,7 +71,7 @@ export function Preview({ src, name, className }: { src: string | null; name: st
     .filter(Boolean)
     .join("");
   return (
-    <div className={cn("relative aspect-[16/10] overflow-hidden rounded-xs border border-line bg-bg", className)}>
+    <div className={cn("relative aspect-[16/10] overflow-hidden rounded-xs border border-line bg-bg-deep/40", className)}>
       {src ? (
         // Signed, short-lived URLs from our own storage: next/image would cache them past expiry.
         // eslint-disable-next-line @next/next/no-img-element

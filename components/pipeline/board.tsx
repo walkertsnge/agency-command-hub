@@ -25,6 +25,7 @@ import { formatEur } from "@/lib/format";
 import { STAGE_LABEL, STAGES, type Stage } from "@/lib/pipeline";
 import { CardBody, DraggableCard } from "./card";
 
+const WON: Stage[] = ["won", "building", "live"];
 
 function Column({ stage, cards, onMove, landed }: { stage: Stage; cards: PipelineCard[]; onMove: (c: PipelineCard) => void; landed: string | null }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
@@ -34,10 +35,10 @@ function Column({ stage, cards, onMove, landed }: { stage: Stage; cards: Pipelin
     <section
       aria-labelledby={`col-${stage}`}
       data-testid={`column-${stage}`}
-      className={cn("flex w-[272px] shrink-0 flex-col rounded-xl border bg-bg", isOver ? "border-amber" : "border-line", quiet && "opacity-80")}
+      className={cn("flex w-[272px] shrink-0 flex-col rounded-xl border bg-bg/60", isOver ? "border-amber" : "border-line", quiet && "opacity-80")}
     >
       <header className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-2">
-        <h2 id={`col-${stage}`} className={cn("text-[14px] font-medium", "text-ink")}>
+        <h2 id={`col-${stage}`} className={cn("text-[14px] font-medium", WON.includes(stage) ? "text-amber" : "text-ink")}>
           {STAGE_LABEL[stage]}
           <span className="tabular ml-2 text-[12px] font-normal text-ink-dim">{cards.length}</span>
         </h2>

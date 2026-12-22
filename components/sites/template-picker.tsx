@@ -62,7 +62,7 @@ export function TemplatePicker({ siteId, chosenId, ranked, hasIntake }: { siteId
       ) : (
         <div className="flex flex-col gap-4">
           {chosen ? (
-            <div className="flex flex-col gap-2 rounded-xs border border-ink bg-transparent p-4" data-testid="chosen-template">
+            <div className="flex flex-col gap-2 rounded-xs border border-amber/50 bg-amber-soft/40 p-4" data-testid="chosen-template">
               <p className="label">Chosen</p>
               <Option r={chosen} />
               <div className="flex flex-wrap gap-2">

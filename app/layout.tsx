@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Saira } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Saira } from "next/font/google";
 import { HydrationMark } from "@/components/hydration-mark";
 import { BOOT_DECIDER_SCRIPT } from "@/lib/boot-script";
 import "./globals.css";
@@ -19,6 +19,13 @@ const plex = IBM_Plex_Sans({
   weight: ["300", "400", "500"],
 });
 
+// IBM Plex Mono for every number, ID, date and timestamp.
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+});
+
 export const metadata: Metadata = {
   title: { default: "Command Hub", template: "%s · Command Hub" },
   description: "Agency Command Hub",
@@ -30,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${saira.variable} ${plex.variable} h-full antialiased`}
+      className={`${saira.variable} ${plex.variable} ${plexMono.variable} h-full antialiased`}
     >
       <head>
         {/* Decides before first paint whether the boot sequence plays (see lib/boot-script.ts). */}

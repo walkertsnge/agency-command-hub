@@ -79,7 +79,7 @@ export default async function BuildPage({ params, searchParams }: PageProps<"/cl
           ) : null}
         </div>
         <div className="mb-6 h-2 w-full overflow-hidden rounded-xs bg-line" aria-hidden>
-          <div className="h-full rounded-xs bg-ink transition-[width] duration-500" style={{ width: `${pct?.pct ?? 0}%` }} />
+          <div className="h-full rounded-xs bg-signal transition-[width] duration-500" style={{ width: `${pct?.pct ?? 0}%` }} />
         </div>
         {items.length ? (
           <Checklist

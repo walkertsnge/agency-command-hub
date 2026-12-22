@@ -58,7 +58,7 @@ export function CardBody({ card, onMove, dragHandle }: { card: PipelineCard; onM
           <span className="sr-only">{`${c.touches} of 3 follow-up touches`}</span>
           <span aria-hidden className="flex gap-2">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={cn("size-2 rounded-xs border", i < c.touches ? "border-ink bg-ink" : "border-line-hi")} />
+              <span key={i} className={cn("size-2 rounded-xs border", i < c.touches ? "border-amber bg-amber" : "border-line-hi")} />
             ))}
           </span>
           <span aria-hidden className="tabular">{c.touches}/3</span>

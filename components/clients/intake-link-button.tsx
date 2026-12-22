@@ -91,7 +91,7 @@ function LinkPanel({ link }: { link: IntakeLink }) {
             href={whatsappLink(link.whatsapp, message)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center rounded-xs border border-amber bg-amber-soft px-4 text-[14px] text-amber hover:bg-amber-soft"
+            className="inline-flex h-10 items-center rounded-xs border border-amber/60 bg-amber/10 px-4 text-[14px] text-amber hover:bg-amber/20"
           >
             Open WhatsApp
           </a>

@@ -149,7 +149,7 @@ export function IgnitionCaption() {
     return () => window.clearTimeout(id);
   }, [text, shown]);
   return (
-    <p role="status" aria-live="polite" className="tabular mt-2 min-h-5 text-[14px] text-ink">
+    <p role="status" aria-live="polite" className="tabular mt-2 min-h-5 text-[14px] text-gold">
       {text ? text.slice(0, shown) : null}
     </p>
   );

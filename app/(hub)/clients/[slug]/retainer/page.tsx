@@ -67,7 +67,7 @@ export default async function RetainerPage({ params }: PageProps<"/clients/[slug
 
   const facts = [
     { k: "Package", v: client.packages?.name ?? "Not chosen", source: "client record" },
-    { k: "Monthly", v: sub ? <span className="text-ink">{formatEur(sub.monthly_cents)}</span> : "No direct debit yet", source: "subscriptions" },
+    { k: "Monthly", v: sub ? <span className="text-gold">{formatEur(sub.monthly_cents)}</span> : "No direct debit yet", source: "subscriptions" },
     { k: "Contract start", v: sub?.started_at ? formatDate(sub.started_at) : "No data yet", source: "subscriptions" },
     { k: "Minimum term until", v: sub?.min_term_end ? formatDate(sub.min_term_end) : sub ? "No minimum" : "No data yet", source: "subscriptions" },
     ...(sub?.canceled_at ? [{ k: "Ended", v: formatDate(sub.canceled_at), source: "subscriptions" }] : []),

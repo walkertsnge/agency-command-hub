@@ -28,7 +28,7 @@ export function GateInput({ gateKey, label, target, value }: { gateKey: string; 
         Done
       </label>
     );
-  const step = "grid size-7 place-items-center rounded-xs border border-line-hi text-ink-dim hover:border-amber hover:text-ink disabled:text-ink-faint pointer-coarse:size-11";
+  const step = "grid size-7 place-items-center rounded-xs border border-line-hi text-ink-dim hover:border-amber/50 hover:text-ink disabled:text-ink-faint pointer-coarse:size-11";
   return (
     <span className="flex shrink-0 items-center gap-2">
       <button type="button" aria-label={`One less: ${label}`} disabled={pending || v === 0} onClick={() => save(v - 1)} className={step}>

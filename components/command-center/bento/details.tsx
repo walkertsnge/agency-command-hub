@@ -70,7 +70,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
                   const check = k === plan.current ? gateChecks.find((c) => c.key === g.key) : undefined;
                   return (
                     <li key={g.key} className="flex items-baseline gap-2 text-[14px]" title={check ? `Source: ${check.source}` : undefined}>
-                      <span aria-hidden className={check?.met ? "text-ink" : "text-ink-dim"}>
+                      <span aria-hidden className={check?.met ? "text-gold" : "text-ink-dim"}>
                         {check?.met ? "✓" : "○"}
                       </span>
                       <span className={check?.met ? "text-ink" : "text-ink-dim"}>{g.label}</span>
@@ -99,13 +99,13 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
     revenue: (
       <div className="flex flex-col gap-4">
         <dl>
-          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-ink">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
-          <Row k="Total revenue" v={r.collectedToDate == null ? none : <span className="text-ink">{formatEur(splitTotal(r.collectedToDate)!)}</span>} source="payments, all time, ex-IVA" />
+          <Row k="MRR" v={r.mrrCents == null ? none : <span className="text-gold">{formatEur(r.mrrCents)}</span>} source="active subscriptions" />
+          <Row k="Total revenue" v={r.collectedToDate == null ? none : <span className="text-gold">{formatEur(splitTotal(r.collectedToDate)!)}</span>} source="payments, all time, ex-IVA" />
           <Row k="Rank" v={rankName(r.rank.current)} source="MRR against the rank ladder" />
           <Row k="Highest rank reached" v={rankName(rankHistory.best)} source="rank history" />
           {r.rank.next ? <Row k={`To ${rankName(r.rank.next)}`} v={`${formatEur(r.rank.toGoCents)} a month`} source="rank ladder" /> : null}
           <Row k="Active clients" v={formatInt(r.activeClients)} source="clients in Won, Building or Live" />
-          <Row k="Open pipeline at package prices" v={<span className="text-ink">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
+          <Row k="Open pipeline at package prices" v={<span className="text-gold">{formatEur(r.pipelineCents)}</span>} source="sit-down and proposal clients, package build price" />
         </dl>
         <Section title="Collected this month">
           <dl>
@@ -121,7 +121,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
               {r.mrrByWeek.map((c, k) => (
                 <li key={k} className="flex justify-between py-0 text-[14px]">
                   <span className="text-ink-dim">Week {k + 1}</span>
-                  <span className="tabular text-ink">{formatEur(c)}</span>
+                  <span className="tabular text-gold">{formatEur(c)}</span>
                 </li>
               ))}
             </ol>
@@ -180,7 +180,7 @@ export function focusDetails(cc: CommandCenterData): Record<DatasetKey, ReactNod
               <td className="py-2 text-ink">{s.label}</td>
               <td className="tabular py-2 text-right">{s.count}</td>
               <td className={cn("tabular py-2 text-right", s.stale ? "text-warn" : "text-ink-dim")}>{s.stale ? `${STATUS_GLYPH.warn} ${s.stale}` : "0"}</td>
-              <td className="tabular py-2 text-right text-ink" title="Source: package build price">
+              <td className="tabular py-2 text-right text-gold" title="Source: package build price">
                 {s.valueCents ? formatEur(s.valueCents) : "–"}
               </td>
               <td className="tabular py-2 text-right text-ink-dim">{k < pipeline.length - 1 && reached[k] ? `${Math.round((reached[k + 1] / reached[k]) * 100)}%` : "–"}</td>

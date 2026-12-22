@@ -72,7 +72,7 @@ export function ProposalsPanel({ client, proposals, packages, whatsapp }: { clie
       </div>
 
       {needsWon ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line-hi bg-transparent px-4 py-2" data-testid="confirm-won">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-ok/35 bg-ok/5 px-4 py-2" data-testid="confirm-won">
           <p className="text-[14px] text-ink">{accepted.acceptedName} accepted. Confirm to move the card to Won.</p>
           <Button size="sm" variant="primary" onClick={() => setConfirming(true)}>
             Confirm Won
@@ -93,7 +93,7 @@ export function ProposalsPanel({ client, proposals, packages, whatsapp }: { clie
                   </p>
                   <p className="mt-2 text-[14px] text-ink-dim">{history(p)}</p>
                 </div>
-                <p className="tabular text-[14px] text-ink">
+                <p className="tabular text-[14px] text-gold">
                   {formatEur(p.buildCents)}
                   {p.monthlyCents ? ` + ${formatEur(p.monthlyCents)}/mo` : ""}
                   <span className="block text-[12px] text-ink-dim">{`${formatEur(withIva(p.buildCents).totalCents)}${p.monthlyCents ? ` + ${formatEur(withIva(p.monthlyCents).totalCents)}/mo` : ""} with IVA`}</span>
@@ -147,7 +147,7 @@ function Actions({ p, business, whatsapp, onEdit, onCheck }: { p: ProposalView; 
         aria-label="Proposal link"
         data-testid="proposal-url"
         onFocus={(e) => e.currentTarget.select()}
-        className="tabular h-8 min-w-0 flex-1 basis-60 rounded-xs border border-line-hi bg-bg px-2 text-[12px] text-ink-dim pointer-coarse:min-h-11"
+        className="tabular h-8 min-w-0 flex-1 basis-60 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-[12px] text-ink-dim pointer-coarse:min-h-11"
       />
       <Button
         size="sm"
@@ -163,7 +163,7 @@ function Actions({ p, business, whatsapp, onEdit, onCheck }: { p: ProposalView; 
         Copy link
       </Button>
       {whatsapp ? (
-        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber bg-amber-soft px-4 text-[14px] text-amber hover:bg-amber-soft pointer-coarse:min-h-11">
+        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-xs border border-amber/60 bg-amber-soft px-4 text-[14px] text-amber hover:bg-amber/25 pointer-coarse:min-h-11">
           Write on WhatsApp
         </a>
       ) : null}

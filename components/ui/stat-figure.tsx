@@ -36,7 +36,7 @@ export function StatFigure({ label, value, format = "int", previous, source, siz
       {value == null ? (
         <p className="tabular text-[16px] text-ink-dim">No data yet</p>
       ) : (
-        <p className={cn("tabular leading-none tracking-tight", format === "eur" ? "text-ink" : "text-ink", size === "hero" ? "text-hero font-medium" : "text-[32px] font-medium")}>
+        <p className={cn("tabular leading-none tracking-tight", format === "eur" ? "text-gold" : "text-ink", size === "hero" ? "text-hero font-medium" : "text-[32px] font-medium")}>
           <CountUp value={value} format={format} />
         </p>
       )}

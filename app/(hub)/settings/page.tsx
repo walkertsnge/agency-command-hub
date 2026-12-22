@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <ul className="max-w-2xl border border-line bg-glass-solid">
+      <ul className="max-w-2xl rounded-xl border border-line bg-glass-solid">
         {rows.map((r) => (
           <li key={r.label} className="border-b border-line last:border-b-0">
             <Link href={r.href} className="panel-interactive relative flex items-center justify-between px-4 py-2 hover:bg-glass-2">

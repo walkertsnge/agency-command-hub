@@ -41,7 +41,7 @@ export default async function GoalsPage() {
               {rankName(current)}
             </p>
             <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: active subscriptions">
-              {g.rank.mrrCents == null ? "MRR: no data yet" : <span className="text-ink">{formatEur(g.rank.mrrCents)}</span>}
+              {g.rank.mrrCents == null ? "MRR: no data yet" : <span className="text-gold">{formatEur(g.rank.mrrCents)}</span>}
               {g.rank.mrrCents == null ? null : " a month"}
               {best && best.position > (current?.position ?? 0) ? ` · highest so far: ${rankName(best)}` : null}
             </p>
@@ -61,7 +61,7 @@ export default async function GoalsPage() {
             </div>
             <div title="Source: payments that are not retainers, all time, ex-IVA">
               <dt className="label">Build income</dt>
-              <dd className="tabular mt-2 text-[24px] font-medium text-ink">{g.builds.incomeCents == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(g.builds.incomeCents)}</dd>
+              <dd className="tabular mt-2 text-[24px] font-medium text-gold">{g.builds.incomeCents == null ? <span className="text-[16px] text-ink-dim">No data yet</span> : formatEur(g.builds.incomeCents)}</dd>
             </div>
           </dl>
         </section>

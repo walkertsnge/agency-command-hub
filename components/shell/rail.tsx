@@ -30,7 +30,7 @@ function NavList({ id, onNavigate }: { id: string; onNavigate?: () => void }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative mx-2 flex h-10 items-center rounded-xs px-4 text-[14px] transition-colors duration-(--dur-hover)",
-                active ? "bg-amber-soft text-ink" : "text-ink-dim hover:bg-amber-soft hover:text-ink",
+                active ? "bg-amber-soft text-ink" : "text-ink-dim hover:bg-amber/5 hover:text-ink",
               )}
             >
               {active ? (
@@ -52,7 +52,7 @@ function SearchButton({ className }: { className?: string }) {
       type="button"
       onClick={open}
       className={cn(
-        "flex h-10 items-center justify-between gap-2 rounded-xs border border-glass-edge bg-bg px-4 text-[14px] text-ink-dim transition-colors hover:border-glass-edge-hi hover:text-ink",
+        "flex h-10 items-center justify-between gap-2 rounded-xs border border-glass-edge bg-bg-deep/40 px-4 text-[14px] text-ink-dim transition-colors hover:border-glass-edge-hi hover:text-ink",
         className,
       )}
     >
@@ -68,13 +68,13 @@ function AlertsLink({ count }: { count: number | null }) {
     <Link
       href="/#alerts"
       title={count == null ? undefined : "Source: alerts (unresolved, not snoozed)"}
-      className="mx-2 flex h-10 items-center justify-between rounded-xs px-4 text-[14px] text-ink-dim hover:bg-amber-soft hover:text-ink"
+      className="mx-2 flex h-10 items-center justify-between rounded-xs px-4 text-[14px] text-ink-dim hover:bg-amber/5 hover:text-ink"
     >
       <span>Alerts</span>{" "}
       <span
         className={cn(
           "tabular min-w-6 rounded-pill border px-2 text-center text-[12px]",
-          count && count > 0 ? "border-line-hi text-warn" : "border-line-hi text-ink-dim",
+          count && count > 0 ? "border-warn/50 text-warn" : "border-line-hi text-ink-dim",
         )}
       >
         {count ?? "–"}
@@ -107,7 +107,7 @@ function MobileQuickAdd() {
       type="button"
       onClick={open}
       aria-label="Quick add lead"
-      className="grid size-11 place-items-center rounded-xs border border-ink bg-ink text-bg hover:bg-ink-dim"
+      className="grid size-11 place-items-center rounded-xs border border-ink bg-ink text-bg hover:bg-amber"
     >
       <svg aria-hidden viewBox="0 0 12 12" className="size-3">
         <path d="M6 0v12M0 6h12" stroke="currentColor" strokeWidth="1.4" />

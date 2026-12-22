@@ -41,11 +41,11 @@ export default async function CommandCenter() {
           {rankName(current)}
         </p>
         <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: subscriptions (active retainers)">
-          {scene.mrrCents == null ? "MRR: no data yet" : <span className="text-[16px] text-ink">{formatEur(scene.mrrCents)}</span>}
+          {scene.mrrCents == null ? "MRR: no data yet" : <span className="text-[16px] text-gold">{formatEur(scene.mrrCents)}</span>}
           {scene.mrrCents == null ? null : " a month"}
         </p>
         <p className="tabular mt-2 text-[14px] text-ink-dim" title="Source: payments, all time, ex-IVA" data-testid="hero-total">
-          {total == null ? "Total revenue: no data yet" : <span className="text-[16px] text-ink">{formatEur(total)}</span>}
+          {total == null ? "Total revenue: no data yet" : <span className="text-[16px] text-gold">{formatEur(total)}</span>}
           {total == null ? null : " total revenue"}
         </p>
         {next ? (

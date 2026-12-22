@@ -76,7 +76,7 @@ export function PaymentsTable({ rows, canDelete = false, showClient = false, emp
               <Td numeric className="text-ink-dim">
                 {formatEurExact(p.iva_cents)}
               </Td>
-              <Td numeric className="text-ink">
+              <Td numeric className="text-gold">
                 {formatEurExact(p.amount_cents + p.iva_cents)}
               </Td>
               <Td>
@@ -133,7 +133,7 @@ function FacturaCell({ id, value }: { id: string; value: string | null }) {
       maxLength={60}
       placeholder="Not set"
       spellCheck={false}
-      className="tabular h-8 w-32 rounded-xs border border-line-hi bg-bg px-2 text-[14px] text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none pointer-coarse:min-h-11"
+      className="tabular h-8 w-32 rounded-xs border border-line-hi bg-bg-deep/40 px-2 text-[14px] text-ink placeholder:text-ink-dim focus:border-amber focus:outline-none pointer-coarse:min-h-11"
     />
   );
 }

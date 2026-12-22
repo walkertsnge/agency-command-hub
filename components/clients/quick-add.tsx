@@ -97,7 +97,7 @@ function QuickAddDrawer({ onClose }: { onClose: () => void }) {
                 key={id}
                 className={cn(
                   "flex h-12 cursor-pointer items-center justify-center rounded-xs border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber",
-                  track === id ? "border-amber bg-amber-soft text-ink" : "border-line-hi text-ink-dim hover:text-ink",
+                  track === id ? "border-amber bg-amber/10 text-ink" : "border-line-hi text-ink-dim hover:text-ink",
                 )}
               >
                 <input type="radio" name="track" value={id} checked={track === id} onChange={() => setTrack(id)} className="sr-only" />

@@ -23,7 +23,7 @@ const SNOOZE = [
 const SHOWN = 6;
 
 const small =
-  "h-8 rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
+  "h-8 rounded-sm border border-glass-edge-hi px-2 text-[12px] text-ink-dim transition-colors duration-(--dur-hover) hover:border-amber/50 hover:bg-amber-soft hover:text-ink disabled:opacity-50 pointer-coarse:h-11";
 
 /** One alert: what is wrong, a link to where it is fixed, snooze and resolve. */
 export function AlertItem({ alert: a }: { alert: AlertRow }) {

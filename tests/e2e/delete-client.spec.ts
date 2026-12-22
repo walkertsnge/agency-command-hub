@@ -13,7 +13,8 @@ test("the owner deletes a prospect; the partner has no button for it", async ({ 
   await signInAs(page, ownerEmail!);
   await page.goto("/clients");
   await hydrated(page);
-  await page.getByRole("button", { name: "Quick add lead" }).click();
+  // Desktop shows two: one in the rail, one on the page.
+  await page.getByRole("main").getByRole("button", { name: "Quick add", exact: true }).click();
   const add = page.getByRole("dialog", { name: "Quick add lead" });
   await add.getByLabel("Business name").fill(name);
   await add.getByLabel("Phone or WhatsApp").fill("+34 600 111 333");

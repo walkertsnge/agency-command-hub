@@ -65,8 +65,8 @@ To bring back data from a backup instead of starting empty, see `docs/BACKUPS.md
 ### Auth settings (dashboard → Authentication)
 
 1. **URL Configuration**
-   - Site URL: `http://localhost:3000` for now. Switch it to the production hostname at M6.
-   - Redirect URLs: `http://localhost:3000/**`, `http://localhost:8787/**`, plus the production URL at M6.
+   - Site URL: the live hub's address, `https://<hub address>`. For a local-only setup, use `http://localhost:3000`.
+   - Redirect URLs: `https://<hub address>/**`, `http://localhost:3000/**` and `http://localhost:8787/**`. If an address is missing here, its sign-in links open the Site URL instead.
 2. **Sign In / Providers → Email**: leave email enabled. Sign-up stays technically on, but the `on_auth_user_created` trigger rejects any address that isn't in `allowed_emails`.
 3. Optional, recommended: by default a magic link only works in the browser that requested it (PKCE). To make links work across devices, change **Emails → Magic Link** to:
    ```html
@@ -182,6 +182,20 @@ No products or prices are needed: each checkout carries the proposal's own price
 | `npm run backup` | Saves all data and files to `backups/<date>/` (git-ignored). See `docs/BACKUPS.md` |
 | `npm run restore -- <folder> --yes` | Puts a backup back |
 | `npm run e2e` | Playwright. Reuses a running server or starts `next dev`. Set `E2E_BASE_URL=http://localhost:8787` to test the Worker |
+
+## 5a. Going live (Cloudflare Workers + Access)
+
+The hub runs as the Worker `agency-command-hub` on its workers.dev address, behind Cloudflare Access. People pass Access first, then the hub's own sign-in.
+
+1. `npx wrangler login` in your own terminal, then `npm run deploy`. For a first deploy to a new account, set `"workers_dev": false` in `wrangler.jsonc` so the Worker has no public address until Access is on. Then set it back to `true`.
+2. **Lock it:** open the Worker's Access settings in the dashboard, set Scope to **All traffic** (not "Previews only") and apply. That form offers only "Cloudflare account" and "Email domain". Never add a public domain such as gmail.com.
+3. **Let the team in:** Zero Trust → Integrations → Identity providers → add **One-time PIN**. Then in Access controls → Applications → the hub, add an **Allow** policy that includes each person's email address.
+4. **Keep client pages open:** the app that locks the Worker has no hostname, so it can't hold public paths. Create a second self-hosted app, `Hub client pages`, with the hub's address and these paths: `intake/*`, `proposal/*`, `report/*`, `_next/static/*` and `favicon.ico`. Give it one policy: action **Bypass**, include **Everyone**. Path apps apply before the Worker lock. Never leave a path empty, and never put Bypass on the main app. The last two paths are the styles, scripts and icon those pages load. Everything else stays locked, including `/styleguide`.
+5. Add the address to Supabase (§4, Auth settings).
+6. **Check from a private window:** `/login` and `/styleguide` must show the Access screen, and a client link must open with its styles.
+7. Optional: `npx wrangler secret put CRON_SECRET` (same value as §4a) turns on the "run now" site check buttons.
+
+Keep `preview_urls` off, so old versions never get an address of their own.
 
 ## 6. CI
 

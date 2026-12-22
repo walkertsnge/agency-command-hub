@@ -63,7 +63,7 @@ export function ColumnChart({ title, series, points }: { title: string; series: 
                   {p.values.map((v, i) => (
                     <span key={series[i].key} aria-hidden className="relative h-full w-full max-w-6">
                       <span
-                        className={cn("absolute inset-x-0 transition-[filter] duration-(--dur-hover) group-hover:brightness-115", v < 0 ? "rounded-b-[4px]" : "rounded-t-[4px]")}
+                        className={cn("absolute inset-x-0 transition-[filter] duration-(--dur-hover) group-hover:brightness-115", v < 0 ? "rounded-b-[4px]" : "rounded-t-[4px]", v !== 0 && series[i].color === "var(--chart-retainer)" && "glow-fill")}
                         style={{ background: series[i].color, bottom: `${at(Math.min(v, 0))}%`, height: `${(Math.abs(v) / range) * 100}%` }}
                       />
                     </span>

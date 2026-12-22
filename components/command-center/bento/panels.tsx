@@ -150,7 +150,7 @@ function Sparkline({ points }: { points: number[] }) {
       role="img"
       aria-label={`MRR by week: ${points.map((p) => formatEur(p)).join(", ")}`}
     >
-      <polyline points={d} fill="none" stroke="var(--gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <polyline className="glow-line" points={d} fill="none" stroke="var(--gold)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

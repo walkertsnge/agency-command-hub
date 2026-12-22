@@ -27,6 +27,10 @@
   --amber-soft: rgb(255 255 255 / 0.1); /* selected fills, hover washes */
   --amber-glow: rgb(255 255 255 / 0.35); /* box-shadow glow on active elements only */
   --gold: #fafafa; /* money only: MRR, collected, euro figures, revenue streams */
+  --glow-text: 0 0 12px rgb(255 255 255 / 0.28); /* faint light around white text */
+  --glow-text-hi: 0 0 16px rgb(255 255 255 / 0.4); /* page titles and big figures */
+  --glow-fill: 0 0 16px rgb(255 255 255 / 0.22); /* the same around white buttons, bars and marks */
+  --glow-fill-hi: 0 0 24px rgb(255 255 255 / 0.36); /* main button under the pointer */
   --ember: #3a3a3a; /* grey underglow in the core and hero fog floor; never text */
   /* Status (always with a word and a glyph) */
   --ok: #8fcfae; /* ● Healthy, Live, Paid */
@@ -812,6 +816,70 @@ html[data-boot-hold] {
   transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
 }
 
+/* ---------- White glow ----------
+   Everything white in the hub (text, figures, buttons, bars, marks) gives off a faint light. Grey and coloured text
+   stays plain, so the glow also says what matters. Client pages set the tokens to none. */
+body {
+  text-shadow: var(--glow-text);
+}
+.text-ink-dim,
+.text-ink-faint,
+.text-ok,
+.text-warn,
+.text-danger,
+.text-bg,
+.bg-ink,
+.label,
+.hud-label,
+.panel-icon,
+option:not(:checked),
+::placeholder {
+  text-shadow: none;
+}
+.text-ink,
+.text-amber,
+.text-signal,
+.text-gold,
+.hover\:text-ink:hover,
+.hover\:text-amber:hover,
+.hover\:text-signal:hover,
+.aria-pressed\:text-ink[aria-pressed="true"] {
+  text-shadow: var(--glow-text);
+}
+.page-title,
+:is(.text-hero, .text-readout, .text-\[32px\], .text-\[48px\]):not(.text-ink-dim, .text-ink-faint, .text-ok, .text-warn, .text-danger) {
+  text-shadow: var(--glow-text-hi);
+}
+.bg-ink,
+.bg-amber,
+.bg-signal,
+.bg-gold,
+.border-ink,
+.border-amber,
+.border-gold,
+.glow-fill,
+.rank-fill,
+.rank-gem-lit,
+input[type="checkbox"]:checked {
+  box-shadow: var(--glow-fill);
+}
+.text-bg.bg-ink:hover {
+  box-shadow: var(--glow-fill-hi);
+}
+:disabled {
+  text-shadow: none;
+  box-shadow: none;
+}
+/* Bars clip their fill; let its light out. */
+.rank-track,
+.overflow-hidden:has(> :is(.bg-ink, .bg-amber, .bg-signal, .bg-gold)) {
+  overflow: clip;
+  overflow-clip-margin: 16px;
+}
+.glow-line {
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.4));
+}
+
 /* ---------- Paper: the pages clients see (intake form, proposal, monthly report) ----------
    The hub is Black sun; what a client opens is its daylight edition: the same fonts and hard edges on white paper,
    with more space, finer lines and no texture. Each page's <main> carries .paper; :has() lifts the tokens to the root
@@ -834,6 +902,10 @@ html[data-boot-hold] {
   --amber-soft: rgb(17 17 17 / 0.05);
   --amber-glow: transparent;
   --gold: #111111;
+  --glow-text: none;
+  --glow-text-hi: none;
+  --glow-fill: none;
+  --glow-fill-hi: none;
   --ok: #2e6a4c; /* deep, quiet status colours that hold contrast on white */
   --warn: #8a5718;
   --danger: #a3303a;
